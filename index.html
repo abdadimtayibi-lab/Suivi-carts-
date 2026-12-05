@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <style>
 :root{
   box-sizing:border-box;
@@ -198,13 +199,9 @@ table.pv img{width:64px;height:64px;object-fit:cover;border-radius:4px}
   <p class="hint">En mode Cloud (Firebase), chaque saisie d'une équipe (A, B ou C) apparaît instantanément chez le superviseur sans envoi manuel de fichier.</p>
 </details>
 
-<datalist id="uepL">
-  <option value="ARMA"><option value="CDC D"><option value="CDC G"><option value="MEF">
-  <option value="OUV"><option value="PFS"><option value="UAR"><option value="TABCO">
-  <option value="UAV"><option value="AT6">
-</datalist>
 
-<input type="file" id="fi" accept="image/*" hidden>
+
+<input type="file" id="fi" accept="image/*,.heic,.heif,.webp,.avif,.bmp,.gif" hidden>
 
 <div class="bar">
   <button id="xDay" class="go">📥 Enregistrer en Excel</button>
@@ -613,7 +610,7 @@ function card(r, visIdx, realIdx) {
         <option value="Traité"${r.status === "Traité" ? " selected" : ""}>🟢 Traité (معالجة)</option>
       </select>
     </div>
-    <input list="uepL" data-f="uep" placeholder="UEP (ex. TABCO - P21)" value="${esc(r.uep)}">
+    <input data-f="uep" placeholder="UEP (ex. TABCO - P21)" value="${esc(r.uep)}">
     <input data-f="nature" placeholder="Nature de défaut" value="${esc(r.nature)}">
     <div class="nb">
       <label>Nombre de cas</label>
@@ -896,8 +893,21 @@ $("cloudModal").addEventListener("click", e => {
 const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
 const readDataURL = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error || new Error("lecture")); r.readAsDataURL(f); });
 async function decodeFile(f) {
-  try { const im = await loadImg(await readDataURL(f)); return { el: im, w: im.naturalWidth, h: im.naturalHeight }; }
-  catch (e1) { const bm = await createImageBitmap(f); return { el: bm, w: bm.width, h: bm.height }; }
+  let blob = f;
+  if (/\.hei[cf]$/i.test(f.name || "") || /hei[cf]/i.test(f.type || "")) {
+    if (typeof heic2any === "function") {
+      showToast("Conversion HEIC en cours...");
+      const res = await heic2any({ blob: f, toType: "image/jpeg", quality: 0.82 });
+      blob = Array.isArray(res) ? res[0] : res;
+    }
+  }
+  try {
+    const im = await loadImg(await readDataURL(blob));
+    return { el: im, w: im.naturalWidth || 800, h: im.naturalHeight || 600 };
+  } catch (e1) {
+    const bm = await createImageBitmap(blob);
+    return { el: bm, w: bm.width, h: bm.height };
+  }
 }
 $("fi").onchange = async () => {
   const f = $("fi").files[0];
@@ -979,7 +989,7 @@ function sheetParts(iso, R, mediaStart, sheetIdx, title) {
   const cell = (ref, s, v, t) => v === undefined ? `<c r="${ref}" s="${s}"/>` : t === "n" ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
   const COLS = "ABCDEFGH".split("");
   let sd = `<row r="1" ht="42" customHeight="1">${cell("A1", 1, String(title).toUpperCase())}${COLS.slice(1).map(c => cell(c + "1", 1)).join("")}</row>` +
-    `<row r="2" ht="24" customHeight="1">${cell("A2", 2, "Date : " + fmt(iso) + "  |  Équipes A / B / C")}${COLS.slice(1).map(c => cell(c + "2", 2)).join("")}</row>` +
+    `<row r="2" ht="24" customHeight="1">${cell("A2", 2, "Date : " + fmt(iso))}${COLS.slice(1).map(c => cell(c + "2", 2)).join("")}</row>` +
     `<row r="3" ht="26" customHeight="1">${["N°", "Équipe", "Statut", "UEP", "Nature de defaut", "Nombre des cas", "Photo Defaut", "Actions"].map((h, i) => cell(COLS[i] + "3", 3, h)).join("")}</row>`;
   const imgs = [], anchors = []; let md = 0;
   R.forEach((r, i) => {
@@ -1099,7 +1109,7 @@ async function makePNG(iso, R, title) {
   do { ctx.font = "bold " + fs + "px Arial"; fs -= 2; } while (ctx.measureText(T).width > W - 60 && fs > 14);
   ctx.fillText(T, W / 2, 41);
   ctx.fillStyle = "#d3e2f1"; ctx.fillRect(0, 80, W, 30); ctx.fillStyle = NAVY; ctx.font = "bold 19px Arial";
-  ctx.fillText(`Date : ${fmt(iso)}  |  Équipes A / B / C`, W / 2, 96);
+  ctx.fillText(`Date : ${fmt(iso)}`, W / 2, 96);
   ctx.fillStyle = NAVY; ctx.fillRect(0, 110, W, 36); ctx.fillStyle = "#fff"; ctx.font = "bold 16px Arial";
   ["N°", "Équipe / Statut", "UEP", "Nature de defaut", "Cas", "Photo Defaut", "Actions"].forEach((h, i) => ctx.fillText(h, (X[i] + X[i + 1]) / 2, 129));
   let y = 146;
