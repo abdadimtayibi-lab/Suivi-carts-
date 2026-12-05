@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Suivi des écarts — Temps Réel (A / B / C)</title>
+<meta name="theme-color" content="#1b3f66">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{
   box-sizing:border-box;
@@ -260,7 +264,7 @@ table.pv img{width:64px;height:64px;object-fit:cover;border-radius:4px}
 
 <script>
 // Optionnel : collez votre URL Firebase ici pour qu'elle soit intégrée d'office dans le fichier HTML
-const DEFAULT_FIREBASE_URL = "";
+const DEFAULT_FIREBASE_URL = "https://suivi-ecarts-default-rtdb.europe-west1.firebasedatabase.app";
 
 const PRESETS = [
   "Sécurisation de flux",
@@ -1182,6 +1186,9 @@ $("share").onclick = async () => {
   dayRows();
   connectCloudStream();
   render(false);
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
 })();
 </script>
 </body>
