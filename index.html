@@ -199,10 +199,7 @@ table.pv img{width:64px;height:64px;object-fit:cover;border-radius:4px}
   <option value="OUV"><option value="PFS"><option value="UAR"><option value="TABCO">
   <option value="UAV"><option value="AT6">
 </datalist>
-<datalist id="natL">
-  <option value="PSE manquant"><option value="PSE mal position">
-  <option value="PSE bord de tôle"><option value="PSE MQ + PSE M.P">
-</datalist>
+
 <input type="file" id="fi" accept="image/*" hidden>
 
 <div class="bar">
@@ -399,8 +396,16 @@ function normalizeRow(r) {
 }
 
 /* ---------- Cloud Sync (Firebase Realtime Database REST + SSE) ---------- */
+const CLIENT_ID = uid();
 let sse = null;
 let pollTimer = null;
+let pendingCloudSnap = null;
+let dirtyRowForPush = null;
+
+function isUserTypingInList() {
+  const a = document.activeElement;
+  return !!(a && a.closest && a.closest("#list") && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT"));
+}
 
 function setSyncUI(mode, label) {
   const pill = $("syncBtn");
@@ -425,6 +430,7 @@ async function pushRowCloud(row, iso = S.cur, title = S.title) {
   const url = fbEndpoint(title, iso, row.id);
   if (!url) return;
   try {
+    row.lastClient = CLIENT_ID;
     await fetch(url, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -455,6 +461,10 @@ async function clearDayCloud(iso = S.cur, title = S.title) {
 }
 
 function applyCloudSnapshot(obj, iso = S.cur, title = S.title) {
+  if (isUserTypingInList()) {
+    pendingCloudSnap = { obj, iso, title };
+    return;
+  }
   if (!S.data[title]) S.data[title] = {};
   if (!obj || typeof obj !== "object") {
     S.data[title][iso] = [];
@@ -527,7 +537,7 @@ function getVisibleRows() {
 
 function render(syncLocal = true) {
   $("dt").value = S.cur;
-  $("opName").value = S.operator || "";
+  if (document.activeElement !== $("opName")) $("opName").value = S.operator || "";
   document.title = S.title + " — Temps Réel";
   $("ttl").innerHTML = S.titles.map(t => `<option value="${esc(t)}"${t === S.title ? " selected" : ""}>${esc(t)}</option>`).join("");
 
@@ -600,7 +610,7 @@ function card(r, visIdx, realIdx) {
       </select>
     </div>
     <input list="uepL" data-f="uep" placeholder="UEP (ex. TABCO - P21)" value="${esc(r.uep)}">
-    <input list="natL" data-f="nature" placeholder="Nature de défaut" value="${esc(r.nature)}">
+    <input data-f="nature" placeholder="Nature de défaut" value="${esc(r.nature)}">
     <div class="nb">
       <label>Nombre de cas</label>
       <button data-a="m">−</button>
@@ -662,9 +672,31 @@ let cloudPushT = null;
 function scheduleCloudPush(row) {
   row.updatedAt = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   if (S.operator) row.operator = S.operator;
+  dirtyRowForPush = row;
   clearTimeout(cloudPushT);
-  cloudPushT = setTimeout(() => pushRowCloud(row), 450);
+  cloudPushT = setTimeout(() => {
+    const target = dirtyRowForPush;
+    dirtyRowForPush = null;
+    if (target) pushRowCloud(target);
+  }, 900);
 }
+
+$("list").addEventListener("focusout", () => {
+  setTimeout(() => {
+    if (isUserTypingInList()) return;
+    if (dirtyRowForPush) {
+      clearTimeout(cloudPushT);
+      const target = dirtyRowForPush;
+      dirtyRowForPush = null;
+      pushRowCloud(target);
+    }
+    if (pendingCloudSnap) {
+      const snap = pendingCloudSnap;
+      pendingCloudSnap = null;
+      applyCloudSnapshot(snap.obj, snap.iso, snap.title);
+    }
+  }, 150);
+});
 
 $("list").addEventListener("click", async e => {
   const b = e.target.closest("[data-a]");
