@@ -8,7 +8,265 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js">
+/* ---------- Module Suivi Défauts CND (Temps réel Firebase + Local) ---------- */
+let appMode = "ecarts";
+let cndDocs = [];
+const cndExtra = [{ l: "", v: "", inc: true }];
+const cndExcl = new Set();
+const CND_LBL = { uep: "UEP", ctrl: "Contrôleur", date: "Date", nature: "Nature défaut", pse: "N° PSE NC", caisse: "Bdg caisse CND", garantie: "Bdg garantie", pilote: "Pilote d'action" };
+let cndSse = null;
+
+function setAppMode(mode) {
+  appMode = mode === "cnd" ? "cnd" : "ecarts";
+  $("modeEcarts").classList.toggle("active", appMode === "ecarts");
+  $("modeCnd").classList.toggle("active", appMode === "cnd");
+  $("viewEcarts").classList.toggle("hide", appMode !== "ecarts");
+  $("viewCnd").classList.toggle("hide", appMode !== "cnd");
+  $("ecartsBar").classList.toggle("hide", appMode !== "ecarts");
+  try { localStorage.setItem("suivi_app_mode", appMode); } catch (e) {}
+  if (appMode === "cnd") loadCnd();
+}
+$("modeEcarts").onclick = () => setAppMode("ecarts");
+$("modeCnd").onclick = () => setAppMode("cnd");
+
+$("cnd_date").value = today();
+function cndTab(n) {
+  $("cndP1").classList.toggle("hide", n !== 1);
+  $("cndP2").classList.toggle("hide", n !== 2);
+  $("cndT1").classList.toggle("on", n === 1);
+  $("cndT2").classList.toggle("on", n === 2);
+  if (n === 2) loadCnd();
+}
+$("cndT1").onclick = () => cndTab(1);
+$("cndT2").onclick = () => cndTab(2);
+
+document.querySelectorAll(".cnd-inc[data-ck]").forEach(ck => {
+  ck.onchange = () => {
+    const k = ck.dataset.ck;
+    ck.checked ? cndExcl.delete(k) : cndExcl.add(k);
+  };
+});
+
+function cndExtraList() {
+  return cndExtra.map(x => ({ l: x.l.trim(), v: x.v, inc: x.inc !== false })).filter(x => x.l);
+}
+function cndDrawX() {
+  const c = $("cnd_xacts");
+  c.textContent = "";
+  cndExtra.forEach((x, i) => {
+    const r = document.createElement("div"); r.className = "cnd-act";
+    const t = document.createElement("input"); t.type = "text"; t.value = x.l; t.placeholder = "Écrire l'action"; t.setAttribute("list", "cnd_l_act");
+    t.oninput = () => { x.l = t.value; };
+    r.appendChild(t);
+    [["✅", "ok"], ["❌", "ko"]].forEach(([e, cl]) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = e;
+      if (x.v === e) b.className = cl;
+      b.onclick = () => { x.v = x.v === e ? "" : e; cndDrawX(); };
+      r.appendChild(b);
+    });
+    const ck = document.createElement("input"); ck.type = "checkbox"; ck.className = "cnd-inc"; ck.checked = x.inc !== false;
+    ck.onchange = () => { x.inc = ck.checked; };
+    r.appendChild(ck);
+    const d = document.createElement("button"); d.type = "button"; d.textContent = "🗑";
+    d.onclick = () => { cndExtra.splice(i, 1); if (!cndExtra.length) cndExtra.push({ l: "", v: "", inc: true }); cndDrawX(); };
+    r.appendChild(d);
+    c.appendChild(r);
+  });
+}
+$("cnd_addact").onclick = () => {
+  cndExtra.push({ l: "", v: "", inc: true });
+  cndDrawX();
+  const ins = $("cnd_xacts").querySelectorAll("input[type=text]");
+  if (ins.length) ins[ins.length - 1].focus();
+};
+cndDrawX();
+
+function cndFr(d) { return d ? d.split("-").reverse().join("/") : ""; }
+function cndBuildMsg(d, ex) {
+  const L = [];
+  const f = (k, v) => { if (!ex.includes(k)) L.push("*" + CND_LBL[k] + " :* " + (v || "")); };
+  f("uep", d.uep); f("ctrl", d.ctrl); f("date", cndFr(d.date)); f("nature", d.nature); f("pse", d.pse); f("caisse", d.caisse);
+  const X = (d.actions || []).filter(x => x.l && x.inc !== false);
+  if (X.length) { L.push("*Les actions :*"); X.forEach(x => L.push("• " + x.l + (x.v ? " " + x.v : ""))); }
+  f("garantie", d.garantie); f("pilote", d.pilote);
+  return L.join("\n");
+}
+function cndFormDoc() {
+  const v = id => $(id).value.trim();
+  const dt = $("cnd_date").value || today();
+  return {
+    id: uid(),
+    ts: Date.now(),
+    month: dt.slice(0, 7),
+    uep: v("cnd_uep"),
+    ctrl: v("cnd_ctrl"),
+    date: dt,
+    nature: v("cnd_nature"),
+    pse: v("cnd_pse"),
+    caisse: v("cnd_caisse"),
+    garantie: v("cnd_garantie"),
+    pilote: v("cnd_pilote"),
+    actions: cndExtraList(),
+    excl: [...cndExcl]
+  };
+}
+async function cndCopyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {}
+    a.remove(); return ok;
+  }
+}
+function cndShowPrev() {
+  const t = cndBuildMsg(cndFormDoc(), [...cndExcl]);
+  $("cnd_prev").value = t;
+  $("cnd_prev").classList.remove("hide");
+  return t;
+}
+$("cnd_cp").onclick = async () => {
+  const t = cndShowPrev();
+  const ok = await cndCopyText(t);
+  showToast(ok ? "Message copié ✔" : "Copiez le texte ci-dessous");
+};
+$("cnd_wa").onclick = () => {
+  const t = cndShowPrev();
+  window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank");
+};
+
+function cndEndpoint(id) {
+  const base = cleanFbBase(S.fbUrl);
+  if (!base) return null;
+  return id ? `${base}/cnd_fiches/${id}.json` : `${base}/cnd_fiches.json`;
+}
+function saveCndLocal() {
+  try { localStorage.setItem("cnd_fiches_local", JSON.stringify(cndDocs)); } catch (e) {}
+}
+async function loadCnd() {
+  const url = cndEndpoint();
+  if (!url) {
+    try { cndDocs = JSON.parse(localStorage.getItem("cnd_fiches_local") || "[]"); } catch (e) { cndDocs = []; }
+    renderCnd();
+    return;
+  }
+  try {
+    const r = await fetch(url);
+    const data = await r.json();
+    cndDocs = data && typeof data === "object" ? Object.values(data).filter(x => x && x.id) : [];
+    saveCndLocal();
+    renderCnd();
+  } catch (e) {
+    try { cndDocs = JSON.parse(localStorage.getItem("cnd_fiches_local") || "[]"); } catch (e2) {}
+    renderCnd();
+  }
+  if (!cndSse && url) {
+    try {
+      cndSse = new EventSource(url);
+      cndSse.addEventListener("put", () => loadCnd());
+      cndSse.addEventListener("patch", () => loadCnd());
+    } catch (e) {}
+  }
+}
+
+$("cnd_save").onclick = async () => {
+  $("cnd_save").disabled = true;
+  const d = cndFormDoc();
+  cndDocs.push(d);
+  saveCndLocal();
+  const url = cndEndpoint(d.id);
+  if (url) {
+    try {
+      await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+    } catch (e) {}
+  }
+  showToast("Fiche CND enregistrée ✔");
+  ["cnd_nature", "cnd_pse", "cnd_caisse", "cnd_garantie"].forEach(i => $(i).value = "");
+  cndExtra.length = 0; cndExtra.push({ l: "", v: "", inc: true }); cndDrawX();
+  renderCnd();
+  $("cnd_save").disabled = false;
+};
+
+const cndUniq = k => [...new Set(cndDocs.map(d => d[k]).filter(Boolean))].sort();
+function cndFill(sel, vals, all) {
+  const cur = sel.value; sel.textContent = "";
+  const a = document.createElement("option"); a.value = ""; a.textContent = all; sel.appendChild(a);
+  vals.forEach(x => { const o = document.createElement("option"); o.value = x[0]; o.textContent = x[1]; sel.appendChild(o); });
+  sel.value = vals.some(x => x[0] === cur) ? cur : "";
+}
+function cndActTxt(d) {
+  return (d.actions || []).filter(a => a.l && a.inc !== false).map(a => "• " + a.l + (a.v ? " " + a.v : "")).join("\n");
+}
+function cndView() {
+  const m = $("cnd_fm").value, u = $("cnd_fu").value;
+  return cndDocs.filter(d => (!m || d.month === m) && (!u || d.uep === u))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.ts || 0) - (a.ts || 0));
+}
+function renderCnd() {
+  [["cnd_l_uep", "uep"], ["cnd_l_ctrl", "ctrl"], ["cnd_l_pil", "pilote"]].forEach(([l, k]) => {
+    const dl = $(l); dl.textContent = "";
+    cndUniq(k).forEach(x => { const o = document.createElement("option"); o.value = x; dl.appendChild(o); });
+  });
+  const dl2 = $("cnd_l_act"); dl2.textContent = "";
+  [...new Set(cndDocs.flatMap(d => (d.actions || []).map(a => a.l)))].sort().forEach(x => {
+    const o = document.createElement("option"); o.value = x; dl2.appendChild(o);
+  });
+  const ms = cndUniq("month").reverse();
+  cndFill($("cnd_fm"), ms.map(m => [m, m.split("-").reverse().join("/")]), "Tous les mois");
+  if (!$("cnd_fm").value && ms.length && !$("cnd_fm").dataset.touched) $("cnd_fm").value = ms[0];
+  cndFill($("cnd_fu"), cndUniq("uep").map(x => [x, x]), "Toutes les UEP");
+  const L = cndView();
+  const tb = $("cnd_tb"); tb.textContent = "";
+  L.forEach(d => {
+    const tr = document.createElement("tr");
+    [cndFr(d.date), d.uep, d.ctrl, d.nature, d.pse, d.caisse, cndActTxt(d), d.garantie, d.pilote].forEach(x => {
+      const td = document.createElement("td"); td.textContent = x || ""; tr.appendChild(td);
+    });
+    const td = document.createElement("td");
+    const cb = document.createElement("button"); cb.type = "button"; cb.className = "mini"; cb.textContent = "📋";
+    cb.onclick = async () => { const ok = await cndCopyText(cndBuildMsg(d, d.excl || [])); cb.textContent = ok ? "✔" : "✖"; setTimeout(() => { cb.textContent = "📋"; }, 1400); };
+    td.appendChild(cb);
+    const del = document.createElement("button"); del.type = "button"; del.className = "mini"; del.textContent = "🗑"; del.style.marginLeft = "4px";
+    del.onclick = async () => {
+      const ok = await askDialog({ title: "Supprimer la fiche", msg: "Supprimer cette fiche CND ?", danger: true, okLabel: "Supprimer" });
+      if (!ok) return;
+      cndDocs = cndDocs.filter(x => x.id !== d.id);
+      saveCndLocal();
+      const u = cndEndpoint(d.id);
+      if (u) { try { await fetch(u, { method: "DELETE" }); } catch (e) {} }
+      renderCnd();
+    };
+    td.appendChild(del);
+    tr.appendChild(td);
+    tb.appendChild(tr);
+  });
+  $("cnd_empty").textContent = L.length ? "" : "Aucune fiche pour ce filtre.";
+  const by = {}; L.forEach(d => { by[d.pilote || "—"] = (by[d.pilote || "—"] || 0) + 1; });
+  const st = $("cnd_stats"); st.textContent = "";
+  const add = (l, n) => {
+    const e = document.createElement("div"); e.className = "cnd-stat";
+    const b = document.createElement("b"); b.textContent = n;
+    e.appendChild(b); e.appendChild(document.createTextNode(l)); st.appendChild(e);
+  };
+  const cnt = v => L.reduce((n, d) => n + (d.actions || []).filter(a => a.v === v).length, 0);
+  add("fiches", L.length); add("actions ✅", cnt("✅")); add("actions ❌", cnt("❌"));
+  Object.entries(by).forEach(([p, n]) => add("pilote : " + p, n));
+}
+$("cnd_fm").onchange = () => { $("cnd_fm").dataset.touched = 1; renderCnd(); };
+$("cnd_fu").onchange = renderCnd;
+$("cnd_csv").onclick = () => {
+  const q = x => '"' + String(x || "").replace(/"/g, '""') + '"';
+  const H = ["Date", "UEP", "Contrôleur", "Nature défaut", "N° PSE NC", "Bdg caisse CND", "Les actions", "Bdg garantie", "Pilote d'action"];
+  const rows = cndView().map(x => [cndFr(x.date), x.uep, x.ctrl, x.nature, x.pse, x.caisse, cndActTxt(x).replace(/\n/g, " | "), x.garantie, x.pilote].map(q).join(";"));
+  const txt = "\ufeff" + H.map(q).join(";") + "\n" + rows.join("\n");
+  dl(new Blob([txt], { type: "text/csv;charset=utf-8" }), "defauts_CND_" + ($("cnd_fm").value || "tous") + ".csv");
+  showToast("Export Excel (CSV) téléchargé !");
+};
+try {
+  const savedMode = localStorage.getItem("suivi_app_mode");
+  if (savedMode === "cnd") setAppMode("cnd");
+} catch (e) {}
+</script>
 <style>
 :root{
   box-sizing:border-box;
@@ -136,6 +394,35 @@ table.pv img{width:64px;height:64px;object-fit:cover;border-radius:4px}
 .toast[hidden]{display:none}
 #warn{background:#fff4e0;color:#8a5b00;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:13px}
 #warn[hidden]{display:none}
+
+/* Mode Switcher & CND Module */
+.app-switch{display:flex;gap:6px;margin-bottom:10px;background:var(--card);padding:5px;border-radius:12px;border:1px solid var(--bd)}
+.app-switch button{flex:1;padding:10px 8px;border:0;border-radius:9px;background:transparent;color:var(--mut);font-weight:800;font-size:13px;cursor:pointer;transition:.15s}
+.app-switch button.active{background:var(--ac);color:#fff}
+.cnd-tabs{display:flex;gap:6px;margin-bottom:10px}
+.cnd-tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.cnd-tabs button.on{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+.cnd-lbl{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:13px;margin:10px 0 4px;color:var(--tx)}
+.cnd-inc{width:19px;height:19px;margin:0;accent-color:var(--ac2);cursor:pointer;flex:none}
+.cnd-act{display:flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:8px;padding:6px;margin-top:6px;background:var(--bg)}
+.cnd-act input[type=text]{flex:1;min-width:0;padding:8px}
+.cnd-act button{width:40px;padding:8px 0;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font-size:15px;cursor:pointer;flex:none}
+.cnd-act button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.cnd-act button.ko{background:var(--ko);color:#fff;border-color:var(--ko)}
+.cnd-save{width:100%;margin-top:14px;padding:13px;border:0;border-radius:8px;background:var(--ac2);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.cnd-btns{display:flex;gap:8px;margin-top:10px}
+.cnd-btns button{flex:1;padding:10px;border:1px solid var(--ac2);background:var(--card);color:var(--ac2);border-radius:8px;font-weight:700;cursor:pointer}
+.cnd-prev{width:100%;min-height:140px;margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:13px/1.4 inherit}
+.cnd-stats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cnd-stat{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;font-size:12px}
+.cnd-stat b{font-size:16px;display:block}
+.cnd-wrap{overflow-x:auto;margin-top:8px}
+table.cnd-tbl{border-collapse:collapse;width:100%;min-width:720px;font-size:12px}
+table.cnd-tbl th,table.cnd-tbl td{border:1px solid var(--bd);padding:6px;text-align:left;vertical-align:top;white-space:pre-line}
+table.cnd-tbl th{background:var(--ac);color:#fff}
+.cnd-tools{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+@media(max-width:520px){.cnd-tools{grid-template-columns:1fr}}
+.hide{display:none!important}
 </style>
 </head>
 <body>
@@ -149,7 +436,14 @@ table.pv img{width:64px;height:64px;object-fit:cover;border-radius:4px}
   </button>
 </div>
 
+<div class="app-switch" id="appSwitch">
+  <button id="modeEcarts" class="active" type="button">📋 Suivi des Écarts</button>
+  <button id="modeCnd" type="button">🛠 Suivi Défauts CND</button>
+</div>
+
 <div id="warn" hidden>Stockage local indisponible : exportez avant de fermer la page.</div>
+
+<div id="viewEcarts">
 
 <div class="top">
   <select id="ttl" aria-label="Titre du suivi"></select>
@@ -203,7 +497,62 @@ table.pv img{width:64px;height:64px;object-fit:cover;border-radius:4px}
 
 <input type="file" id="fi" accept="image/*,.heic,.heif,.webp,.avif,.bmp,.gif" hidden>
 
-<div class="bar">
+</div><!-- /viewEcarts -->
+
+<div id="viewCnd" class="hide">
+  <div class="cnd-tabs">
+    <button id="cndT1" class="on" type="button">Nouvelle fiche</button>
+    <button id="cndT2" type="button">Liste / Archive</button>
+  </div>
+
+  <section id="cndP1" class="card">
+    <p class="hint" style="margin:0 0 6px">☑ à côté d'un champ = inclus dans le message WhatsApp. Décochez pour le retirer.</p>
+    <div class="row2">
+      <div><div class="cnd-lbl"><span>UEP</span><input type="checkbox" class="cnd-inc" data-ck="uep" checked></div><input id="cnd_uep" list="cnd_l_uep" placeholder="UAV F2X / 2"></div>
+      <div><div class="cnd-lbl"><span>Date</span><input type="checkbox" class="cnd-inc" data-ck="date" checked></div><input id="cnd_date" type="date"></div>
+    </div>
+    <div class="cnd-lbl"><span>Contrôleur</span><input type="checkbox" class="cnd-inc" data-ck="ctrl" checked></div>
+    <input id="cnd_ctrl" list="cnd_l_ctrl" placeholder="Nom du contrôleur">
+    <div class="cnd-lbl"><span>Nature défaut</span><input type="checkbox" class="cnd-inc" data-ck="nature" checked></div>
+    <input id="cnd_nature" placeholder="Ex : 2 PSE Manque">
+    <div class="row2">
+      <div><div class="cnd-lbl"><span>N° PSE NC</span><input type="checkbox" class="cnd-inc" data-ck="pse" checked></div><input id="cnd_pse"></div>
+      <div><div class="cnd-lbl"><span>Bdg caisse CND</span><input type="checkbox" class="cnd-inc" data-ck="caisse" checked></div><input id="cnd_caisse" inputmode="numeric"></div>
+    </div>
+    <div class="cnd-lbl"><span>Les actions <span class="hint">(☑ = dans le message)</span></span></div>
+    <div id="cnd_xacts"></div>
+    <button id="cnd_addact" type="button" class="mini" style="margin-top:8px">＋ Ajouter une action</button>
+    <div class="row2">
+      <div><div class="cnd-lbl"><span>Bdg garantie</span><input type="checkbox" class="cnd-inc" data-ck="garantie" checked></div><input id="cnd_garantie"></div>
+      <div><div class="cnd-lbl"><span>Pilote d'action</span><input type="checkbox" class="cnd-inc" data-ck="pilote" checked></div><input id="cnd_pilote" list="cnd_l_pil"></div>
+    </div>
+    <button class="cnd-save" id="cnd_save" type="button">Enregistrer la fiche</button>
+    <div class="cnd-btns">
+      <button id="cnd_cp" type="button">📋 Copier pour WhatsApp</button>
+      <button id="cnd_wa" type="button">Ouvrir WhatsApp</button>
+    </div>
+    <textarea id="cnd_prev" class="cnd-prev hide" readonly></textarea>
+  </section>
+
+  <section id="cndP2" class="card hide">
+    <div class="cnd-tools">
+      <div><label style="font-size:12px;font-weight:700;color:var(--mut)">Mois</label><select id="cnd_fm"></select></div>
+      <div><label style="font-size:12px;font-weight:700;color:var(--mut)">UEP</label><select id="cnd_fu"></select></div>
+      <button id="cnd_csv" type="button" style="background:var(--ac2);border-color:var(--ac2);color:#fff;font-weight:700">📥 Exporter (Excel)</button>
+    </div>
+    <div class="cnd-stats" id="cnd_stats"></div>
+    <div class="cnd-wrap">
+      <table class="cnd-tbl">
+        <thead><tr><th>Date</th><th>UEP</th><th>Contrôleur</th><th>Nature défaut</th><th>N° PSE NC</th><th>Caisse CND</th><th>Les actions</th><th>Garantie</th><th>Pilote</th><th></th></tr></thead>
+        <tbody id="cnd_tb"></tbody>
+      </table>
+    </div>
+    <p class="hint" id="cnd_empty" style="margin-top:8px"></p>
+  </section>
+  <datalist id="cnd_l_uep"></datalist><datalist id="cnd_l_ctrl"></datalist><datalist id="cnd_l_pil"></datalist><datalist id="cnd_l_act"></datalist>
+</div>
+
+<div class="bar" id="ecartsBar">
   <button id="xDay" class="go">📥 Enregistrer en Excel</button>
   <button id="share">🖼 Image</button>
 </div>
