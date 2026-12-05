@@ -317,6 +317,8 @@ table.cnd-tbl th{background:var(--ac);color:#fff}
     <p>Collez l'URL de votre base <b>Firebase Realtime Database</b> pour que les équipes A, B et C saisissent en ligne et que vous voyiez tout en direct.</p>
     <label for="fbUrl">URL Firebase Realtime Database</label>
     <input id="fbUrl" type="url" placeholder="https://votre-projet-default-rtdb.firebaseio.com">
+    <label for="gsUrl">URL Google Sheet / Apps Script (optionnel pour CND)</label>
+    <input id="gsUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
     <p style="margin-top:6px;font-size:12px">
       💡 Astuce : Créez un projet gratuit sur <b>console.firebase.google.com</b> → <i>Realtime Database</i> → Mode Test → copiez l'URL ci-dessus.
     </p>
@@ -379,6 +381,7 @@ let S = {
   statusView: "ALL", // ALL, Détecté, Traité
   operator: "",
   fbUrl: DEFAULT_FIREBASE_URL,
+  gsUrl: "",
   data: {} // data[title][date] = [ { id, shift, status, operator, updatedAt, uep, nature, nb, photo, actions } ]
 };
 
@@ -456,7 +459,8 @@ const saveLocal = () => {
       localStorage.setItem("suivi_prefs", JSON.stringify({
         shiftView: S.shiftView,
         operator: S.operator,
-        fbUrl: S.fbUrl
+        fbUrl: S.fbUrl,
+        gsUrl: S.gsUrl
       }));
     } catch (e) {}
     if (DB.db) DB.set("state", S).catch(() => { $("warn").hidden = false; });
@@ -939,6 +943,7 @@ function updateShareLinks() {
 
 function openCloudModal() {
   $("fbUrl").value = S.fbUrl || "";
+  $("gsUrl").value = S.gsUrl || "";
   updateShareLinks();
   $("cloudModal").hidden = false;
 }
@@ -947,6 +952,7 @@ $("openCloud").onclick = openCloudModal;
 $("fbClose").onclick = () => { $("cloudModal").hidden = true; };
 $("fbUrl").oninput = updateShareLinks;
 $("fbSave").onclick = () => {
+  S.gsUrl = ($("gsUrl").value || "").trim();
   const u = cleanFbBase($("fbUrl").value);
   if (!u || !u.startsWith("https://")) {
     showToast("Entrez une URL https:// valide.");
@@ -1254,6 +1260,7 @@ $("share").onclick = async () => {
       if (prefs.shiftView) S.shiftView = prefs.shiftView;
       if (prefs.operator) S.operator = prefs.operator;
       if (prefs.fbUrl && !S.fbUrl) S.fbUrl = prefs.fbUrl;
+      if (prefs.gsUrl) S.gsUrl = prefs.gsUrl;
     }
   } catch (e) {}
 
@@ -1454,6 +1461,16 @@ $("cnd_save").onclick = async () => {
   if (url) {
     try {
       await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) });
+    } catch (e) {}
+  }
+  if (S.gsUrl && S.gsUrl.startsWith("https://")) {
+    try {
+      await fetch(S.gsUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(d)
+      });
     } catch (e) {}
   }
   showToast("Fiche CND enregistrée ✔");
