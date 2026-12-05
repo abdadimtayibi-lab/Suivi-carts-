@@ -355,6 +355,7 @@ table.cnd-tbl th{background:var(--ac);color:#fff}
 <script>
 // Optionnel : collez votre URL Firebase ici pour qu'elle soit intégrée d'office dans le fichier HTML
 const DEFAULT_FIREBASE_URL = "https://suivi-ecarts-default-rtdb.europe-west1.firebasedatabase.app";
+const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycby7XYqFcK7y1m9yvv4ippFW8EsWomIk-3BKSee-lgRGPZzob-pmEMfaK47SY5YKdOCf/exec";
 
 const PRESETS = [
   "Sécurisation de flux",
@@ -381,7 +382,7 @@ let S = {
   statusView: "ALL", // ALL, Détecté, Traité
   operator: "",
   fbUrl: DEFAULT_FIREBASE_URL,
-  gsUrl: "",
+  gsUrl: DEFAULT_GS_URL,
   data: {} // data[title][date] = [ { id, shift, status, operator, updatedAt, uep, nature, nb, photo, actions } ]
 };
 
