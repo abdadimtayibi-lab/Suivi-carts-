@@ -396,12 +396,13 @@ function showToast(msg) {
   toastT = setTimeout(() => { el.hidden = true; }, 2600);
 }
 
-function askDialog({ title, msg, hasInput = false, defaultVal = "", danger = false, okLabel = "Valider", cancelLabel = "Annuler" }) {
+function askDialog({ title, msg, hasInput = false, inputType = "text", defaultVal = "", danger = false, okLabel = "Valider", cancelLabel = "Annuler" }) {
   return new Promise(resolve => {
     $("dlgTitle").textContent = title;
     $("dlgMsg").textContent = msg;
     const inp = $("dlgInput");
     inp.hidden = !hasInput;
+    inp.type = inputType;
     inp.value = defaultVal;
     const okBtn = $("dlgOk");
     okBtn.textContent = okLabel;
@@ -1522,12 +1523,24 @@ function renderCnd() {
     td.appendChild(cb);
     const del = document.createElement("button"); del.type = "button"; del.className = "mini"; del.textContent = "🗑"; del.style.marginLeft = "4px";
     del.onclick = async () => {
-      const ok = await askDialog({ title: "Supprimer la fiche", msg: "Supprimer cette fiche CND ?", danger: true, okLabel: "Supprimer" });
-      if (!ok) return;
+      const code = await askDialog({ title: "Code administrateur", msg: "Entrez le code administrateur pour supprimer cette fiche :", hasInput: true, inputType: "password", defaultVal: "", danger: true, okLabel: "Supprimer" });
+      if (code === null) return;
+      if (code !== "12344") { showToast("Code incorrect !"); return; }
       cndDocs = cndDocs.filter(x => x.id !== d.id);
       saveCndLocal();
       const u = cndEndpoint(d.id);
       if (u) { try { await fetch(u, { method: "DELETE" }); } catch (e) {} }
+      if (S.gsUrl && S.gsUrl.startsWith("https://")) {
+        try {
+          await fetch(S.gsUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "delete", id: d.id, code })
+          });
+        } catch (e) {}
+      }
+      showToast("Fiche supprimée ✔");
       renderCnd();
     };
     td.appendChild(del);
