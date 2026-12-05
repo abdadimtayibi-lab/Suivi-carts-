@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi des écarts — Temps Réel (A / B / C)</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f4f6f9;--card:#fff;--tx:#1b1f24;--mut:#6a7380;--bd:#dfe3e8;
+  --ac:#1b3f66;--ac2:#1f6feb;--ko:#d93025;--ok:#15803d;--ok-bg:#dcfce7;
+  --warn:#b45309;--warn-bg:#fef3c7;--chip:#e8eef6;
+  --shA:#1f6feb;--shA-bg:#e8f0fe;
+  --shB:#d97706;--shB-bg:#fef3c7;
+  --shC:#7c3aed;--shC-bg:#f3e8ff;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;--bg:#14171b;--card:#1d2127;--tx:#e8eaed;--mut:#98a1ad;--bd:#2c323a;
+    --ac:#2f5f95;--ac2:#5b9dff;--ok:#4ade80;--ok-bg:#143322;
+    --warn:#fbbf24;--warn-bg:#33250d;--chip:#28303a;
+    --shA:#60a5fa;--shA-bg:#1e293b;
+    --shB:#fbbf24;--shB-bg:#33250d;
+    --shC:#c084fc;--shC-bg:#2e1d42;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 12px 104px;max-width:960px;margin-inline:auto}
+.header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.header h1{font-size:18px;margin:0;color:var(--tx);display:flex;align-items:center;gap:8px}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--bd);background:var(--card);cursor:pointer}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.sync-pill.live .sync-dot{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.2)}
+.sync-pill.local .sync-dot{background:#d97706}
+.sync-pill.err .sync-dot{background:var(--ko)}
+.top{display:flex;gap:8px;margin-bottom:8px}
+input,textarea,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;width:100%}
+.top input,.top select{flex:1;min-width:0}
+.top button.mini{flex:none;width:44px;font-size:16px}
+#ttl{font-weight:700}
+
+/* Shift & Supervisor Bar */
+.shift-panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
+.shift-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.shift-btn{flex:1 1 auto;min-width:78px;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-weight:700;font-size:13px;cursor:pointer;text-align:center;transition:.15s}
+.shift-btn.active[data-s="ALL"]{background:var(--ac);border-color:var(--ac);color:#fff}
+.shift-btn.active[data-s="A"]{background:var(--shA);border-color:var(--shA);color:#fff}
+.shift-btn.active[data-s="B"]{background:var(--shB);border-color:var(--shB);color:#fff}
+.shift-btn.active[data-s="C"]{background:var(--shC);border-color:var(--shC);color:#fff}
+.op-row{display:flex;gap:8px;align-items:center}
+.op-row input{flex:1;padding:7px 10px;font-size:13px}
+.status-filter{display:flex;gap:6px}
+.status-filter button{padding:7px 10px;font-size:12px;font-weight:700;border-radius:8px}
+.status-filter button.active{background:var(--ac2);border-color:var(--ac2);color:#fff}
+
+/* KPI Summary */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+.kpi .lbl{font-size:11px;color:var(--mut);font-weight:600}
+.kpi .val{font-size:18px;font-weight:800;margin-top:2px}
+.kpi .sub{font-size:11px;color:var(--mut);margin-top:2px}
+
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:12px;border-left:4px solid var(--bd)}
+.card[data-shift="A"]{border-left-color:var(--shA)}
+.card[data-shift="B"]{border-left-color:var(--shB)}
+.card[data-shift="C"]{border-left-color:var(--shC)}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap}
+.hd-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hd b{font-size:15px;color:var(--ac2)}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:800}
+.badge.sA{background:var(--shA-bg);color:var(--shA)}
+.badge.sB{background:var(--shB-bg);color:var(--shB)}
+.badge.sC{background:var(--shC-bg);color:var(--shC)}
+.badge.det{background:var(--warn-bg);color:var(--warn);cursor:pointer;border:1px solid transparent}
+.badge.tra{background:var(--ok-bg);color:var(--ok);cursor:pointer;border:1px solid transparent}
+.meta-line{font-size:11px;color:var(--mut);margin-bottom:8px}
+.hd span button{margin-left:4px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 12px;cursor:pointer}
+button.mini{padding:5px 9px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+.card input,.card textarea,.card select{margin-bottom:8px}
+.row2 input,.row2 select{margin-bottom:0}
+.nb{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nb label{flex:1;color:var(--mut);font-size:14px}
+.nb input{width:70px;margin:0;text-align:center}
+.nb button{width:42px}
+.ph{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.ph img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)}
+.ph .none{width:96px;height:96px;border:1px dashed var(--bd);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:12px;text-align:center}
+.ph div.col{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{padding:5px 10px;border-radius:16px;background:var(--chip);border:1px solid var(--bd);font-size:13px;cursor:pointer;user-select:none}
+.chip.on{background:var(--ac2);border-color:var(--ac2);color:#fff}
+.add{width:100%;padding:13px;font-weight:700;border-style:dashed}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd);z-index:5}
+.bar button{flex:1;padding:12px 6px;font-weight:700}
+.bar .go{background:var(--ac2);border-color:var(--ac2);color:#fff;flex:2}
+.hint{color:var(--mut);font-size:13px;margin:0 0 8px}
+details{margin:10px 0}
+summary{cursor:pointer;color:var(--mut);font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tools button{flex:1 1 45%}
+table.pv{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+table.pv th{background:#1b3f66;color:#fff;padding:5px}
+table.pv td{border:1px solid var(--bd);padding:4px;vertical-align:middle;font-weight:700}
+table.pv tr:nth-child(odd) td{background:rgba(127,140,160,.08)}
+table.pv img{width:64px;height:64px;object-fit:cover;border-radius:4px}
+
+/* Modals & Toast */
+#ann,.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+#ann[hidden],.modal-bg[hidden]{display:none}
+#ac{max-width:100%;max-height:70vh;touch-action:none;background:#000;border-radius:6px}
+.annbar{display:flex;gap:8px;margin-top:10px;width:100%;max-width:520px}
+.annbar button{flex:1;padding:12px 4px;font-weight:700}
+.modal{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:16px;width:100%;max-width:480px;max-height:88vh;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.modal h2{margin:0 0 8px;font-size:17px}
+.modal p{margin:0 0 10px;font-size:13px;color:var(--mut);line-height:1.45}
+.modal label{display:block;font-size:12px;font-weight:700;margin:8px 0 4px;color:var(--mut)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.modal-actions button.primary{background:var(--ac2);border-color:var(--ac2);color:#fff;font-weight:700}
+.modal-actions button.danger{background:var(--ko);border-color:var(--ko);color:#fff;font-weight:700}
+.link-box{display:flex;gap:6px;margin-top:6px}
+.link-box input{font-size:12px;padding:7px 8px}
+.link-box button{flex:none;font-size:12px;padding:7px 10px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1b1f24;color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;font-weight:600;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .2s}
+.toast[hidden]{display:none}
+#warn{background:#fff4e0;color:#8a5b00;padding:8px 10px;border-radius:8px;margin-bottom:8px;font-size:13px}
+#warn[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📋 Suivi des écarts</h1>
+  <button id="syncBtn" class="sync-pill local" title="Configurer la synchronisation en ligne">
+    <span class="sync-dot"></span>
+    <span id="syncTxt">Mode Local</span>
+    <span>⚙️</span>
+  </button>
+</div>
+
+<div id="warn" hidden>Stockage local indisponible : exportez avant de fermer la page.</div>
+
+<div class="top">
+  <select id="ttl" aria-label="Titre du suivi"></select>
+  <button id="ttlNew" class="mini" title="Nouveau suivi">＋</button>
+  <button id="ttlEdit" class="mini" title="Renommer ce suivi">✎</button>
+</div>
+<div class="top">
+  <input id="dt" type="date" aria-label="Date">
+  <select id="days" aria-label="Jours enregistrés"></select>
+</div>
+
+<div class="shift-panel">
+  <div class="shift-row" id="shiftTabs">
+    <button class="shift-btn active" data-s="ALL">👁️ Toutes (A+B+C)</button>
+    <button class="shift-btn" data-s="A">🔵 Équipe A</button>
+    <button class="shift-btn" data-s="B">🟠 Équipe B</button>
+    <button class="shift-btn" data-s="C">🟣 Équipe C</button>
+  </div>
+  <div class="op-row">
+    <input id="opName" type="text" placeholder="Votre nom / Matricule (ex. Ahmed — Équipe A)">
+    <div class="status-filter" id="stFilter">
+      <button class="active" data-st="ALL">Tous</button>
+      <button data-st="Détecté">🔴 Détectés</button>
+      <button data-st="Traité">🟢 Traités</button>
+    </div>
+  </div>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div id="list"></div>
+<button class="add" id="add">＋ Ajouter un écart</button>
+
+<details>
+  <summary>Aperçu du tableau (vue filtrée)</summary>
+  <div id="pv"></div>
+</details>
+
+<details>
+  <summary>Autres exports et outils</summary>
+  <div class="tools">
+    <button id="xAll">📥 Excel — tous les jours (1 feuille/jour)</button>
+    <button id="png">🖼 Image PNG du jour</button>
+    <button id="clr">🗑 Vider ce jour</button>
+    <button id="openCloud">☁️ Partager / Liens Équipes A-B-C</button>
+  </div>
+  <p class="hint">En mode Cloud (Firebase), chaque saisie d'une équipe (A, B ou C) apparaît instantanément chez le superviseur sans envoi manuel de fichier.</p>
+</details>
+
+<datalist id="uepL">
+  <option value="ARMA"><option value="CDC D"><option value="CDC G"><option value="MEF">
+  <option value="OUV"><option value="PFS"><option value="UAR"><option value="TABCO">
+  <option value="UAV"><option value="AT6">
+</datalist>
+<datalist id="natL">
+  <option value="PSE manquant"><option value="PSE mal position">
+  <option value="PSE bord de tôle"><option value="PSE MQ + PSE M.P">
+</datalist>
+<input type="file" id="fi" accept="image/*" hidden>
+
+<div class="bar">
+  <button id="xDay" class="go">📥 Enregistrer en Excel</button>
+  <button id="share">🖼 Image</button>
+</div>
+
+<!-- Annotator Modal -->
+<div id="ann" hidden>
+  <canvas id="ac"></canvas>
+  <div class="annbar">
+    <button id="aUndo">↶ Annuler</button>
+    <button id="aClr">Effacer</button>
+    <button id="aCancel">Fermer</button>
+    <button id="aOk">Valider</button>
+  </div>
+</div>
+
+<!-- Cloud / Firebase Config Modal -->
+<div id="cloudModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h2>☁️ Synchronisation Temps Réel (A / B / C)</h2>
+    <p>Collez l'URL de votre base <b>Firebase Realtime Database</b> pour que les équipes A, B et C saisissent en ligne et que vous voyiez tout en direct.</p>
+    <label for="fbUrl">URL Firebase Realtime Database</label>
+    <input id="fbUrl" type="url" placeholder="https://votre-projet-default-rtdb.firebaseio.com">
+    <p style="margin-top:6px;font-size:12px">
+      💡 Astuce : Créez un projet gratuit sur <b>console.firebase.google.com</b> → <i>Realtime Database</i> → Mode Test → copiez l'URL ci-dessus.
+    </p>
+    <div id="shareLinksWrap" hidden>
+      <label>Liens directs à envoyer aux équipes (WhatsApp) :</label>
+      <div class="link-box"><input id="lnkSup" readonly><button data-cp="lnkSup">Copier (Superviseur)</button></div>
+      <div class="link-box"><input id="lnkA" readonly><button data-cp="lnkA">Copier Équipe A</button></div>
+      <div class="link-box"><input id="lnkB" readonly><button data-cp="lnkB">Copier Équipe B</button></div>
+      <div class="link-box"><input id="lnkC" readonly><button data-cp="lnkC">Copier Équipe C</button></div>
+    </div>
+    <div class="modal-actions">
+      <button id="fbDisconnect">Mode Local</button>
+      <button id="fbClose">Fermer</button>
+      <button id="fbSave" class="primary">Connecter en direct</button>
+    </div>
+  </div>
+</div>
+
+<!-- Generic Input / Confirm Modal (replaces prompt/confirm/alert) -->
+<div id="dlgModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h2 id="dlgTitle">Confirmation</h2>
+    <p id="dlgMsg"></p>
+    <input id="dlgInput" type="text" hidden>
+    <div class="modal-actions">
+      <button id="dlgCancel">Annuler</button>
+      <button id="dlgOk" class="primary">Valider</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+// Optionnel : collez votre URL Firebase ici pour qu'elle soit intégrée d'office dans le fichier HTML
+const DEFAULT_FIREBASE_URL = "";
+
+const PRESETS = [
+  "Sécurisation de flux",
+  "Retouche les cas non ok",
+  "RF",
+  "Sécurisation au poste de travail",
+  "Anime défaut avec TL concerné",
+  "Intervention de géométrie",
+  "Retouche cas non conforme"
+];
+const DEF_TITLES = ["Suivi des écarts CND", "Suivi Écarts PDS F2", "Suivi Écarts PDS P21"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const fmt = iso => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4) : "";
+const slug = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "suivi";
+const uid = () => Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+
+let S = {
+  cur: today(),
+  title: DEF_TITLES[0],
+  titles: DEF_TITLES.slice(),
+  shiftView: "ALL", // ALL, A, B, C
+  statusView: "ALL", // ALL, Détecté, Traité
+  operator: "",
+  fbUrl: DEFAULT_FIREBASE_URL,
+  data: {} // data[title][date] = [ { id, shift, status, operator, updatedAt, uep, nature, nb, photo, actions } ]
+};
+
+/* ---------- Toast & In-Page Dialogs ---------- */
+let toastT = null;
+function showToast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.hidden = true; }, 2600);
+}
+
+function askDialog({ title, msg, hasInput = false, defaultVal = "", danger = false, okLabel = "Valider", cancelLabel = "Annuler" }) {
+  return new Promise(resolve => {
+    $("dlgTitle").textContent = title;
+    $("dlgMsg").textContent = msg;
+    const inp = $("dlgInput");
+    inp.hidden = !hasInput;
+    inp.value = defaultVal;
+    const okBtn = $("dlgOk");
+    okBtn.textContent = okLabel;
+    okBtn.className = danger ? "danger" : "primary";
+    $("dlgCancel").hidden = !cancelLabel;
+    $("dlgCancel").textContent = cancelLabel || "Fermer";
+    $("dlgModal").hidden = false;
+    if (hasInput) setTimeout(() => inp.focus(), 40);
+
+    const cleanup = val => {
+      $("dlgModal").hidden = true;
+      okBtn.onclick = null;
+      $("dlgCancel").onclick = null;
+      resolve(val);
+    };
+    okBtn.onclick = () => cleanup(hasInput ? inp.value.trim() : true);
+    $("dlgCancel").onclick = () => cleanup(hasInput ? null : false);
+  });
+}
+
+/* ---------- Stockage Local (IndexedDB + localStorage prefs) ---------- */
+const DB = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      try {
+        const q = indexedDB.open("suivi_ecarts_online_v1", 1);
+        q.onupgradeneeded = () => q.result.createObjectStore("kv");
+        q.onsuccess = () => res(q.result);
+        q.onerror = () => rej(q.error);
+      } catch (e) { rej(e); }
+    });
+  },
+  get(k) {
+    return new Promise((res, rej) => {
+      const r = this.db.transaction("kv").objectStore("kv").get(k);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  },
+  set(k, v) {
+    return new Promise((res, rej) => {
+      const t = this.db.transaction("kv", "readwrite");
+      t.objectStore("kv").put(v, k);
+      t.oncomplete = res;
+      t.onerror = () => rej(t.error);
+    });
+  }
+};
+
+let saveT = null;
+const saveLocal = () => {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try {
+      localStorage.setItem("suivi_prefs", JSON.stringify({
+        shiftView: S.shiftView,
+        operator: S.operator,
+        fbUrl: S.fbUrl
+      }));
+    } catch (e) {}
+    if (DB.db) DB.set("state", S).catch(() => { $("warn").hidden = false; });
+  }, 300);
+};
+
+// Multi-tab real-time sync on the same device (BroadcastChannel)
+let bc = null;
+try {
+  bc = new BroadcastChannel("suivi_ecarts_channel");
+  bc.onmessage = ev => {
+    if (ev.data && ev.data.type === "sync" && !S.fbUrl) {
+      S.data = ev.data.data || S.data;
+      S.titles = ev.data.titles || S.titles;
+      render(false);
+    }
+  };
+} catch (e) {}
+
+const D = () => S.data[S.title] || (S.data[S.title] = {});
+const dayRows = (iso = S.cur) => D()[iso] || (D()[iso] = []);
+
+function normalizeRow(r) {
+  if (!r.id) r.id = uid();
+  if (!r.shift) r.shift = "A";
+  if (!r.status) r.status = "Détecté";
+  if (!Array.isArray(r.actions)) r.actions = [];
+  return r;
+}
+
+/* ---------- Cloud Sync (Firebase Realtime Database REST + SSE) ---------- */
+let sse = null;
+let pollTimer = null;
+
+function setSyncUI(mode, label) {
+  const pill = $("syncBtn");
+  pill.className = "sync-pill " + mode;
+  $("syncTxt").textContent = label;
+}
+
+function cleanFbBase(url) {
+  return String(url || "").trim().replace(/\/+$/, "");
+}
+
+function fbEndpoint(title, iso, itemId) {
+  const base = cleanFbBase(S.fbUrl);
+  if (!base) return null;
+  const path = itemId
+    ? `/suivi_ecarts/${slug(title)}/${iso}/${itemId}.json`
+    : `/suivi_ecarts/${slug(title)}/${iso}.json`;
+  return base + path;
+}
+
+async function pushRowCloud(row, iso = S.cur, title = S.title) {
+  const url = fbEndpoint(title, iso, row.id);
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(row)
+    });
+    setSyncUI("live", "En ligne · Temps réel");
+  } catch (e) {
+    setSyncUI("err", "Erreur réseau");
+  }
+}
+
+async function deleteRowCloud(rowId, iso = S.cur, title = S.title) {
+  const url = fbEndpoint(title, iso, rowId);
+  if (!url) return;
+  try {
+    await fetch(url, { method: "DELETE" });
+  } catch (e) {
+    setSyncUI("err", "Erreur réseau");
+  }
+}
+
+async function clearDayCloud(iso = S.cur, title = S.title) {
+  const url = fbEndpoint(title, iso);
+  if (!url) return;
+  try {
+    await fetch(url, { method: "DELETE" });
+  } catch (e) {}
+}
+
+function applyCloudSnapshot(obj, iso = S.cur, title = S.title) {
+  if (!S.data[title]) S.data[title] = {};
+  if (!obj || typeof obj !== "object") {
+    S.data[title][iso] = [];
+  } else {
+    const arr = Object.values(obj)
+      .filter(x => x && typeof x === "object" && x.id)
+      .map(normalizeRow)
+      .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    S.data[title][iso] = arr;
+  }
+  render(false);
+}
+
+async function fetchDayOnce() {
+  const url = fbEndpoint(S.title, S.cur);
+  if (!url) return;
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const data = await r.json();
+    applyCloudSnapshot(data, S.cur, S.title);
+    setSyncUI("live", "En ligne · Temps réel");
+  } catch (e) {
+    setSyncUI("err", "Hors ligne / Erreur");
+  }
+}
+
+function connectCloudStream() {
+  if (sse) { try { sse.close(); } catch (e) {} sse = null; }
+  clearInterval(pollTimer);
+  const url = fbEndpoint(S.title, S.cur);
+  if (!url) {
+    setSyncUI("local", "Mode Local");
+    return;
+  }
+  setSyncUI("live", "Connexion...");
+  fetchDayOnce();
+
+  try {
+    sse = new EventSource(url);
+    sse.addEventListener("put", ev => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.path === "/") {
+          applyCloudSnapshot(msg.data, S.cur, S.title);
+        } else {
+          fetchDayOnce();
+        }
+        setSyncUI("live", "En ligne · Temps réel");
+      } catch (e) {}
+    });
+    sse.addEventListener("patch", () => { fetchDayOnce(); });
+    sse.onerror = () => {
+      setSyncUI("err", "Reconnexion...");
+    };
+  } catch (e) {
+    pollTimer = setInterval(fetchDayOnce, 4000);
+  }
+}
+
+/* ---------- Filtrage & Rendu ---------- */
+function getVisibleRows() {
+  const all = dayRows().map(normalizeRow);
+  return all.filter(r => {
+    const okShift = S.shiftView === "ALL" || r.shift === S.shiftView;
+    const okSt = S.statusView === "ALL" || r.status === S.statusView;
+    return okShift && okSt;
+  });
+}
+
+function render(syncLocal = true) {
+  $("dt").value = S.cur;
+  $("opName").value = S.operator || "";
+  document.title = S.title + " — Temps Réel";
+  $("ttl").innerHTML = S.titles.map(t => `<option value="${esc(t)}"${t === S.title ? " selected" : ""}>${esc(t)}</option>`).join("");
+
+  const ds = Object.keys(D()).filter(d => (D()[d] && D()[d].length) || d === S.cur).sort().reverse();
+  $("days").innerHTML = ds.map(d => `<option value="${d}"${d === S.cur ? " selected" : ""}>${fmt(d)} (${(D()[d] || []).length})</option>`).join("");
+
+  // Active shift & status tabs
+  document.querySelectorAll("#shiftTabs .shift-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.s === S.shiftView);
+  });
+  document.querySelectorAll("#stFilter button").forEach(b => {
+    b.classList.toggle("active", b.dataset.st === S.statusView);
+  });
+
+  // KPIs on all rows of the day
+  const all = dayRows().map(normalizeRow);
+  const cA = all.filter(r => r.shift === "A").length;
+  const cB = all.filter(r => r.shift === "B").length;
+  const cC = all.filter(r => r.shift === "C").length;
+  const det = all.filter(r => r.status === "Détecté").length;
+  const tra = all.filter(r => r.status === "Traité").length;
+  const totCas = all.reduce((s, r) => s + (+r.nb || 0), 0);
+
+  $("kpis").innerHTML = `
+    <div class="kpi"><div class="lbl">Total Écarts</div><div class="val">${all.length}</div><div class="sub">${totCas} cas au total</div></div>
+    <div class="kpi"><div class="lbl">Par Équipe</div><div class="val" style="font-size:14px;margin-top:4px">A:${cA} · B:${cB} · C:${cC}</div><div class="sub">3 tournées</div></div>
+    <div class="kpi"><div class="lbl">🔴 Détectés</div><div class="val" style="color:var(--warn)">${det}</div><div class="sub">En attente</div></div>
+    <div class="kpi"><div class="lbl">🟢 Traités</div><div class="val" style="color:var(--ok)">${tra}</div><div class="sub">Clôturés</div></div>
+  `;
+
+  const vis = getVisibleRows();
+  $("list").innerHTML = vis.map((r, idx) => card(r, idx, all.indexOf(r))).join("") ||
+    `<p class="hint">Aucun écart affiché pour le ${fmt(S.cur)} (${S.shiftView === "ALL" ? "Toutes équipes" : "Équipe " + S.shiftView}). Touchez « Ajouter un écart ».</p>`;
+
+  preview(vis);
+  if (syncLocal) {
+    saveLocal();
+    if (bc && !S.fbUrl) {
+      try { bc.postMessage({ type: "sync", data: S.data, titles: S.titles }); } catch (e) {}
+    }
+  }
+}
+
+function card(r, visIdx, realIdx) {
+  const stCls = r.status === "Traité" ? "tra" : "det";
+  const stIco = r.status === "Traité" ? "🟢 Traité" : "🔴 Détecté";
+  return `<div class="card" data-id="${esc(r.id)}" data-shift="${esc(r.shift)}">
+    <div class="hd">
+      <div class="hd-left">
+        <b>Écart N° ${visIdx + 1}</b>
+        <span class="badge s${esc(r.shift)}">Équipe ${esc(r.shift)}</span>
+        <button class="badge ${stCls}" data-a="toggleSt" title="Cliquer pour changer le statut">${stIco}</button>
+      </div>
+      <span>
+        <button class="mini" data-a="up"${realIdx ? "" : " disabled"}>▲</button>
+        <button class="mini" data-a="dn"${realIdx < dayRows().length - 1 ? "" : " disabled"}>▼</button>
+        <button class="mini" data-a="del">🗑</button>
+      </span>
+    </div>
+    ${r.operator || r.updatedAt ? `<div class="meta-line">👤 ${esc(r.operator || "Anonyme")}${r.updatedAt ? " · 🕒 " + esc(r.updatedAt) : ""}</div>` : ""}
+    <div class="row2">
+      <select data-f="shift" aria-label="Équipe">
+        <option value="A"${r.shift === "A" ? " selected" : ""}>🔵 Équipe A</option>
+        <option value="B"${r.shift === "B" ? " selected" : ""}>🟠 Équipe B</option>
+        <option value="C"${r.shift === "C" ? " selected" : ""}>🟣 Équipe C</option>
+      </select>
+      <select data-f="status" aria-label="Statut">
+        <option value="Détecté"${r.status === "Détecté" ? " selected" : ""}>🔴 Détecté (Rصد)</option>
+        <option value="Traité"${r.status === "Traité" ? " selected" : ""}>🟢 Traité (معالجة)</option>
+      </select>
+    </div>
+    <input list="uepL" data-f="uep" placeholder="UEP (ex. TABCO - P21)" value="${esc(r.uep)}">
+    <input list="natL" data-f="nature" placeholder="Nature de défaut" value="${esc(r.nature)}">
+    <div class="nb">
+      <label>Nombre de cas</label>
+      <button data-a="m">−</button>
+      <input type="number" inputmode="numeric" min="0" data-f="nb" value="${esc(r.nb)}">
+      <button data-a="p">＋</button>
+    </div>
+    <div class="ph">
+      ${r.photo ? `<img src="${r.photo.d}" alt="Photo défaut">` : `<div class="none">Pas de photo</div>`}
+      <div class="col">
+        <button data-a="photo">📷 ${r.photo ? "Changer" : "Photo"}</button>
+        ${r.photo ? `<button data-a="draw">⭕ Entourer</button><button data-a="rmph">✖ Retirer</button>` : ""}
+      </div>
+    </div>
+    <div class="chips">${PRESETS.map(p => `<span class="chip${r.actions.includes(p) ? " on" : ""}" data-a="chip" data-p="${esc(p)}">${esc(p)}</span>`).join("")}</div>
+    <textarea rows="3" data-f="actions" placeholder="Actions (une par ligne)">${esc(r.actions.join("\n"))}</textarea>
+  </div>`;
+}
+
+function preview(vis) {
+  $("pv").innerHTML = vis.length ? `<table class="pv">
+    <tr><th>N°</th><th>Équipe</th><th>Statut</th><th>UEP</th><th>Nature</th><th>Cas</th><th>Photo</th><th>Actions</th></tr>
+    ${vis.map((r, i) => `<tr>
+      <td>${i + 1}</td>
+      <td>${esc(r.shift)}</td>
+      <td>${esc(r.status)}</td>
+      <td>${esc(r.uep)}</td>
+      <td>${esc(r.nature)}</td>
+      <td>${esc(r.nb)}</td>
+      <td>${r.photo ? `<img src="${r.photo.d}" alt="">` : ""}</td>
+      <td>${r.actions.map(a => "- " + esc(a)).join("<br>")}</td>
+    </tr>`).join("")}
+  </table>` : "";
+}
+
+/* ---------- Événements ---------- */
+let fiTargetId = null;
+const findRowById = id => dayRows().find(x => x.id === id);
+
+$("shiftTabs").addEventListener("click", e => {
+  const b = e.target.closest(".shift-btn");
+  if (!b) return;
+  S.shiftView = b.dataset.s;
+  render();
+});
+
+$("stFilter").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  S.statusView = b.dataset.st;
+  render();
+});
+
+$("opName").addEventListener("input", e => {
+  S.operator = e.target.value;
+  saveLocal();
+});
+
+let cloudPushT = null;
+function scheduleCloudPush(row) {
+  row.updatedAt = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  if (S.operator) row.operator = S.operator;
+  clearTimeout(cloudPushT);
+  cloudPushT = setTimeout(() => pushRowCloud(row), 450);
+}
+
+$("list").addEventListener("click", async e => {
+  const b = e.target.closest("[data-a]");
+  if (!b) return;
+  const c = b.closest(".card");
+  const id = c.dataset.id;
+  const R = dayRows();
+  const idx = R.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const r = R[idx];
+  const a = b.dataset.a;
+  const y = scrollY;
+
+  if (a === "del") {
+    const ok = await askDialog({ title: "Supprimer l'écart", msg: `Supprimer cet écart (Équipe ${r.shift}) ?`, danger: true, okLabel: "Supprimer" });
+    if (!ok) return;
+    R.splice(idx, 1);
+    deleteRowCloud(id);
+  } else if (a === "up" && idx > 0) {
+    [R[idx - 1], R[idx]] = [R[idx], R[idx - 1]];
+  } else if (a === "dn" && idx < R.length - 1) {
+    [R[idx + 1], R[idx]] = [R[idx], R[idx + 1]];
+  } else if (a === "m") {
+    r.nb = Math.max(0, (+r.nb || 0) - 1);
+    scheduleCloudPush(r);
+  } else if (a === "p") {
+    r.nb = (+r.nb || 0) + 1;
+    scheduleCloudPush(r);
+  } else if (a === "toggleSt") {
+    r.status = r.status === "Traité" ? "Détecté" : "Traité";
+    scheduleCloudPush(r);
+  } else if (a === "photo") {
+    fiTargetId = id;
+    $("fi").value = "";
+    $("fi").click();
+    return;
+  } else if (a === "draw") {
+    openAnn(id);
+    return;
+  } else if (a === "rmph") {
+    r.photo = null;
+    scheduleCloudPush(r);
+  } else if (a === "chip") {
+    const p = b.dataset.p;
+    const k = r.actions.indexOf(p);
+    k >= 0 ? r.actions.splice(k, 1) : r.actions.push(p);
+    scheduleCloudPush(r);
+  }
+  render();
+  scrollTo(0, y);
+});
+
+$("list").addEventListener("change", e => {
+  const f = e.target.dataset.f;
+  if (f !== "shift" && f !== "status") return;
+  const id = e.target.closest(".card").dataset.id;
+  const r = findRowById(id);
+  if (!r) return;
+  r[f] = e.target.value;
+  scheduleCloudPush(r);
+  render();
+});
+
+$("list").addEventListener("input", e => {
+  const f = e.target.dataset.f;
+  if (!f || f === "shift" || f === "status") return;
+  const cardEl = e.target.closest(".card");
+  const r = findRowById(cardEl.dataset.id);
+  if (!r) return;
+  if (f === "actions") {
+    r.actions = e.target.value.split("\n").map(s => s.replace(/^\s*-\s*/, "").trim()).filter(Boolean);
+    cardEl.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", r.actions.includes(c.dataset.p)));
+  } else if (f === "nb") {
+    r.nb = e.target.value === "" ? "" : Math.max(0, +e.target.value);
+  } else {
+    r[f] = e.target.value;
+  }
+  scheduleCloudPush(r);
+  preview(getVisibleRows());
+  saveLocal();
+});
+
+$("add").onclick = () => {
+  const defaultShift = S.shiftView === "ALL" ? "A" : S.shiftView;
+  const row = {
+    id: uid(),
+    createdAt: Date.now(),
+    updatedAt: new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+    shift: defaultShift,
+    status: "Détecté",
+    operator: S.operator || "",
+    uep: "",
+    nature: "",
+    nb: 1,
+    photo: null,
+    actions: []
+  };
+  dayRows().push(row);
+  pushRowCloud(row);
+  render();
+  const c = $("list").lastElementChild;
+  if (c) { c.scrollIntoView({ block: "start" }); const f = c.querySelector('input[data-f="uep"]'); f && f.focus(); }
+};
+
+$("ttl").onchange = () => { S.title = $("ttl").value; connectCloudStream(); render(); };
+$("ttlNew").onclick = async () => {
+  const t = await askDialog({ title: "Nouveau suivi", msg: "Entrez le titre du nouveau suivi :", hasInput: true, defaultVal: "Suivi Écarts " });
+  if (!t) return;
+  if (!S.titles.includes(t)) S.titles.push(t);
+  S.title = t;
+  connectCloudStream();
+  render();
+};
+$("ttlEdit").onclick = async () => {
+  const t = await askDialog({ title: "Renommer ce suivi", msg: "Nouveau titre :", hasInput: true, defaultVal: S.title });
+  if (!t || t === S.title) return;
+  if (S.titles.includes(t)) { showToast("Ce titre existe déjà."); return; }
+  S.titles[S.titles.indexOf(S.title)] = t;
+  if (S.data[S.title]) { S.data[t] = S.data[S.title]; delete S.data[S.title]; }
+  S.title = t;
+  connectCloudStream();
+  render();
+};
+$("dt").onchange = () => { if ($("dt").value) { S.cur = $("dt").value; connectCloudStream(); render(); } };
+$("days").onchange = () => { S.cur = $("days").value; connectCloudStream(); render(); };
+$("clr").onclick = async () => {
+  const ok = await askDialog({ title: "Vider ce jour", msg: `Supprimer tous les écarts du ${fmt(S.cur)} ?`, danger: true, okLabel: "Tout supprimer" });
+  if (ok) {
+    D()[S.cur] = [];
+    clearDayCloud();
+    render();
+    showToast("Journée vidée.");
+  }
+};
+
+/* ---------- Cloud Modal & Share Links ---------- */
+function updateShareLinks() {
+  const baseFb = cleanFbBase($("fbUrl").value || S.fbUrl);
+  const wrap = $("shareLinksWrap");
+  if (!baseFb) { wrap.hidden = true; return; }
+  wrap.hidden = false;
+  const pageBase = location.href.split("?")[0].split("#")[0];
+  $("lnkSup").value = `${pageBase}?db=${encodeURIComponent(baseFb)}&shift=ALL`;
+  $("lnkA").value = `${pageBase}?db=${encodeURIComponent(baseFb)}&shift=A`;
+  $("lnkB").value = `${pageBase}?db=${encodeURIComponent(baseFb)}&shift=B`;
+  $("lnkC").value = `${pageBase}?db=${encodeURIComponent(baseFb)}&shift=C`;
+}
+
+function openCloudModal() {
+  $("fbUrl").value = S.fbUrl || "";
+  updateShareLinks();
+  $("cloudModal").hidden = false;
+}
+$("syncBtn").onclick = openCloudModal;
+$("openCloud").onclick = openCloudModal;
+$("fbClose").onclick = () => { $("cloudModal").hidden = true; };
+$("fbUrl").oninput = updateShareLinks;
+$("fbSave").onclick = () => {
+  const u = cleanFbBase($("fbUrl").value);
+  if (!u || !u.startsWith("https://")) {
+    showToast("Entrez une URL https:// valide.");
+    return;
+  }
+  S.fbUrl = u;
+  saveLocal();
+  connectCloudStream();
+  updateShareLinks();
+  showToast("Connecté au Cloud temps réel !");
+};
+$("fbDisconnect").onclick = () => {
+  S.fbUrl = "";
+  saveLocal();
+  connectCloudStream();
+  $("cloudModal").hidden = true;
+  showToast("Basculé en mode local.");
+};
+$("cloudModal").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-cp]");
+  if (!btn) return;
+  const inp = $(btn.dataset.cp);
+  inp.select();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value);
+    else document.execCommand("copy");
+    showToast("Lien copié !");
+  } catch (err) {
+    document.execCommand("copy");
+    showToast("Lien copié !");
+  }
+});
+
+/* ---------- Photo ---------- */
+const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+const readDataURL = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error || new Error("lecture")); r.readAsDataURL(f); });
+async function decodeFile(f) {
+  try { const im = await loadImg(await readDataURL(f)); return { el: im, w: im.naturalWidth, h: im.naturalHeight }; }
+  catch (e1) { const bm = await createImageBitmap(f); return { el: bm, w: bm.width, h: bm.height }; }
+}
+$("fi").onchange = async () => {
+  const f = $("fi").files[0];
+  if (!f) return;
+  const r = findRowById(fiTargetId);
+  if (!r) return;
+  try {
+    const s = await decodeFile(f), M = 760, k = Math.min(1, M / Math.max(s.w, s.h));
+    const w = Math.max(1, Math.round(s.w * k)), h = Math.max(1, Math.round(s.h * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    c.getContext("2d").drawImage(s.el, 0, 0, w, h);
+    r.photo = { d: c.toDataURL("image/jpeg", 0.76), w, h };
+    scheduleCloudPush(r);
+    render();
+  } catch (e) {
+    showToast("Format photo non pris en charge (utilisez JPEG/PNG).");
+  }
+};
+
+/* ---------- Annotation (cercles rouges) ---------- */
+let aImg = null, aId = null, aC = [], aDrag = null;
+const ac = $("ac"), ax = ac.getContext("2d");
+async function openAnn(id) {
+  aId = id;
+  const r = findRowById(id);
+  if (!r || !r.photo) return;
+  aImg = await loadImg(r.photo.d);
+  ac.width = r.photo.w; ac.height = r.photo.h;
+  aC = []; aDrag = null;
+  $("ann").hidden = false;
+  adraw();
+}
+function adraw() {
+  ax.drawImage(aImg, 0, 0, ac.width, ac.height);
+  ax.strokeStyle = "#e11";
+  ax.lineWidth = Math.max(3, ac.width / 110);
+  [...aC, ...(aDrag && aDrag.r > 0 ? [aDrag] : [])].forEach(c => {
+    ax.beginPath(); ax.arc(c.x, c.y, c.r, 0, Math.PI * 2); ax.stroke();
+  });
+}
+const apos = e => { const b = ac.getBoundingClientRect(); return { x: (e.clientX - b.left) * ac.width / b.width, y: (e.clientY - b.top) * ac.height / b.height }; };
+ac.onpointerdown = e => { ac.setPointerCapture(e.pointerId); const p = apos(e); aDrag = { x: p.x, y: p.y, r: 0 }; };
+ac.onpointermove = e => { if (!aDrag) return; const p = apos(e); aDrag.r = Math.hypot(p.x - aDrag.x, p.y - aDrag.y); adraw(); };
+ac.onpointerup = () => { if (aDrag && aDrag.r > ac.width / 60) aC.push(aDrag); aDrag = null; adraw(); };
+$("aUndo").onclick = () => { aC.pop(); adraw(); };
+$("aClr").onclick = () => { aC = []; adraw(); };
+$("aCancel").onclick = () => { $("ann").hidden = true; };
+$("aOk").onclick = () => {
+  const r = findRowById(aId);
+  if (r && r.photo) { adraw(); r.photo.d = ac.toDataURL("image/jpeg", 0.8); scheduleCloudPush(r); }
+  $("ann").hidden = true;
+  render();
+};
+
+/* ---------- Export XLSX natif avec photos + Équipe (A/B/C) + Statut ---------- */
+const CT = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CT[(c ^ b[i]) & 255] ^ (c >>> 8); return (~c) >>> 0; };
+const U8 = s => new TextEncoder().encode(s);
+function zip(files) {
+  const parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const nm = U8(f.name), crc = crc32(f.data), sz = f.data.length;
+    const lh = new DataView(new ArrayBuffer(30)); lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(lh.buffer), nm, f.data);
+    const ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    cen.push(new Uint8Array(ch.buffer), nm); off += 30 + nm.length + sz;
+  }
+  const cs = cen.reduce((a, c) => a + c.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cs, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+const xe = s => String(s == null ? "" : s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// 8 colonnes: A=N°, B=Equipe, C=Statut, D=UEP, E=Nature, F=Cas, G=Photo, H=Actions
+const WCH = [8, 11, 13, 30, 34, 14, 26, 34], PXW = WCH.map(w => Math.round(w * 7 + 5)), EMU = 9525;
+const lines = (t, ch) => String(t || "").split("\n").reduce((a, p) => a + Math.max(1, Math.ceil(p.length / ch)), 0);
+const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="6"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="20"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="12"/><color rgb="FF1B3F66"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FF111111"/><name val="Arial"/></font><font><b/><sz val="15"/><color rgb="FF111111"/><name val="Arial"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1B3F66"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD3E2F1"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF3F5F8"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC8CDD3"/></left><right style="thin"><color rgb="FFC8CDD3"/></right><top style="thin"><color rgb="FFC8CDD3"/></top><bottom style="thin"><color rgb="FFC8CDD3"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="5" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf><xf numFmtId="0" fontId="4" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1" indent="1"/></xf><xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1" indent="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+
+function sheetParts(iso, R, mediaStart, sheetIdx, title) {
+  const cell = (ref, s, v, t) => v === undefined ? `<c r="${ref}" s="${s}"/>` : t === "n" ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  const COLS = "ABCDEFGH".split("");
+  let sd = `<row r="1" ht="42" customHeight="1">${cell("A1", 1, String(title).toUpperCase())}${COLS.slice(1).map(c => cell(c + "1", 1)).join("")}</row>` +
+    `<row r="2" ht="24" customHeight="1">${cell("A2", 2, "Date : " + fmt(iso) + "  |  Équipes A / B / C")}${COLS.slice(1).map(c => cell(c + "2", 2)).join("")}</row>` +
+    `<row r="3" ht="26" customHeight="1">${["N°", "Équipe", "Statut", "UEP", "Nature de defaut", "Nombre des cas", "Photo Defaut", "Actions"].map((h, i) => cell(COLS[i] + "3", 3, h)).join("")}</row>`;
+  const imgs = [], anchors = []; let md = 0;
+  R.forEach((r, i) => {
+    const rn = 4 + i, z = i % 2, act = (r.actions || []).map(a => "- " + a).join("\n");
+    const ln = Math.max(lines(r.uep, 26), lines(r.nature, 28), lines(act, 28));
+    const ht = Math.min(409, Math.max(145, ln * 15.5 + 22));
+    sd += `<row r="${rn}" ht="${ht.toFixed(1)}" customHeight="1">` +
+      `${cell("A" + rn, 4 + z, i + 1, "n")}` +
+      `${cell("B" + rn, 4 + z, "Équipe " + (r.shift || "A"))}` +
+      `${cell("C" + rn, 4 + z, r.status || "Détecté")}` +
+      `${cell("D" + rn, 6 + z, r.uep)}` +
+      `${cell("E" + rn, 6 + z, r.nature)}` +
+      `${r.nb === "" ? cell("F" + rn, 4 + z) : cell("F" + rn, 4 + z, +r.nb || 0, "n")}` +
+      `${cell("G" + rn, 8 + z)}` +
+      `${cell("H" + rn, 6 + z, act)}</row>`;
+    if (r.photo && r.photo.d) {
+      const pxH = Math.round(ht * 4 / 3) - 16, pxW = PXW[6] - 14;
+      const k = Math.min(pxW / r.photo.w, pxH / r.photo.h);
+      const w = Math.round(r.photo.w * k), h = Math.round(r.photo.h * k), n = mediaStart + md++;
+      imgs.push({ n, d: r.photo.d });
+      anchors.push({ n, rid: "rId" + md, col: 6, colOff: Math.round((PXW[6] - w) / 2) * EMU, row: rn - 1, rowOff: Math.round((Math.round(ht * 4 / 3) - h) / 2) * EMU, cx: w * EMU, cy: h * EMU, idx: md });
+    }
+  });
+  const last = 3 + Math.max(R.length, 0);
+  const cols = WCH.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:H${last}"/><sheetViews><sheetView showGridLines="0"${sheetIdx === 0 ? ' tabSelected="1"' : ""} workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${cols}</cols><sheetData>${sd}</sheetData><mergeCells count="2"><mergeCell ref="A1:H1"/><mergeCell ref="A2:H2"/></mergeCells><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>${anchors.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
+  const drawing = anchors.length ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors.map(a => `<xdr:oneCellAnchor><xdr:from><xdr:col>${a.col}</xdr:col><xdr:colOff>${a.colOff}</xdr:colOff><xdr:row>${a.row}</xdr:row><xdr:rowOff>${a.rowOff}</xdr:rowOff></xdr:from><xdr:ext cx="${a.cx}" cy="${a.cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${a.idx + 1}" name="Photo ${a.n}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${a.rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${a.cx}" cy="${a.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join("")}</xdr:wsDr>` : "";
+  const drels = anchors.length ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${anchors.map(a => `<Relationship Id="${a.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${a.n}.jpg"/>`).join("")}</Relationships>` : "";
+  return { sheet, drawing, drels, imgs, count: imgs.length };
+}
+
+function buildXlsx(daysList, title) {
+  const files = [], sheets = []; let media = 1;
+  daysList.forEach(([iso, R], si) => {
+    const p = sheetParts(iso, R, media, si, title); media += p.count;
+    sheets.push({ name: iso.slice(8, 10) + "-" + iso.slice(5, 7) + "-" + iso.slice(0, 4), has: !!p.drawing, si });
+    files.push({ name: `xl/worksheets/sheet${si + 1}.xml`, data: U8(p.sheet) });
+    if (p.drawing) {
+      files.push({ name: `xl/worksheets/_rels/sheet${si + 1}.xml.rels`, data: U8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${si + 1}.xml"/></Relationships>`) });
+      files.push({ name: `xl/drawings/drawing${si + 1}.xml`, data: U8(p.drawing) });
+      files.push({ name: `xl/drawings/_rels/drawing${si + 1}.xml.rels`, data: U8(p.drels) });
+      p.imgs.forEach(im => {
+        const b = atob(im.d.split(",")[1]), u = new Uint8Array(b.length);
+        for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+        files.push({ name: `xl/media/image${im.n}.jpg`, data: u });
+      });
+    }
+  });
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  files.unshift(
+    { name: "[Content_Types].xml", data: U8(H + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map(s => `<Override PartName="/xl/worksheets/sheet${s.si + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>${s.has ? `<Override PartName="/xl/drawings/drawing${s.si + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>` : ""}`).join("")}</Types>`) },
+    { name: "_rels/.rels", data: U8(H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`) },
+    { name: "xl/workbook.xml", data: U8(H + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map(s => `<sheet name="${xe(s.name)}" sheetId="${s.si + 1}" r:id="rId${s.si + 1}"/>`).join("")}</sheets><definedNames>${sheets.map(s => `<definedName name="_xlnm.Print_Titles" localSheetId="${s.si}">'${xe(s.name)}'!$1:$3</definedName>`).join("")}</definedNames></workbook>`) },
+    { name: "xl/_rels/workbook.xml.rels", data: U8(H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map(s => `<Relationship Id="rId${s.si + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${s.si + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
+    { name: "xl/styles.xml", data: U8(STYLES) }
+  );
+  return zip(files);
+}
+
+function dl(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const clean = R => R.filter(r => r.uep || r.nature || r.photo || (r.actions && r.actions.length));
+
+$("xDay").onclick = () => {
+  const R = clean(getVisibleRows());
+  if (!R.length) { showToast("Aucun écart à exporter pour cette vue."); return; }
+  const suffix = S.shiftView === "ALL" ? "ABC" : "Equipe_" + S.shiftView;
+  dl(buildXlsx([[S.cur, R]], S.title), `${slug(S.title)}_${S.cur}_${suffix}.xlsx`);
+  showToast("Fichier Excel téléchargé !");
+};
+
+$("xAll").onclick = () => {
+  const L = Object.keys(D()).sort().map(d => [d, clean(D()[d])]).filter(x => x[1].length);
+  if (!L.length) { showToast("Aucun écart enregistré."); return; }
+  dl(buildXlsx(L, S.title), slug(S.title) + "_tous_les_jours.xlsx");
+  showToast("Fichier Excel multi-jours téléchargé !");
+};
+
+/* ---------- Export PNG ---------- */
+function wrapT(ctx, text, maxW) {
+  const out = [];
+  String(text || "").split("\n").forEach(par => {
+    let line = "";
+    par.split(/\s+/).forEach(w => {
+      const t = line ? line + " " + w : w;
+      if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; }
+      else line = t;
+    });
+    out.push(line);
+  });
+  return out;
+}
+
+async function makePNG(iso, R, title) {
+  const X = [0, 60, 170, 410, 660, 790, 1010, 1280], W = 1280, cv = document.createElement("canvas"), ctx = cv.getContext("2d"), NAVY = "#1b3f66";
+  const photos = await Promise.all(R.map(r => r.photo ? loadImg(r.photo.d) : null));
+  const meas = R.map(r => {
+    ctx.font = "bold 19px Arial";
+    const a = wrapT(ctx, r.uep, X[3] - X[2] - 20);
+    const b = wrapT(ctx, r.nature, X[4] - X[3] - 20);
+    ctx.font = "bold 16px Arial";
+    const c = (r.actions || []).flatMap(t => wrapT(ctx, t, X[7] - X[6] - 40).map((l, k) => ({ l, first: !k })));
+    return { a, b, c, h: Math.max(190, Math.max(a.length * 26, b.length * 26, c.length * 24) + 40) };
+  });
+  const H = 146 + meas.reduce((s, m) => s + m.h, 0);
+  cv.width = W; cv.height = H; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = NAVY; ctx.fillRect(0, 0, W, 80); ctx.fillStyle = "#fff";
+  let fs = 34; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const T = String(title).toUpperCase();
+  do { ctx.font = "bold " + fs + "px Arial"; fs -= 2; } while (ctx.measureText(T).width > W - 60 && fs > 14);
+  ctx.fillText(T, W / 2, 41);
+  ctx.fillStyle = "#d3e2f1"; ctx.fillRect(0, 80, W, 30); ctx.fillStyle = NAVY; ctx.font = "bold 19px Arial";
+  ctx.fillText(`Date : ${fmt(iso)}  |  Équipes A / B / C`, W / 2, 96);
+  ctx.fillStyle = NAVY; ctx.fillRect(0, 110, W, 36); ctx.fillStyle = "#fff"; ctx.font = "bold 16px Arial";
+  ["N°", "Équipe / Statut", "UEP", "Nature de defaut", "Cas", "Photo Defaut", "Actions"].forEach((h, i) => ctx.fillText(h, (X[i] + X[i + 1]) / 2, 129));
+  let y = 146;
+  R.forEach((r, i) => {
+    const m = meas[i], h = m.h;
+    ctx.fillStyle = i % 2 ? "#f3f5f8" : "#fff"; ctx.fillRect(0, y, W, h);
+    ctx.strokeStyle = "#c8cdd3"; ctx.lineWidth = 1; ctx.strokeRect(0.5, y + 0.5, W - 1, h - 1);
+    X.slice(1, 7).forEach(x => { ctx.beginPath(); ctx.moveTo(x + .5, y); ctx.lineTo(x + .5, y + h); ctx.stroke(); });
+    ctx.fillStyle = "#111"; ctx.textBaseline = "middle"; ctx.textAlign = "center";
+    ctx.font = "bold 24px Arial"; ctx.fillText(String(i + 1), (X[0] + X[1]) / 2, y + h / 2);
+    ctx.font = "bold 16px Arial";
+    ctx.fillText("Éq. " + (r.shift || "A"), (X[1] + X[2]) / 2, y + h / 2 - 12);
+    ctx.fillStyle = r.status === "Traité" ? "#15803d" : "#b45309";
+    ctx.fillText(r.status || "Détecté", (X[1] + X[2]) / 2, y + h / 2 + 14);
+    ctx.fillStyle = "#111"; ctx.font = "bold 24px Arial";
+    ctx.fillText(r.nb === "" ? "" : String(r.nb), (X[4] + X[5]) / 2, y + h / 2);
+    ctx.textAlign = "left"; ctx.font = "bold 19px Arial";
+    const t0 = (arr, x) => { const s = h / 2 - arr.length * 13; arr.forEach((l, k) => ctx.fillText(l, x + 10, y + s + 13 + k * 26)); };
+    t0(m.a, X[2]); t0(m.b, X[3]);
+    ctx.font = "bold 16px Arial";
+    const s = h / 2 - m.c.length * 12;
+    m.c.forEach((o, k) => ctx.fillText((o.first ? "- " : "   ") + o.l, X[6] + 10, y + s + 12 + k * 24));
+    const im = photos[i];
+    if (im) {
+      const bw = X[6] - X[5] - 16, bh = h - 16, k = Math.min(bw / im.naturalWidth, bh / im.naturalHeight);
+      const w = im.naturalWidth * k, hh = im.naturalHeight * k;
+      ctx.drawImage(im, X[5] + 8 + (bw - w) / 2, y + 8 + (bh - hh) / 2, w, hh);
+    }
+    y += h;
+  });
+  return new Promise(r => cv.toBlob(r, "image/png"));
+}
+
+$("png").onclick = async () => {
+  const R = clean(getVisibleRows());
+  if (!R.length) { showToast("Aucun écart à exporter."); return; }
+  dl(await makePNG(S.cur, R, S.title), slug(S.title) + "_" + S.cur + ".png");
+};
+$("share").onclick = async () => {
+  const R = clean(getVisibleRows());
+  if (!R.length) { showToast("Aucun écart à exporter."); return; }
+  const b = await makePNG(S.cur, R, S.title);
+  const f = new File([b], slug(S.title) + "_" + S.cur + ".png", { type: "image/png" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: S.title });
+      return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  dl(b, f.name);
+};
+
+/* ---------- Démarrage ---------- */
+(async () => {
+  try {
+    const prefs = JSON.parse(localStorage.getItem("suivi_prefs") || "null");
+    if (prefs) {
+      if (prefs.shiftView) S.shiftView = prefs.shiftView;
+      if (prefs.operator) S.operator = prefs.operator;
+      if (prefs.fbUrl && !S.fbUrl) S.fbUrl = prefs.fbUrl;
+    }
+  } catch (e) {}
+
+  // Lecture des paramètres d'URL (?db=https://...&shift=A) pour les liens partagés aux équipes
+  try {
+    const qp = new URLSearchParams(location.search);
+    if (qp.get("db")) S.fbUrl = cleanFbBase(qp.get("db"));
+    if (["ALL", "A", "B", "C"].includes(qp.get("shift"))) S.shiftView = qp.get("shift");
+  } catch (e) {}
+
+  try {
+    DB.db = await DB.open();
+    const s = await DB.get("state");
+    if (s && s.data) {
+      S.data = s.data;
+      S.titles = s.titles || DEF_TITLES.slice();
+      DEF_TITLES.forEach(t => { if (!S.titles.includes(t)) S.titles.push(t); });
+      S.title = S.titles.includes(s.title) ? s.title : S.titles[0];
+    }
+  } catch (e) {
+    $("warn").hidden = false;
+  }
+
+  dayRows();
+  connectCloudStream();
+  render(false);
+})();
+</script>
+</body>
+</html>
