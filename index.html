@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Suivi Qualité &amp; Écarts</title>
 <meta name="theme-color" content="#0b1f3a">
+<meta name="description" content="Suivi Qualité : saisie des écarts et défauts, photos, export Excel, synchronisation en ligne.">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -240,7 +242,7 @@ table.cnd-tbl th,table.cnd-tbl td{border:1px solid var(--bd);padding:7px;text-al
 table.cnd-tbl th{background:var(--ac);color:#fff}
 
 #ann,.modal-bg{position:fixed;inset:0;background:rgba(7,11,20,.78);backdrop-filter:blur(5px);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px}
-#ac{{max-width:100%;max-height:70vh;touch-action:none;background:#000;border-radius:12px}}
+#ac{max-width:100%;max-height:70vh;touch-action:none;background:#000;border-radius:12px}
 .annbar{display:flex;gap:8px;margin-top:10px;width:100%;max-width:520px}
 .annbar button{flex:1;padding:12px 4px;font-weight:800;border-radius:12px;border:0;background:var(--surface);color:var(--tx);cursor:pointer}
 .modal{background:var(--surface);color:var(--tx);border:1px solid var(--bd);border-radius:22px;padding:20px;width:100%;max-width:460px;max-height:88vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.4)}
@@ -258,6 +260,22 @@ table.cnd-tbl th{background:var(--ac);color:#fff}
 .toast[hidden],#warn[hidden]{display:none}
 #warn{background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:14px;margin-bottom:12px;font-size:13px;font-weight:700}
 .hide{display:none!important}
+
+:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button{touch-action:manipulation}
+#netBar{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:auto;width:max-content;max-width:92%;background:#0b1f3a;color:#fff;font-size:12.5px;font-weight:700;padding:8px 16px;border-radius:999px;z-index:45;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#netBar[hidden]{display:none}
+.stat-row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0}
+.stat-row b{flex:none;width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat-bar{flex:1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;border:1px solid var(--bd)}
+.stat-bar i{display:block;height:100%;background:var(--ac-grad);border-radius:99px}
+.stat-n{flex:none;width:26px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.stat-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.stat-k div{background:var(--surface2);border:1px solid var(--bd);border-radius:14px;padding:9px;text-align:center}
+.stat-k strong{display:block;font-size:20px;font-weight:800}
+.stat-k span{font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase}
+@media print{.appbar,.tabbar,#netBar,.toast{display:none!important}body{background:#fff!important}}
 </style>
 </head>
 <body>
@@ -280,7 +298,7 @@ table.cnd-tbl th{background:var(--ac);color:#fff}
 </header>
 
 <main class="shell">
-  <div id="warn">Stockage local indisponible : exportez avant de fermer.</div>
+  <div id="warn" hidden>Stockage local indisponible : exportez avant de fermer.</div>
 
   <!-- TAB 1: SUIVI DES ÉCARTS -->
   <section id="viewEcarts">
@@ -376,6 +394,16 @@ table.cnd-tbl th{background:var(--ac);color:#fff}
 
   <!-- TAB 3: EXPORT & APERÇU -->
   <section id="viewExport" class="hide">
+    <div class="card" id="statsCard">
+      <div style="font-weight:800;font-size:15px;margin-bottom:10px">📊 Statistiques — tous les jours</div>
+      <div id="statsBody"></div>
+    </div>
+    <div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div style="flex:1 1 100%;font-weight:800;font-size:15px">💾 Sauvegarde des données</div>
+      <button id="bkExp" class="btn-prim" type="button" style="flex:1;padding:10px">Sauvegarder (.json)</button>
+      <button id="bkImp" class="btn-prim" type="button" style="flex:1;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">Restaurer</button>
+      <input id="bkFile" type="file" accept="application/json,.json" hidden>
+    </div>
     <div class="exp-grid">
       <button id="xDay" class="exp-card prim" type="button">
         <b>📥 Télécharger Excel (.xlsx)</b>
@@ -406,6 +434,7 @@ table.cnd-tbl th{background:var(--ac);color:#fff}
 
 <button id="add" class="fab" type="button" title="Ajouter un écart">＋</button>
 
+<div id="netBar" hidden role="status"></div>
 <nav class="tabbar" id="tabbar">
   <button class="tbtn active" data-tab="ecarts" type="button"><span class="ti">📋</span><span>Écarts</span></button>
   <button class="tbtn" data-tab="cnd" type="button"><span class="ti">🛠</span><span>Défauts CND</span></button>
@@ -422,11 +451,11 @@ table.cnd-tbl th{background:var(--ac);color:#fff}
     <div class="g2">
       <div class="fld">
         <span class="fld-l">📍 Zone / UEP</span>
-        <input id="edUep" placeholder="Ex : TABCO - P21">
+        <input id="edUep" list="dlUep" autocomplete="off" placeholder="Ex : TABCO - P21"><datalist id="dlUep"></datalist>
       </div>
       <div class="fld">
         <span class="fld-l">⚠️ Nature du défaut</span>
-        <input id="edNat" placeholder="Décrire le défaut...">
+        <input id="edNat" list="dlNat" autocomplete="off" placeholder="Décrire le défaut..."><datalist id="dlNat"></datalist>
       </div>
     </div>
     <div class="ph-hero">
@@ -571,12 +600,17 @@ const DB = {
   set(k, v) { return new Promise((res, rej) => { const t = this.db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 };
 
+function lsFallbackSave() {
+  try { localStorage.setItem("suivi_state_fallback", JSON.stringify(S)); $("warn").hidden = true; }
+  catch (e) { $("warn").hidden = false; }
+}
 let saveT = null;
 const saveLocal = () => {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     try { localStorage.setItem("suivi_prefs", JSON.stringify({ operator: S.operator, fbUrl: S.fbUrl, gsUrl: S.gsUrl })); } catch (e) {}
-    if (DB.db) DB.set("state", S).catch(() => { $("warn").hidden = false; });
+    if (DB.db) DB.set("state", S).then(() => { $("warn").hidden = true; }).catch(lsFallbackSave);
+    else lsFallbackSave();
   }, 300);
 };
 
@@ -1165,6 +1199,7 @@ function renderCnd() {
 $("cnd_fm").onchange = () => { $("cnd_fm").dataset.touched = 1; renderCnd(); };
 $("cnd_fu").onchange = renderCnd;
 $("cnd_csv").onclick = () => {
+  if (!cndView().length) { showToast("Aucune fiche à exporter."); return; }
   const q = x => '"' + String(x || "").replace(/"/g, '""') + '"';
   const H = ["Date", "UEP", "Contrôleur", "Nature défaut", "N° PSE NC", "Bdg caisse CND", "Les actions", "Bdg garantie", "Pilote d'action"];
   const rows = cndView().map(x => [cndFr(x.date), x.uep, x.ctrl, x.nature, x.pse, x.caisse, cndActTxt(x).replace(/\n/g, " | "), x.garantie, x.pilote].map(q).join(";"));
@@ -1187,13 +1222,24 @@ $("cnd_csv").onclick = () => {
   } catch (e) {}
   try {
     DB.db = await DB.open();
+    $("warn").hidden = true;
     const s = await DB.get("state");
     if (s && s.data) {
       S.data = s.data; S.titles = s.titles || DEF_TITLES.slice();
       DEF_TITLES.forEach(t => { if (!S.titles.includes(t)) S.titles.push(t); });
       S.title = S.titles.includes(s.title) ? s.title : S.titles[0];
     }
-  } catch (e) { $("warn").hidden = false; }
+  } catch (e) {
+    try {
+      const s = JSON.parse(localStorage.getItem("suivi_state_fallback") || "null");
+      if (s && s.data) {
+        S.data = s.data; S.titles = s.titles || DEF_TITLES.slice();
+        DEF_TITLES.forEach(t => { if (!S.titles.includes(t)) S.titles.push(t); });
+        S.title = S.titles.includes(s.title) ? s.title : S.titles[0];
+      }
+      localStorage.setItem("suivi_probe", "1"); localStorage.removeItem("suivi_probe");
+    } catch (e2) { $("warn").hidden = false; }
+  }
   dayRows(); connectCloudStream(); render(false);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   document.addEventListener("visibilitychange", () => {
@@ -1203,6 +1249,42 @@ $("cnd_csv").onclick = () => {
     }
   });
 })();
+
+/* ===== Pro additions ===== */
+function renderExtras() {
+  try {
+    const rows = []; const byUep = {}; const natSet = new Set();
+    Object.keys(S.data).forEach(t => Object.values(S.data[t] || {}).forEach(a => (a || []).forEach(r => { if (t === S.title) rows.push(r); if (r.uep) byUep[r.uep] = (byUep[r.uep] || 0) + 1; if (r.nature) natSet.add(r.nature); })));
+    $("dlUep").innerHTML = Object.keys(byUep).sort().map(u => `<option value="${esc(u)}">`).join("");
+    $("dlNat").innerHTML = [...natSet].sort().slice(0, 80).map(n => `<option value="${esc(n)}">`).join("");
+    const cnt = {}; rows.forEach(r => { if (r.uep) cnt[r.uep] = (cnt[r.uep] || 0) + (+r.nb || 1); });
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = top.length ? top[0][1] : 1;
+    const tra = rows.filter(r => r.status === "Traité").length, cas = rows.reduce((a, r) => a + (+r.nb || 0), 0);
+    $("statsBody").innerHTML = rows.length ? `<div class="stat-k"><div><strong>${rows.length}</strong><span>Écarts</span></div><div><strong>${cas}</strong><span>Cas</span></div><div><strong>${Math.round(tra / rows.length * 100)}%</strong><span>Résolus</span></div></div><div style="font-size:12px;color:var(--mut);font-weight:700;margin:8px 0 2px">Top zones / UEP</div>` + top.map(([k, v]) => `<div class="stat-row"><b>${esc(k)}</b><div class="stat-bar"><i style="width:${Math.max(6, v / mx * 100)}%"></i></div><span class="stat-n">${v}</span></div>`).join("") : '<div style="color:var(--mut);font-size:13px">Aucune donnée pour ce suivi.</div>';
+  } catch (e) {}
+}
+const _render = render;
+render = function () { _render.apply(this, arguments); renderExtras(); };
+$("bkExp").onclick = () => { dl(new Blob([JSON.stringify({ app: "suivi-qualite", v: 1, at: new Date().toISOString(), data: S.data, titles: S.titles })], { type: "application/json" }), "sauvegarde_suivi_" + today() + ".json"); showToast("Sauvegarde téléchargée ✔"); };
+$("bkImp").onclick = () => $("bkFile").click();
+$("bkFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (!j || j.app !== "suivi-qualite" || !j.data) throw 0;
+    if (!await askDialog({ title: "Restaurer", msg: "Fusionner cette sauvegarde avec les données actuelles ?", okLabel: "Restaurer" })) return;
+    Object.keys(j.data).forEach(t => { S.data[t] = S.data[t] || {}; Object.keys(j.data[t]).forEach(d => { const cur = S.data[t][d] || [], ids = new Set(cur.map(r => r.id)); S.data[t][d] = cur.concat((j.data[t][d] || []).filter(r => !ids.has(r.id))); }); });
+    (j.titles || []).forEach(t => { if (!S.titles.includes(t)) S.titles.push(t); });
+    saveLocal(); render(); showToast("Sauvegarde restaurée ✔");
+  } catch (err) { showToast("Fichier de sauvegarde invalide."); }
+};
+function netMsg(on) { const b = $("netBar"); b.textContent = on ? "✔ Connexion rétablie" : "⚠ Hors ligne — synchronisation suspendue (cloud / Google Sheet)"; b.hidden = false; clearTimeout(netMsg.t); if (on) netMsg.t = setTimeout(() => { b.hidden = true; }, 2500); }
+addEventListener("online", () => { netMsg(true); try { if (S.fbUrl) { fetchCloudDates(); fetchDayOnce(); } } catch (e) {} });
+addEventListener("offline", () => netMsg(false));
+if (!navigator.onLine) netMsg(false);
+addEventListener("error", () => { try { showToast("Une erreur est survenue. Réessayez."); } catch (e) {} });
+addEventListener("unhandledrejection", e => { e.preventDefault && e.preventDefault(); });
+renderExtras();
 </script>
 </body>
 </html>
