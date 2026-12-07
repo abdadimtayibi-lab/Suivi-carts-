@@ -11,21 +11,27 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script>try{var _t=localStorage.getItem("suivi_theme");if(_t)document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
 <style>
+:root[data-theme="light"]{color-scheme:light}
 :root{
   --bg:#f2f5fa;--surface:#ffffff;--surface2:#f8fafc;--tx:#0f172a;--mut:#64748b;--bd:rgba(15,23,42,.08);
   --ac:#0b1f3a;--ac2:#2563eb;--ac-grad:linear-gradient(135deg,#0b1f3a 0%,#1e40af 100%);
   --ok:#059669;--ok-bg:#d1fae5;--warn:#d97706;--warn-bg:#fef3c7;--ko:#e11d48;--ko-bg:#ffe4e6;
   --shadow:0 8px 30px rgba(11,31,58,.07);--shadow-sm:0 2px 10px rgba(11,31,58,.04);
 }
-@media (prefers-color-scheme:dark){
-  :root{
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    color-scheme:dark;--bg:#070b14;--surface:#111827;--surface2:#172033;--tx:#f8fafc;--mut:#94a3b8;--bd:rgba(255,255,255,.08);
+    --ac:#1e3a8a;--ac2:#3b82f6;--ac-grad:linear-gradient(135deg,#0b1f3a 0%,#2563eb 100%);
+    --ok:#34d399;--ok-bg:rgba(5,150,105,.18);--warn:#fbbf24;--warn-bg:rgba(217,119,6,.18);--ko:#fb7185;--ko-bg:rgba(225,29,72,.18);
+    --shadow:0 10px 32px rgba(0,0,0,.45);--shadow-sm:0 2px 10px rgba(0,0,0,.3);
+  }}
+:root[data-theme="dark"]{
     color-scheme:dark;--bg:#070b14;--surface:#111827;--surface2:#172033;--tx:#f8fafc;--mut:#94a3b8;--bd:rgba(255,255,255,.08);
     --ac:#1e3a8a;--ac2:#3b82f6;--ac-grad:linear-gradient(135deg,#0b1f3a 0%,#2563eb 100%);
     --ok:#34d399;--ok-bg:rgba(5,150,105,.18);--warn:#fbbf24;--warn-bg:rgba(217,119,6,.18);--ko:#fb7185;--ko-bg:rgba(225,29,72,.18);
     --shadow:0 10px 32px rgba(0,0,0,.45);--shadow-sm:0 2px 10px rgba(0,0,0,.3);
   }
-}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{
   margin:0;
@@ -35,17 +41,16 @@ body{
   padding-bottom:92px;
   -webkit-font-smoothing:antialiased;
 }
-@media (prefers-color-scheme:dark){
-  body{background:radial-gradient(120% 60% at 50% -10%,rgba(37,99,235,.30),transparent 60%),radial-gradient(70% 40% at 100% 40%,rgba(14,165,233,.10),transparent 70%),linear-gradient(180deg,#0a1224 0%,#070b14 60%,#0b1426 100%) fixed}
-}
-
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(120% 60% at 50% -10%,rgba(37,99,235,.30),transparent 60%),radial-gradient(70% 40% at 100% 40%,rgba(14,165,233,.10),transparent 70%),linear-gradient(180deg,#0a1224 0%,#070b14 60%,#0b1426 100%) fixed}}
+:root[data-theme="dark"] body{background:radial-gradient(120% 60% at 50% -10%,rgba(37,99,235,.30),transparent 60%),radial-gradient(70% 40% at 100% 40%,rgba(14,165,233,.10),transparent 70%),linear-gradient(180deg,#0a1224 0%,#070b14 60%,#0b1426 100%) fixed}
 .appbar{
   position:sticky;top:0;z-index:10;
   background:rgba(255,255,255,.82);backdrop-filter:blur(18px);
   border-bottom:1px solid var(--bd);
   padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;
 }
-@media (prefers-color-scheme:dark){.appbar{background:rgba(17,24,39,.84)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .appbar{background:rgba(17,24,39,.84)}}
+:root[data-theme="dark"] .appbar{background:rgba(17,24,39,.84)}
 .appbar-in{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:36px;height:36px;border-radius:10px;object-fit:cover;box-shadow:var(--shadow-sm)}
@@ -159,7 +164,8 @@ body{
   display:flex;justify-content:space-around;
   padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
 }
-@media (prefers-color-scheme:dark){.tabbar{background:rgba(17,24,39,.90)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabbar{background:rgba(17,24,39,.90)}}
+:root[data-theme="dark"] .tabbar{background:rgba(17,24,39,.90)}
 .tbtn{
   flex:1;max-width:140px;border:0;background:transparent;color:var(--mut);
   display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -1401,6 +1407,102 @@ $("afFile").onchange = async () => {
     editingRow.photoAfter = { d: c.toDataURL("image/jpeg", 0.76), w, h }; syncAf();
   } catch (e) { showToast("Format photo non pris en charge."); }
 };
+
+/* ===== Réglages : à propos + langue ===== */
+const APP_VERSION = "1.0.0", APP_DATE = "07/12/2026";
+const AR = {
+"Passer en mode jour":"التبديل إلى الوضع النهاري","Passer en mode nuit":"التبديل إلى الوضع الليلي",
+"Suivi Qualité":"متابعة الجودة","Temps Réel · Cloud Sync":"وقت حقيقي · مزامنة سحابية","Écarts":"الأعمدة","Défauts CND":"عيوب CND","Export":"تصدير",
+"Tous":"الكل","Détectés":"مكتشفة","Traités":"معالجة","Détecté":"مكتشف","Traité":"معالج","Résolu":"المحلول","Clôturés":"مغلقة","En cours":"قيد المعالجة","cas":"حالة",
+"Nom de l'opérateur / Contrôleur":"اسم العامل / المراقب","Ajouter un écart":"إضافة عمود","Nouvel écart":"عمود جديد","Aujourd'hui":"اليوم","Nouveau suivi":"متابعة جديدة",
+"Zone / UEP":"المنطقة / UEP","Nature du défaut":"طبيعة العيب","Décrire le défaut...":"صِف العيب...","Nombre de cas":"عدد الحالات","Statut de traitement":"حالة المعالجة",
+"Actions rapides":"إجراءات سريعة","Les actions":"الإجراءات","Ajouter une action":"إضافة إجراء","Responsable action":"مسؤول الإجراء","Échéance":"الموعد النهائي",
+"Photo après correction":"صورة بعد التصحيح","Ajouter / Changer photo":"إضافة / تغيير الصورة","Retirer la photo":"حذف الصورة","Entourer le défaut":"تحديد العيب","Annuler":"إلغاء",
+"Enregistrer":"حفظ","Supprimer":"حذف","Vider ce jour":"إفراغ هذا اليوم","Fermer":"إغلاق","Valider":"تأكيد","Confirmation":"تأكيد","Renommer":"إعادة تسمية","Effacer":"مسح",
+"Connecter":"اتصال","Copier":"نسخ","Restaurer":"استعادة","Retirer":"إزالة","Exporter / Partager":"تصدير / مشاركة","Exporter ou partager":"تصدير أو مشاركة",
+"Télécharger Excel":"تنزيل Excel","Envoyer en image":"إرسال كصورة","Partager Image":"مشاركة الصورة","Enregistrer Image PNG":"حفظ الصورة PNG","Ouvrir WhatsApp":"فتح واتساب","Copier WhatsApp":"نسخ لواتساب",
+"Télécharger Excel (.xlsx)":"تنزيل Excel (.xlsx)","Excel Multi-Jours":"Excel متعدد الأيام","Exporter Archive (Excel / CSV)":"تصدير الأرشيف (Excel / CSV)",
+"Statistiques — tous les jours":"إحصائيات — كل الأيام","Sauvegarde des données":"نسخ احتياطي للبيانات","Sauvegarder (.json)":"حفظ نسخة (.json)","Rapport hebdomadaire (PDF)":"التقرير الأسبوعي (PDF)","Code superviseur":"رمز المشرف",
+"Synchronisation Temps Réel":"المزامنة الفورية","Mode Local":"الوضع المحلي","En ligne":"متصل","Hors ligne":"غير متصل",
+"Aperçu du tableau du jour":"معاينة جدول اليوم","Jours enregistrés":"الأيام المسجلة","Liste / Archive":"القائمة / الأرشيف","Nouvelle fiche":"فيش جديد","Enregistrer la fiche":"حفظ الفيش",
+"Contrôleur":"المراقب","Nature défaut":"طبيعة العيب","Pilote d'action":"مسؤول الإجراء","Pilote":"المسؤول","Date":"التاريخ","Titre du suivi":"عنوان المتابعة",
+"Stockage local indisponible : exportez avant de fermer.":"التخزين المحلي غير متاح: صدّر بياناتك قبل الإغلاق.",
+"Réglages":"الإعدادات","Langue":"اللغة","À propos":"حول التطبيق","Application":"التطبيق","Version":"الإصدار","Fondateur":"المؤسس","Nom du fondateur":"اسم المؤسس","Mise à jour":"التحديث","Vérifier la mise à jour":"التحقق من التحديث",
+"Suivi des écarts et défauts qualité, photos, export Excel et synchronisation en ligne.":"متابعة أعمدة وعيوب الجودة مع الصور والتصدير إلى Excel والمزامنة عبر الإنترنت.",
+"Écart enregistré ✔":"تم حفظ العمود ✔","Supprimé ✔":"تم الحذف ✔","Aucun écart enregistré.":"لا توجد أعمدة مسجلة.","Aucun écart à exporter.":"لا توجد أعمدة للتصدير.","Aucune fiche à exporter.":"لا يوجد فيش للتصدير.",
+"Excel téléchargé !":"تم تنزيل Excel!","Excel multi-jours téléchargé !":"تم تنزيل Excel متعدد الأيام!","Export CSV téléchargé !":"تم تنزيل ملف CSV!","Lien copié !":"تم نسخ الرابط!","Journée vidée.":"تم إفراغ اليوم.",
+"Sauvegarde téléchargée ✔":"تم تنزيل النسخة الاحتياطية ✔","Sauvegarde restaurée ✔":"تمت استعادة النسخة ✔","Fichier de sauvegarde invalide.":"ملف النسخة الاحتياطية غير صالح.",
+"Données synchronisées ✔":"تمت مزامنة البيانات ✔","Connecté !":"تم الاتصال!","Mode local.":"الوضع المحلي.","Fiche CND enregistrée ✔":"تم حفظ فيش CND ✔","Code activé 🔒":"تم تفعيل الرمز 🔒","Code désactivé.":"تم تعطيل الرمز.","Code incorrect.":"الرمز غير صحيح.","Code incorrect !":"الرمز غير صحيح!",
+"Une erreur est survenue. Réessayez.":"حدث خطأ. أعد المحاولة.","Aucun écart sur les 7 derniers jours.":"لا توجد أعمدة في آخر 7 أيام."};
+const AR_RE = [[/^Aucun écart pour le (.+)$/, "لا توجد أعمدة بتاريخ $1"], [/^Appuyez sur le bouton .* pour enregistrer un écart en temps réel\.$/, "اضغط على الزر ＋ لتسجيل عمود فوراً."]];
+let LANG = "fr"; try { LANG = localStorage.getItem("suivi_lang") || "fr"; } catch (e) {}
+function trAr(t) {
+  const m = t.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2]; if (!core) return t;
+  let r = AR[core];
+  if (!r) { const p = core.match(/^([^A-Za-zÀ-ÿ0-9]*)([\s\S]*)$/); if (AR[p[2]]) r = p[1] + AR[p[2]]; }
+  if (!r) for (const [re, to] of AR_RE) if (re.test(core)) { r = core.replace(re, to); break; }
+  return r ? m[1] + r + m[3] : t;
+}
+const tOrig = new WeakMap(), ATTRS = ["placeholder", "title", "aria-label"];
+function applyLang(root) {
+  const ar = LANG === "ar", w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())) {
+    const pn = n.parentNode && n.parentNode.nodeName; if (pn === "SCRIPT" || pn === "STYLE" || pn === "TEXTAREA") continue;
+    const o = tOrig.get(n), cur = n.nodeValue, src = o && cur === o.t ? o.s : cur;
+    const t = ar ? trAr(src) : src; if (t !== cur) { n.nodeValue = t; ar ? tOrig.set(n, { s: src, t }) : tOrig.delete(n); }
+  }
+  root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => ATTRS.forEach(a => {
+    if (!el.hasAttribute(a)) return; const k = "_o" + a, cur = el.getAttribute(a), o = el[k], src = o && cur === o.t ? o.s : cur;
+    const t = ar ? trAr(src) : src; if (t !== cur) { el.setAttribute(a, t); ar ? (el[k] = { s: src, t }) : (el[k] = null); }
+  }));
+}
+function setLang(l) { LANG = l; try { localStorage.setItem("suivi_lang", l); } catch (e) {} document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr"; applyLang(document.body); }
+let langT = 0; new MutationObserver(() => { cancelAnimationFrame(langT); langT = requestAnimationFrame(() => applyLang(document.body)); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+const setBtn = document.createElement("button");
+setBtn.id = "setBtn"; setBtn.type = "button"; setBtn.textContent = "⚙️"; setBtn.setAttribute("aria-label", "Réglages"); setBtn.title = "Réglages";
+setBtn.style.cssText = "width:38px;height:38px;border-radius:12px;border:1px solid var(--bd);background:var(--surface);font-size:18px;cursor:pointer;flex:none;margin-inline-end:8px";
+$("syncBtn").parentNode.insertBefore(setBtn, $("syncBtn"));
+setBtn.onclick = () => {
+  const ov = document.createElement("div"), fd = (() => { try { return localStorage.getItem("suivi_founder") || ""; } catch (e) { return ""; } })();
+  ov.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:70;display:flex;align-items:flex-end;justify-content:center";
+  ov.innerHTML = `<div style="background:var(--surface);color:var(--tx);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">⚙️ Réglages</b><button id="stX" type="button" aria-label="Fermer" style="border:0;background:var(--surface2);color:var(--tx);width:34px;height:34px;border-radius:10px;font-size:16px">✖</button></div>
+  <div style="font-weight:800;margin:8px 0 6px">🌐 Langue</div>
+  <div style="display:flex;gap:8px"><button type="button" data-l="fr" class="stL">Français</button><button type="button" data-l="ar" class="stL">العربية</button></div>
+  <div style="font-weight:800;margin:16px 0 6px">ℹ️ À propos</div>
+  <div style="background:var(--surface2);border:1px solid var(--bd);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.9">
+  <div><span style="color:var(--mut)">Application</span> : <b>Suivi Qualité &amp; Écarts</b></div>
+  <div><span style="color:var(--mut)">Version</span> : <b>${APP_VERSION}</b> · ${APP_DATE}</div>
+  <div style="display:flex;gap:6px;align-items:center"><span style="color:var(--mut)">Fondateur</span> : <input id="stF" value="${esc(fd)}" placeholder="Nom du fondateur" style="flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--surface);color:var(--tx)"></div>
+  <div style="color:var(--mut);margin-top:4px">Suivi des écarts et défauts qualité, photos, export Excel et synchronisation en ligne.</div></div>
+  <div style="font-weight:800;margin:16px 0 6px">🔄 Mise à jour</div>
+  <button id="stU" type="button" class="stL" style="width:100%">Vérifier la mise à jour</button></div>`;
+  const st = document.createElement("style"); st.textContent = ".stL{flex:1;padding:11px;border-radius:12px;border:1px solid var(--bd);background:var(--surface2);color:var(--tx);font-weight:800;font-size:14px;cursor:pointer}.stL.on{background:var(--ac-grad);color:#fff;border-color:transparent}"; ov.appendChild(st);
+  document.body.appendChild(ov);
+  const mark = () => ov.querySelectorAll("[data-l]").forEach(b => b.classList.toggle("on", b.dataset.l === LANG)); mark();
+  ov.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); mark(); });
+  $("stF").oninput = e => { try { localStorage.setItem("suivi_founder", e.target.value.trim()); } catch (x) {} };
+  $("stU").onclick = async () => { try { (await caches.keys()).forEach(k => caches.delete(k)); (await navigator.serviceWorker.getRegistrations()).forEach(r => r.unregister()); } catch (e) {} location.reload(); };
+  const close = () => ov.remove(); $("stX").onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+  applyLang(ov);
+};
+if (LANG === "ar") setLang("ar");
+
+/* ===== Thème jour / nuit ===== */
+const themeBtn = document.createElement("button");
+themeBtn.id = "themeBtn"; themeBtn.type = "button";
+themeBtn.style.cssText = setBtn.style.cssText;
+setBtn.parentNode.insertBefore(themeBtn, setBtn);
+const isDark = () => { const t = document.documentElement.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; };
+function paintTheme() {
+  const d = isDark(); themeBtn.textContent = d ? "☀️" : "🌙";
+  const l = d ? "Passer en mode jour" : "Passer en mode nuit"; themeBtn.setAttribute("aria-label", l); themeBtn.title = l;
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", d ? "#070b14" : "#0b1f3a");
+}
+themeBtn.onclick = () => { const n = isDark() ? "light" : "dark"; document.documentElement.setAttribute("data-theme", n); try { localStorage.setItem("suivi_theme", n); } catch (e) {} paintTheme(); };
+matchMedia("(prefers-color-scheme:dark)").addEventListener && matchMedia("(prefers-color-scheme:dark)").addEventListener("change", paintTheme);
+paintTheme();
 </script>
 </body>
 </html>
