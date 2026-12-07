@@ -1,17 +1,19 @@
 {
-  "name": "Suivi des écarts — Stellantis",
-  "short_name": "Suivi Écarts",
-  "start_url": "/Suivi-carts-/",
-  "scope": "/Suivi-carts-/",
-  "display": "standalone",
-  "background_color": "#1b3f66",
-  "theme_color": "#1b3f66",
-  "icons": [
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+ "name": "Suivi Qualité & Écarts",
+ "short_name": "Suivi Qualité",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0b1f3a",
+ "theme_color": "#0b1f3a",
+ "lang": "fr",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
 }
