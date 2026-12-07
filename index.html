@@ -281,6 +281,7 @@ button{touch-action:manipulation}
 .fmenu{position:fixed;right:18px;bottom:calc(200px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .fmenu[hidden],#add.hide~.fab2,#add.hide~.fmenu{display:none}
 .fmenu button{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:800;box-shadow:var(--shadow);cursor:pointer}
+.pill.late{background:var(--ko-bg);color:var(--ko)}
 </style>
 </head>
 <body>
@@ -408,6 +409,8 @@ button{touch-action:manipulation}
       <button id="bkExp" class="btn-prim" type="button" style="flex:1;padding:10px">Sauvegarder (.json)</button>
       <button id="bkImp" class="btn-prim" type="button" style="flex:1;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">Restaurer</button>
       <input id="bkFile" type="file" accept="application/json,.json" hidden>
+      <button id="rpBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px">📄 Rapport hebdomadaire (PDF)</button>
+      <button id="pinBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">🔒 Code superviseur</button>
     </div>
     <div class="exp-grid">
       <button id="xDay" class="exp-card prim" type="button">
@@ -497,6 +500,7 @@ button{touch-action:manipulation}
       <span class="fld-l">⚡ Actions rapides</span>
       <div class="chips" id="edChips"></div>
       <textarea id="edAct" rows="2" placeholder="Autres actions (une par ligne)..."></textarea>
+      <div class="g2" style="margin-top:8px"><div class="fld"><span class="fld-l">👤 Responsable action</span><input id="edOwner" placeholder="Nom du pilote"></div><div class="fld"><span class="fld-l">📅 Échéance</span><input id="edDue" type="date"></div></div>
     </div>
     <div class="sheet-actions">
       <button id="edDel" type="button" style="color:var(--ko)">🗑 Supprimer</button>
@@ -767,7 +771,7 @@ function render(syncLocal = true) {
         </div>
         <div class="item-nat">${esc(r.nature || "Aucune description du défaut")}</div>
         <div class="item-meta">
-          <span class="pill ${r.status === "Traité" ? "tra" : "det"}" data-a="toggle">${r.status === "Traité" ? "🟢 Traité" : "🔴 Détecté"}</span>
+          <span class="pill ${r.status === "Traité" ? "tra" : "det"}" data-a="toggle">${r.status === "Traité" ? "🟢 Traité" : "🔴 Détecté"}</span>${dueTag(r)}
           <span class="pill cas">${r.nb || 0} cas</span>
           ${r.operator ? `<span class="pill cas">👤 ${esc(r.operator)}</span>` : ""}
         </div>
@@ -806,6 +810,7 @@ function openEditor(row, isNew = false) {
   $("edSt").value = editingRow.status || "Détecté";
   $("edAct").value = (editingRow.actions || []).join("\n");
   $("edDel").hidden = isNew;
+  $("edOwner").value = editingRow.owner || ""; $("edDue").value = editingRow.due || "";
   renderEdPhoto();
   renderEdChips();
   $("edBg").hidden = false;
@@ -846,6 +851,7 @@ $("edSave").onclick = () => {
   editingRow.nature = $("edNat").value.trim();
   editingRow.nb = $("edNb").value === "" ? "" : Math.max(0, +$("edNb").value);
   editingRow.status = $("edSt").value;
+  editingRow.owner = $("edOwner").value.trim(); editingRow.due = $("edDue").value;
   editingRow.actions = $("edAct").value.split("\n").map(x => x.replace(/^\s*-\s*/, "").trim()).filter(Boolean);
   editingRow.updatedAt = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   if (S.operator) editingRow.operator = S.operator;
@@ -964,6 +970,7 @@ $("fi").onchange = async () => {
     const w = Math.max(1, Math.round(s.w * k)), h = Math.max(1, Math.round(s.h * k));
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     c.getContext("2d").drawImage(s.el, 0, 0, w, h);
+    stampPhoto(c);
     editingRow.photo = { d: c.toDataURL("image/jpeg", 0.76), w, h };
     renderEdPhoto();
   } catch (e) { showToast("Format photo non pris en charge."); }
@@ -1302,6 +1309,83 @@ $("fmImg").onclick = () => { $("fabMenu").hidden = true; $("share").click(); };
 document.addEventListener("click", e => { if (!e.target.closest("#fabX,#fabMenu")) $("fabMenu").hidden = true; });
 
 $("goToday").onclick = () => { $("dt").value = today(); $("dt").dispatchEvent(new Event("change", { bubbles: true })); };
+
+/* ===== Réel : file hors ligne, tampon photo, échéances, rapport, PIN ===== */
+const QK = "suivi_queue";
+const qGet = () => { try { return JSON.parse(localStorage.getItem(QK) || "[]"); } catch (e) { return []; } };
+const qSet = q => { try { localStorage.setItem(QK, JSON.stringify(q)); } catch (e) {} };
+const qAdd = (t, d, id, del) => { const q = qGet().filter(x => !(x.t === t && x.d === d && x.id === id)); q.push({ t, d, id, del: !!del }); qSet(q); };
+const qDrop = (t, d, id) => qSet(qGet().filter(x => !(x.t === t && x.d === d && x.id === id)));
+pushRowCloud = async function (row, iso = S.cur, title = S.title) {
+  const url = fbEndpoint(title, iso, row.id); if (!url) return;
+  try { const r = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(row) }); if (!r.ok) throw 0; qDrop(title, iso, row.id); setSyncUI("live", "En ligne"); }
+  catch (e) { qAdd(title, iso, row.id); setSyncUI("err", "Hors ligne"); }
+};
+deleteRowCloud = async function (rowId, iso = S.cur, title = S.title) {
+  const url = fbEndpoint(title, iso, rowId); if (!url) return;
+  try { const r = await fetch(url, { method: "DELETE" }); if (!r.ok) throw 0; qDrop(title, iso, rowId); } catch (e) { qAdd(title, iso, rowId, true); }
+};
+let flushing = false;
+async function flushQueue() {
+  if (flushing || !S.fbUrl || !navigator.onLine) return; const q = qGet(); if (!q.length) return; flushing = true;
+  for (const it of q) {
+    if (it.del) { await deleteRowCloud(it.id, it.d, it.t); continue; }
+    const row = ((S.data[it.t] || {})[it.d] || []).find(r => r.id === it.id);
+    if (row) await pushRowCloud(row, it.d, it.t); else qDrop(it.t, it.d, it.id);
+  }
+  flushing = false; const n = qGet().length; if (!n) showToast("Données synchronisées ✔");
+}
+addEventListener("online", () => setTimeout(flushQueue, 800));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") flushQueue(); });
+setInterval(flushQueue, 30000); setTimeout(flushQueue, 3500);
+
+function stampPhoto(c) {
+  const x = c.getContext("2d"), d = new Date(), p = n => String(n).padStart(2, "0");
+  const t = `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  const l = [t, [$("edUep").value.trim(), S.operator].filter(Boolean).join(" · ")].filter(Boolean);
+  const fs = Math.max(12, Math.round(c.width / 38)), bh = fs * (l.length + .6) * 1.25;
+  x.fillStyle = "rgba(0,0,0,.55)"; x.fillRect(0, c.height - bh, c.width, bh);
+  x.fillStyle = "#fff"; x.font = `bold ${fs}px Arial`; x.textBaseline = "top";
+  l.forEach((s, i) => x.fillText(s, fs * .5, c.height - bh + fs * .4 + i * fs * 1.25, c.width - fs));
+}
+function dueTag(r) {
+  if (!r.owner && !r.due) return "";
+  const late = r.due && r.status !== "Traité" && r.due < today();
+  return `<span class="pill ${late ? "late" : "cas"}">${r.owner ? "👤 " + esc(r.owner) : ""}${r.owner && r.due ? " · " : ""}${r.due ? (late ? "⏰ " : "📅 ") + fmt(r.due) : ""}</span>`;
+}
+
+const sha = async v => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("suivi:" + v)))].map(b => b.toString(16).padStart(2, "0")).join("");
+const pinGet = () => { try { return localStorage.getItem("suivi_pin") || ""; } catch (e) { return ""; } };
+const _ask = askDialog;
+async function checkPin() {
+  if (!pinGet()) return true;
+  const v = await _ask({ title: "Code superviseur", msg: "Entrez le code pour continuer.", hasInput: true, inputType: "password" });
+  if (v === null) return false;
+  if (await sha(v) === pinGet()) return true;
+  showToast("Code incorrect."); return false;
+}
+askDialog = async function (o) { if (o && o.danger && pinGet() && !await checkPin()) return o.hasInput ? null : false; return _ask(o); };
+const _xAll = $("xAll").onclick;
+$("xAll").onclick = async () => { if (await checkPin()) _xAll(); };
+$("pinBtn").onclick = async () => {
+  if (!await checkPin()) return;
+  const v = await _ask({ title: "Code superviseur", msg: "Nouveau code (4 chiffres ou plus). Laisser vide pour désactiver.", hasInput: true, inputType: "password" });
+  if (v === null) return;
+  try { if (!v) { localStorage.removeItem("suivi_pin"); showToast("Code désactivé."); } else if (v.length < 4) showToast("Minimum 4 caractères."); else { localStorage.setItem("suivi_pin", await sha(v)); showToast("Code activé 🔒"); } } catch (e) {}
+};
+
+$("rpBtn").onclick = () => {
+  const days = [], p = n => String(n).padStart(2, "0"); for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate())); }
+  const rows = []; days.forEach(d => (D()[d] || []).forEach(r => rows.push(Object.assign({ d }, normalizeRow(r)))));
+  if (!rows.length) { showToast("Aucun écart sur les 7 derniers jours."); return; }
+  const tra = rows.filter(r => r.status === "Traité").length, cas = rows.reduce((a, r) => a + (+r.nb || 0), 0), late = rows.filter(r => r.due && r.status !== "Traité" && r.due < today());
+  const cnt = {}; rows.forEach(r => { if (r.uep) cnt[r.uep] = (cnt[r.uep] || 0) + 1; });
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5), mx = top.length ? top[0][1] : 1;
+  const per = days.map(d => { const a = (D()[d] || []); return `<tr><td>${fmt(d)}</td><td>${a.length}</td><td>${a.filter(r => r.status === "Traité").length}</td></tr>`; }).join("");
+  const h = `<!doctype html><meta charset="utf-8"><title>Rapport ${esc(S.title)}</title><style>body{font:13px Arial;margin:18px;color:#111}h1{background:#1b3f66;color:#fff;padding:14px;margin:0;text-align:center;font-size:20px}h2{color:#1b3f66;font-size:15px;margin:18px 0 6px}.k{display:flex;gap:8px}.k div{flex:1;border:1px solid #c8cdd3;padding:8px;text-align:center}.k b{display:block;font-size:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #c8cdd3;padding:5px;text-align:left;vertical-align:middle}th{background:#1b3f66;color:#fff}.bar{background:#1b3f66;height:10px}img{width:80px;height:60px;object-fit:cover}.late{color:#c00;font-weight:700}tr{page-break-inside:avoid}</style><h1>${esc(S.title).toUpperCase()} — Rapport du ${fmt(days[0])} au ${fmt(days[6])}</h1><h2>Synthèse</h2><div class="k"><div><b>${rows.length}</b>Écarts</div><div><b>${cas}</b>Cas</div><div><b>${Math.round(tra / rows.length * 100)}%</b>Traités</div><div><b class="late">${late.length}</b>En retard</div></div><h2>Par jour</h2><table><tr><th>Date</th><th>Écarts</th><th>Traités</th></tr>${per}</table><h2>Top zones / UEP</h2><table>${top.map(([k, v]) => `<tr><td style="width:35%">${esc(k)}</td><td><div class="bar" style="width:${v / mx * 100}%"></div></td><td style="width:30px">${v}</td></tr>`).join("")}</table><h2>Détail</h2><table><tr><th>Date</th><th>UEP</th><th>Nature</th><th>Cas</th><th>Photo</th><th>Statut</th><th>Responsable / Échéance</th></tr>${rows.map(r => `<tr><td>${fmt(r.d)}</td><td>${esc(r.uep)}</td><td>${esc(r.nature)}</td><td>${r.nb}</td><td>${r.photo && r.photo.d ? `<img src="${r.photo.d}">` : ""}</td><td>${esc(r.status)}</td><td${r.due && r.status !== "Traité" && r.due < today() ? ' class="late"' : ""}>${esc(r.owner || "")} ${r.due ? fmt(r.due) : ""}</td></tr>`).join("")}</table><script>setTimeout(()=>print(),500)<\/script>`;
+  const w = window.open("", "_blank");
+  if (w) { w.document.write(h); w.document.close(); } else { dl(new Blob([h], { type: "text/html" }), "rapport_" + today() + ".html"); showToast("Rapport téléchargé : ouvrez-le puis Imprimer ▸ PDF"); }
+};
 </script>
 </body>
 </html>
