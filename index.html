@@ -276,6 +276,11 @@ button{touch-action:manipulation}
 .stat-k strong{display:block;font-size:20px;font-weight:800}
 .stat-k span{font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase}
 @media print{.appbar,.tabbar,#netBar,.toast{display:none!important}body{background:#fff!important}}
+
+.fab2{position:fixed;right:26px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:9;width:42px;height:42px;border-radius:14px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);font-size:19px;box-shadow:var(--shadow);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fmenu{position:fixed;right:18px;bottom:calc(200px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.fmenu[hidden],#add.hide~.fab2,#add.hide~.fmenu{display:none}
+.fmenu button{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:800;box-shadow:var(--shadow);cursor:pointer}
 </style>
 </head>
 <body>
@@ -433,6 +438,11 @@ button{touch-action:manipulation}
 </main>
 
 <button id="add" class="fab" type="button" title="Ajouter un écart">＋</button>
+<button id="fabX" class="fab2" type="button" title="Exporter / Partager" aria-label="Exporter ou partager" aria-expanded="false">📤</button>
+<div id="fabMenu" class="fmenu" hidden>
+  <button id="fmXls" type="button">📊 Télécharger Excel</button>
+  <button id="fmImg" type="button">🖼️ Envoyer en image</button>
+</div>
 
 <div id="netBar" hidden role="status"></div>
 <nav class="tabbar" id="tabbar">
@@ -1285,6 +1295,11 @@ if (!navigator.onLine) netMsg(false);
 addEventListener("error", () => { try { showToast("Une erreur est survenue. Réessayez."); } catch (e) {} });
 addEventListener("unhandledrejection", e => { e.preventDefault && e.preventDefault(); });
 renderExtras();
+
+$("fabX").onclick = () => { const m = $("fabMenu"); m.hidden = !m.hidden; $("fabX").setAttribute("aria-expanded", String(!m.hidden)); };
+$("fmXls").onclick = () => { $("fabMenu").hidden = true; $("xDay").click(); };
+$("fmImg").onclick = () => { $("fabMenu").hidden = true; $("share").click(); };
+document.addEventListener("click", e => { if (!e.target.closest("#fabX,#fabMenu")) $("fabMenu").hidden = true; });
 </script>
 </body>
 </html>
