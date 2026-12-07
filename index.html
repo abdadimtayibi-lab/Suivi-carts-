@@ -410,8 +410,6 @@ button{touch-action:manipulation}
       <button id="bkImp" class="btn-prim" type="button" style="flex:1;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">Restaurer</button>
       <input id="bkFile" type="file" accept="application/json,.json" hidden>
       <button id="rpBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px">📄 Rapport hebdomadaire (PDF)</button>
-      <button id="alBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">📲 Alertes WhatsApp / e-mail (URL)</button>
-      <button id="ntBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">🔔 Alertes nouveaux écarts</button>
       <button id="pinBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">🔒 Code superviseur</button>
     </div>
     <div class="exp-grid">
@@ -1402,38 +1400,6 @@ $("afFile").onchange = async () => {
     const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(s.el, 0, 0, w, h); stampPhoto(c);
     editingRow.photoAfter = { d: c.toDataURL("image/jpeg", 0.76), w, h }; syncAf();
   } catch (e) { showToast("Format photo non pris en charge."); }
-};
-const seenKeys = new Set(), _acs = applyCloudSnapshot;
-applyCloudSnapshot = function (obj, iso = S.cur, title = S.title) {
-  const key = title + "|" + iso, before = new Set(((S.data[title] || {})[iso] || []).map(r => r.id)), first = !seenKeys.has(key); seenKeys.add(key);
-  _acs(obj, iso, title);
-  if (first) return;
-  try {
-    ((S.data[title] || {})[iso] || []).filter(r => !before.has(r.id) && (!r.operator || r.operator !== S.operator)).forEach(r => {
-      const m = (r.uep || "Écart") + " — " + (r.nature || "nouveau");
-      showToast("🔔 Nouvel écart : " + m);
-      if ("Notification" in window && Notification.permission === "granted") new Notification("Nouvel écart (" + title + ")", { body: m + (r.operator ? " · " + r.operator : ""), icon: "icon.png" });
-    });
-  } catch (e) {}
-};
-$("ntBtn").onclick = async () => {
-  if (!("Notification" in window)) { showToast("Alertes système non disponibles ici (toasts actifs)."); return; }
-  const p = await Notification.requestPermission(); showToast(p === "granted" ? "Alertes activées 🔔" : "Alertes refusées.");
-};
-
-/* ===== Alertes WhatsApp / e-mail via Apps Script ===== */
-const AL_DEFAULT = "https://script.google.com/macros/s/AKfycbzaFnMq_WF5DUXoEaip_figALi7_BSIVg4bKBYFLDT60Z3Xh93IA641YmjbeK9yHNkdjQ/exec";
-const alUrl = () => { try { const v = localStorage.getItem("suivi_alert"); return v === null ? AL_DEFAULT : (v === "off" ? "" : v); } catch (e) { return AL_DEFAULT; } };
-function sendAlert(r) {
-  const u = alUrl(); if (!u.startsWith("https://")) return;
-  try { fetch(u, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "alert", title: S.title, date: fmt(S.cur), uep: r.uep || "", nature: r.nature || "", nb: r.nb, operator: r.operator || S.operator || "", owner: r.owner || "", due: r.due ? fmt(r.due) : "" }) }).catch(() => {}); } catch (e) {}
-}
-const _es = $("edSave").onclick;
-$("edSave").onclick = () => { const nw = isNewRow, row = editingRow; _es(); if (nw && row) sendAlert(row); };
-$("alBtn").onclick = async () => {
-  const v = await askDialog({ title: "Alertes WhatsApp / e-mail", msg: "Collez l'URL de l'application web Apps Script (…/exec). Laissez vide pour désactiver.", hasInput: true, inputType: "url", defaultVal: alUrl() });
-  if (v === null) return;
-  try { if (!v) { localStorage.setItem("suivi_alert", "off"); showToast("Alertes désactivées."); } else if (v.startsWith("https://")) { localStorage.setItem("suivi_alert", v); sendAlert({ uep: "TEST", nature: "Test d'alerte", nb: 1 }); showToast("Alerte test envoyée ✔"); } else showToast("URL invalide."); } catch (e) {}
 };
 </script>
 </body>
