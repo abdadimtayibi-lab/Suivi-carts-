@@ -576,6 +576,27 @@ function applyCloudSnapshot(obj, iso = S.cur, title = S.title) {
   render(false);
 }
 
+async function fetchCloudDates() {
+  const base = cleanFbBase(S.fbUrl);
+  if (!base) return;
+  try {
+    const r = await fetch(`${base}/suivi_ecarts/${slug(S.title)}.json?shallow=true`);
+    if (!r.ok) return;
+    const keys = await r.json();
+    if (keys && typeof keys === "object") {
+      const target = D();
+      let changed = false;
+      Object.keys(keys).forEach(iso => {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(iso) && !target[iso]) {
+          target[iso] = [];
+          changed = true;
+        }
+      });
+      if (changed) render(false);
+    }
+  } catch (e) {}
+}
+
 async function fetchDayOnce() {
   const url = fbEndpoint(S.title, S.cur);
   if (!url) return;
@@ -599,6 +620,7 @@ function connectCloudStream() {
     return;
   }
   setSyncUI("live", "Connexion...");
+  fetchCloudDates();
   fetchDayOnce();
 
   try {
@@ -639,8 +661,8 @@ function render(syncLocal = true) {
   document.title = S.title + " — Temps Réel";
   $("ttl").innerHTML = S.titles.map(t => `<option value="${esc(t)}"${t === S.title ? " selected" : ""}>${esc(t)}</option>`).join("");
 
-  const ds = Object.keys(D()).filter(d => (D()[d] && D()[d].length) || d === S.cur).sort().reverse();
-  $("days").innerHTML = ds.map(d => `<option value="${d}"${d === S.cur ? " selected" : ""}>${fmt(d)} (${(D()[d] || []).length})</option>`).join("");
+  const ds = Object.keys(D()).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) || d === S.cur).sort().reverse();
+  $("days").innerHTML = ds.map(d => `<option value="${d}"${d === S.cur ? " selected" : ""}>${fmt(d)}${(D()[d] && D()[d].length) ? " (" + D()[d].length + ")" : ""}</option>`).join("");
 
   // Active shift & status tabs
   document.querySelectorAll("#shiftTabs .shift-btn").forEach(b => {
@@ -1292,6 +1314,18 @@ $("share").onclick = async () => {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && dirtyRowForPush) {
+      clearTimeout(cloudPushT);
+      const target = dirtyRowForPush;
+      dirtyRowForPush = null;
+      pushRowCloud(target);
+    } else if (document.visibilityState === "visible" && S.fbUrl) {
+      fetchCloudDates();
+      fetchDayOnce();
+      if (appMode === "cnd") loadCnd();
+    }
+  });
 })();
 
 /* ---------- Module Suivi Défauts CND (Temps réel Firebase + Local) ---------- */
