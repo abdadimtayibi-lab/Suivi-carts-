@@ -11,7 +11,6 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>try{var _t=localStorage.getItem("suivi_theme");if(_t)document.documentElement.setAttribute("data-theme",_t)}catch(e){}</script>
 <style>
 :root[data-theme="light"]{color-scheme:light}
@@ -289,240 +288,6 @@ button{touch-action:manipulation}
 .fmenu[hidden],#add.hide~.fab2,#add.hide~.fmenu{display:none}
 .fmenu button{display:flex;align-items:center;gap:8px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:800;box-shadow:var(--shadow);cursor:pointer}
 .pill.late{background:var(--ko-bg);color:var(--ko)}
-
-/* ===== Dashboard & Archive ===== */
-.dash-hero{background:var(--ac-grad);color:#fff;border-radius:22px;padding:16px 18px;margin-bottom:14px;box-shadow:0 14px 30px -8px rgba(11,31,58,.38);display:flex;flex-direction:column;gap:12px}
-.dash-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.dash-hero h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}
-.dash-hero .dash-sub{font-size:12px;color:rgba(255,255,255,.78);font-weight:600}
-.dash-seg{display:inline-flex;background:rgba(255,255,255,.14);padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}
-.dash-seg button{border:0;background:transparent;color:rgba(255,255,255,.85);padding:6px 13px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;transition:.15s}
-.dash-seg button.active{background:#fff;color:#0b1f3a}
-.dash-filters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-@media(max-width:600px){.dash-filters{grid-template-columns:1fr}}
-.dash-filters label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.8)}
-.dash-filters input,.dash-filters select{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:11px;padding:8px 10px;font-size:13px;font-weight:700}
-.dash-filters select option{color:#0f172a;background:#fff}
-.dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.dash-nat-bar{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
-.dash-nat-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
-.dash-nat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.pse-edit-box{background:var(--surface2);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:12px}
-.pse-edit-ttl{font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px}
-.pse-edit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.pse-in{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);border:1px solid var(--bd);border-inline-start:4px solid var(--c,#1F77B4);border-radius:10px;padding:6px 8px}
-.pse-in label{font-size:10.5px;font-weight:800;color:var(--tx);line-height:1.15}
-.pse-in input{width:56px;padding:5px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--surface2);color:var(--tx);font-weight:800;text-align:center;font-size:14px}
-.nat-box{background:var(--surface2);border:1px solid var(--bd);border-top:4px solid var(--c,#1F77B4);border-radius:12px;padding:9px 8px;text-align:center}
-.nat-box .nb-l{font-size:10px;font-weight:800;color:var(--mut);line-height:1.25;min-height:24px;display:flex;align-items:center;justify-content:center}
-.nat-box .nb-v{font-size:20px;font-weight:900;color:var(--tx);margin:2px 0;line-height:1.1}
-.nat-box .nb-s{font-size:10px;color:var(--mut);font-weight:700}
-@media(max-width:780px){.dash-nat-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:440px){.dash-nat-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.dash-kpis{grid-template-columns:repeat(2,1fr)}}
-.dash-chart-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.dash-chart-hd h3{margin:0;font-size:15px;font-weight:800}
-.dash-chart-hd span{font-size:12px;color:var(--mut);font-weight:600}
-.dash-chart-box{position:relative;height:260px;width:100%}
-.dash-chart-box.tall{height:280px}
-.dash-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:720px){.dash-grid2{grid-template-columns:1fr}}
-.dash-note{font-size:12.5px;color:var(--mut);text-align:center;padding:12px 6px}
-.dash-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.dash-btn{padding:8px 12px;border-radius:11px;border:1px solid var(--bd);background:var(--surface2);color:var(--tx);font-size:12.5px;font-weight:800;cursor:pointer}
-.dash-btn.prim{background:var(--ac-grad);color:#fff;border-color:transparent}
-.dash-arch-wrap{overflow-x:auto}
-table.dash-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
-table.dash-tbl th{background:var(--ac);color:#fff;padding:8px 7px;text-align:start;font-weight:700}
-table.dash-tbl td{border-bottom:1px solid var(--bd);padding:8px 7px;vertical-align:middle}
-table.dash-tbl tr.dash-row{cursor:pointer;transition:background .12s}
-table.dash-tbl tr.dash-row:hover{background:var(--surface2)}
-table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
-.uep-tags{display:flex;flex-wrap:wrap;gap:4px}
-.uep-tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:var(--surface2);border:1px solid var(--bd);color:var(--tx)}
-.badge-arch{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:var(--ok-bg);color:var(--ok)}
-.badge-auto{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:var(--surface2);color:var(--mut);border:1px solid var(--bd)}
-.dash-scope{display:inline-flex;background:var(--surface2);border:1px solid var(--bd);border-radius:999px;padding:3px}
-.dash-scope button{border:0;background:transparent;color:var(--mut);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer}
-.dash-scope button.active{background:var(--ac2);color:#fff}
-
-
-/* ===== PWA Install button & guide ===== */
-#installBtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);font-size:17px;cursor:pointer;flex:none;margin-inline-end:8px;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s}
-#installBtn.ready{background:var(--ac-grad);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(37,99,235,.35)}
-#installBtn:active{transform:scale(.94)}
-.inst-step{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:13px}
-.inst-ico{font-size:20px;line-height:1.2;flex:none}
-.inst-step b{display:block;font-size:13.5px;margin-bottom:2px}
-
-
-.dash-insight{margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--bd);font-size:12.5px;color:var(--tx);line-height:1.45;display:flex;align-items:center;gap:8px}
-.dash-insight b{color:var(--ac2)}
-.dash-legend-mini{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:6px}
-.dash-legend-mini i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle}
-
-
-.uep-bar{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.uep-bar::-webkit-scrollbar{display:none}
-.uep-pill{flex:none;border:1px solid var(--bd);background:var(--surface);color:var(--tx);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:var(--shadow-sm);display:inline-flex;align-items:center;gap:5px;transition:.15s}
-.uep-pill .uc{background:var(--surface2);color:var(--mut);padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800}
-.uep-pill.active{background:var(--ac-grad);color:#fff;border-color:transparent}
-.uep-pill.active .uc{background:rgba(255,255,255,.22);color:#fff}
-
-
-.uep-acc-list{display:flex;flex-direction:column;gap:8px}
-.uep-acc{border:1px solid var(--bd);border-radius:14px;background:var(--surface2);overflow:hidden}
-.uep-acc summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:13.5px}
-.uep-acc summary::-webkit-details-marker{display:none}
-.uep-acc-badges{display:flex;align-items:center;gap:6px}
-.uep-acc-body{padding:0 12px 12px;border-top:1px solid var(--bd);background:var(--surface)}
-.uep-zone-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 6px;border-bottom:1px solid var(--bd);font-size:12.5px}
-.uep-zone-row:last-child{border-bottom:0}
-.uep-zone-meta{color:var(--mut);font-size:11.5px;margin-top:2px}
-
-
-/* ===== Week / Day Navigator (Card Strip) ===== */
-.wk-nav{
-  background:rgba(12,20,36,.88);
-  border:1px solid rgba(255,255,255,.10);
-  border-radius:20px;
-  padding:13px;
-  display:flex;
-  flex-direction:column;
-  gap:11px;
-  touch-action:pan-y;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
-}
-.wk-nav-top{
-  display:grid;
-  grid-template-columns:1fr auto 1fr;
-  align-items:center;
-  gap:10px;
-}
-.wk-nav-btn{
-  background:rgba(255,255,255,.09);
-  border:1px solid rgba(255,255,255,.16);
-  border-radius:16px;
-  color:#f8fafc;
-  padding:11px 14px;
-  font-size:13.5px;
-  font-weight:700;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  transition:background .15s,border-color .15s,transform .12s;
-  white-space:nowrap;
-}
-.wk-nav-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26)}
-.wk-nav-btn:active{transform:scale(.97)}
-.wk-nav-range{
-  text-align:center;
-  color:#f8fafc;
-  font-size:13px;
-  font-weight:800;
-  line-height:1.3;
-  font-variant-numeric:tabular-nums;
-  padding:0 4px;
-  white-space:nowrap;
-}
-.wk-nav-range span{display:block}
-.wk-nav-days{
-  display:grid;
-  grid-template-columns:repeat(7,minmax(0,1fr));
-  gap:8px;
-}
-.wk-day{
-  background:rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.15);
-  border-radius:18px;
-  padding:11px 4px;
-  color:#f8fafc;
-  cursor:pointer;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:4px;
-  transition:background .16s,border-color .16s,transform .12s,box-shadow .16s;
-  min-width:0;
-}
-.wk-day:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
-.wk-day:active{transform:scale(.95)}
-.wk-day.today:not(.active){border-color:rgba(96,165,250,.72)}
-.wk-day.active{
-  background:#2d68f0;
-  border-color:#5a8ef8;
-  box-shadow:0 6px 18px rgba(37,99,235,.45);
-}
-.wk-d-name{font-size:12.5px;font-weight:700;opacity:.95;line-height:1.1}
-.wk-d-num{font-size:14px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
-.wk-d-cnt{font-size:12px;font-weight:700;opacity:.85;line-height:1.1;font-variant-numeric:tabular-nums}
-.wk-day.has-data:not(.active) .wk-d-cnt{color:#93c5fd;opacity:1;font-weight:800}
-.wk-day.active .wk-d-cnt{opacity:1}
-.hero-dates-sub{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.hero-dates-sub input,.hero-dates-sub select{
-  flex:1;min-width:120px;background:rgba(255,255,255,.10);color:#fff;
-  border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:6px 10px;font-size:12.5px;font-weight:700;
-}
-.hero-dates-sub select option{color:#0f172a;background:#fff}
-.dash-filters-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:520px){
-  .wk-nav{padding:10px;border-radius:18px;gap:9px}
-  .wk-nav-top{gap:6px}
-  .wk-nav-btn{padding:10px 8px;font-size:12px;border-radius:13px}
-  .wk-nav-range{font-size:11.5px}
-  .wk-nav-days{gap:5px}
-  .wk-day{padding:9px 2px;border-radius:14px;gap:3px}
-  .wk-d-name{font-size:11px}
-  .wk-d-num{font-size:13px}
-  .wk-d-cnt{font-size:11px}
-  .dash-filters-sub{grid-template-columns:1fr}
-}
-
-
-.exp-wk-card{margin-bottom:14px;box-shadow:0 12px 26px -8px rgba(11,31,58,.35)}
-.exp-wk-meta{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  padding-top:8px;border-top:1px solid rgba(255,255,255,.10);font-size:12px;color:#cbd5e1;font-weight:700;
-}
-.exp-wk-meta b{color:#fff}
-.exp-wk-meta-acts{display:flex;align-items:center;gap:6px}
-.exp-wk-meta input[type="date"]{
-  width:auto;min-width:128px;padding:5px 8px;border-radius:10px;
-  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
-  color:#fff;font-size:12px;font-weight:700;
-}
-.exp-wk-meta button{
-  padding:5px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);
-  background:rgba(255,255,255,.10);color:#fff;font-size:12px;font-weight:700;cursor:pointer;
-}
-.exp-wk-meta button:hover{background:rgba(255,255,255,.16)}
-
-
-.exp-scope{
-  display:inline-flex;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
-  border-radius:999px;padding:3px;gap:2px;
-}
-.exp-scope button{
-  border:0;background:transparent;color:#cbd5e1;padding:6px 14px;border-radius:999px;
-  font-size:12.5px;font-weight:800;cursor:pointer;transition:.15s;
-}
-.exp-scope button.active{background:#2d68f0;color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.4)}
-.exp-wk-summary{font-size:12px;color:#cbd5e1;font-weight:700;text-align:center;margin-top:2px}
-.exp-wk-summary b{color:#fff}
-.exp-grid-clean{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
-@media(min-width:600px){.exp-grid-clean{grid-template-columns:repeat(2,1fr)}}
-.exp-card.wa{
-  background:linear-gradient(135deg,#059669 0%,#10b981 100%);
-  color:#fff;border-color:transparent;
-}
-.exp-card.pdf{
-  background:linear-gradient(135deg,#0f172a 0%,#334155 100%);
-  color:#fff;border-color:transparent;
-}
-
 </style>
 </head>
 <body>
@@ -557,11 +322,9 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
           <button id="ttlEdit" class="ico-btn" type="button" title="Renommer">✎</button>
         </div>
       </div>
-      <div id="ecartsWkNav" class="wk-nav" aria-label="Navigation par semaine et jour"></div>
-      <div class="hero-dates-sub">
+      <div class="hero-dates">
         <input id="dt" type="date" aria-label="Date">
-        <select id="days" aria-label="Jours enregistrés"></select>
-        <button id="goToday" class="ico-btn" type="button" title="Aujourd'hui" aria-label="Aujourd'hui" style="width:auto;height:34px;padding:0 12px;font-size:12px">Aujourd'hui</button>
+        <select id="days" aria-label="Jours enregistrés"></select><button id="goToday" class="ico-btn" type="button" title="Aujourd'hui" aria-label="Aujourd'hui" style="width:auto;padding:0 12px;font-size:12px">Aujourd'hui</button>
       </div>
       <div class="hero-metrics" id="kpis"></div>
     </div>
@@ -575,7 +338,6 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
       </div>
     </div>
 
-    <div id="uepFilter" class="uep-bar" aria-label="Filtrer par UEP"></div>
     <div id="list" class="feed"></div>
   </section>
 
@@ -642,183 +404,41 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
     <datalist id="cnd_l_uep"></datalist><datalist id="cnd_l_ctrl"></datalist><datalist id="cnd_l_pil"></datalist><datalist id="cnd_l_act"></datalist>
   </section>
 
-  <!-- TAB: DASHBOARD -->
-  <section id="viewDashboard" class="hide">
-    <div class="dash-hero">
-      <div class="dash-hero-top">
-        <div>
-          <h2>📊 Tableau de bord</h2>
-          <div class="dash-sub">Défauts par UEP · Suivi hebdomadaire &amp; journalier</div>
-        </div>
-        <div class="dash-seg" id="dashSrc">
-          <button type="button" class="active" data-src="ecarts">Écarts</button>
-          <button type="button" data-src="cnd">Défauts CND</button>
-        </div>
-        <button type="button" id="dashSyncBtn" class="ico-btn" title="Actualiser">🔄</button>
-      </div>
-      <div id="dashWkNav" class="wk-nav" aria-label="Navigation par semaine et jour (Tableau de bord)"></div>
-      <div class="dash-filters dash-filters-sub">
-        <input id="dashDay" type="date" aria-label="Jour sélectionné" hidden>
-        <label>
-          <span>Semaine (Archive)</span>
-          <select id="dashWeek" aria-label="Semaine"></select>
-        </label>
-        <label>
-          <span>Filtrer par UEP</span>
-          <select id="dashUep" aria-label="UEP"></select>
-        </label>
-      </div>
-      <div class="dash-kpis" id="dashKpis"></div>
-      <div class="dash-nat-bar" id="dashNatureCounters"></div>
-    </div>
-
-    <div class="dash-grid2">
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>📍 Défauts par UEP</h3>
-            <span id="dashUepSub">Total détecté pour la semaine</span>
-          </div>
-          <div class="dash-scope" id="dashUepScope">
-            <button type="button" class="active" data-sc="week">Semaine</button>
-            <button type="button" data-sc="all">Tout</button>
-          </div>
-        </div>
-        <div class="dash-chart-box tall"><canvas id="chUepTotal"></canvas></div>
-        <div id="chUepEmpty" class="dash-note" hidden>Aucun défaut enregistré pour cette période.</div>
-        <div id="chUepInsight" class="dash-insight" hidden></div>
-      </div>
-
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>🛠️ Nature des défauts — Semaine</h3>
-            <span id="dashNatureWeekSub">PSE MANQUE · PSE COLLÉ · PSE BORD DE TÔLE · PSE MAL POSITIONNÉ · PSE PERCÉ</span>
-          </div>
-        </div>
-        <div class="dash-chart-box tall"><canvas id="chNatureWeek"></canvas></div>
-        <div id="chNatureWeekEmpty" class="dash-note" hidden>Aucune nature de défaut enregistrée pour cette semaine.</div>
-        <div id="chNatureWeekInsight" class="dash-insight" hidden></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="dash-chart-hd">
-        <div>
-          <h3>📈 Évolution de la semaine par UEP</h3>
-          <span id="dashWeekSub">Lundi à Dimanche</span>
-        </div>
-      </div>
-      <div class="dash-chart-box tall"><canvas id="chWeekTrend"></canvas></div>
-      <div id="chWeekEmpty" class="dash-note" hidden>Aucun défaut enregistré pour cette semaine.</div>
-      <div id="chWeekInsight" class="dash-insight" hidden></div>
-    </div>
-
-    <div class="card">
-      <div class="dash-chart-hd">
-        <div>
-          <h3>📝 Détail par entrée — Nature &amp; quantité PSE</h3>
-          <span id="dashPseTblSub">Ex : 5 PSE MANQUE, 4 PSE COLLÉ, 3 PSE PERCÉ</span>
-        </div>
-        <div class="dash-scope" id="dashPseTblScope">
-          <button type="button" data-pt="day">Jour</button>
-          <button type="button" class="active" data-pt="week">Semaine</button>
-          <button type="button" data-pt="all">Tout</button>
-        </div>
-      </div>
-      <div class="dash-chart-box tall" style="margin-bottom:14px"><canvas id="chPseDetail"></canvas></div>
-      <div id="chPseDetailEmpty" class="dash-note" hidden>Aucune entrée PSE renseignée pour cette période.</div>
-      <div class="arch-tbl-wrap">
-        <table class="arch-tbl" id="dashPseEntriesTbl">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>UEP</th>
-              <th>Nature du défaut</th>
-              <th style="text-align:center">Nb cas</th>
-            </tr>
-          </thead>
-          <tbody id="dashPseEntriesBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="dash-chart-hd">
-        <div>
-          <h3>🗂 Archive hebdomadaire</h3>
-          <span>Historique automatique &amp; instantanés sauvegardés</span>
-        </div>
-        <div class="dash-actions">
-          <button id="dashXlsxDayBtn" class="dash-btn" type="button">📊 Excel Jour</button>
-          <button id="dashPdfDayBtn" class="dash-btn" type="button">📄 PDF Jour</button>
-          <button id="dashXlsxBtn" class="dash-btn prim" type="button">📊 Excel Semaine(s)</button>
-          <button id="dashPdfBtn" class="dash-btn prim" type="button">📄 PDF Semaine(s)</button>
-          <button id="dashArchiveBtn" class="dash-btn" type="button">💾 Archiver</button>
-          <button id="dashHdBtn" class="dash-btn" type="button">🖼 Images HD (PNG)</button>
-          <button id="dashCsvBtn" class="dash-btn" type="button">📥 CSV</button>
-        </div>
-      </div>
-      <div class="dash-arch-wrap">
-        <table class="dash-tbl">
-          <thead>
-            <tr>
-              <th style="width:32px;text-align:center"><input type="checkbox" id="dashChkAll" aria-label="Tout sélectionner" style="width:16px;height:16px;margin:0;accent-color:#2563eb"></th>
-              <th>Semaine</th>
-              <th>Période</th>
-              <th>Total</th>
-              <th>UEP principale</th>
-              <th>Détail par UEP</th>
-              <th>Statut</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="dashArchiveBody"></tbody>
-        </table>
-      </div>
-      <div id="dashArchiveEmpty" class="dash-note" hidden>Aucune semaine archivée pour le moment.</div>
-    </div>
-  </section>
-
   <!-- TAB 3: EXPORT & APERÇU -->
   <section id="viewExport" class="hide">
-    <div class="wk-nav exp-wk-card" aria-label="Sélection du jour et de la semaine à exporter">
-      <div id="exportWkNav"></div>
-      <div class="exp-wk-meta">
-        <div class="exp-scope" id="expScope" role="group" aria-label="Période à exporter">
-          <button type="button" data-es="day" class="active">Jour</button>
-          <button type="button" data-es="week">Semaine</button>
-        </div>
-        <div class="exp-wk-meta-acts">
-          <input id="expDt" type="date" aria-label="Choisir une date à exporter">
-          <button id="expGoToday" type="button">Aujourd'hui</button>
-        </div>
-      </div>
-      <div id="expWkMetaTxt" class="exp-wk-summary">Jour : <b>—</b></div>
+    <div class="card" id="statsCard">
+      <div style="font-weight:800;font-size:15px;margin-bottom:10px">📊 Statistiques — tous les jours</div>
+      <div id="statsBody"></div>
     </div>
-
-    <div class="exp-grid-clean">
+    <div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <div style="flex:1 1 100%;font-weight:800;font-size:15px">💾 Sauvegarde des données</div>
+      <button id="bkExp" class="btn-prim" type="button" style="flex:1;padding:10px">Sauvegarder (.json)</button>
+      <button id="bkImp" class="btn-prim" type="button" style="flex:1;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">Restaurer</button>
+      <input id="bkFile" type="file" accept="application/json,.json" hidden>
+      <button id="rpBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px">📄 Rapport hebdomadaire (PDF)</button>
+      <button id="pinBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">🔒 Code superviseur</button>
+    </div>
+    <div class="exp-grid">
       <button id="xDay" class="exp-card prim" type="button">
-        <b>📊 Télécharger Excel (.xlsx)</b>
-        <span>Feuille du jour sélectionné</span>
-      </button>
-      <button id="rpBtn" class="exp-card pdf" type="button">
-        <b>📄 Télécharger PDF</b>
-        <span>Rapport du jour sélectionné</span>
-      </button>
-      <button id="share" class="exp-card wa" type="button">
-        <b>💬 Envoyer l'image (WhatsApp)</b>
-        <span>Tableau du jour sélectionné en image</span>
+        <b>📥 Télécharger Excel (.xlsx)</b>
+        <span>Feuille du jour sélectionné avec photos intégrées</span>
       </button>
       <button id="xAll" class="exp-card" type="button">
         <b>📚 Excel Multi-Jours</b>
         <span>Tous les jours enregistrés (1 feuille / jour)</span>
       </button>
+      <button id="share" class="exp-card" type="button">
+        <b>📤 Partager Image</b>
+        <span>Envoyer le tableau du jour en image (WhatsApp...)</span>
+      </button>
+      <button id="png" class="exp-card" type="button">
+        <b>🖼 Enregistrer Image PNG</b>
+        <span>Télécharger le tableau du jour sur l'appareil</span>
+      </button>
     </div>
-
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
-        <b id="pvTitle">Aperçu</b>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <b>Aperçu du tableau du jour</b>
         <button id="clr" type="button" style="padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--ko-bg);color:var(--ko);font-weight:700;font-size:12px;cursor:pointer">🗑 Vider ce jour</button>
       </div>
       <div id="pv" style="overflow-x:auto"></div>
@@ -836,7 +456,6 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
 <div id="netBar" hidden role="status"></div>
 <nav class="tabbar" id="tabbar">
   <button class="tbtn active" data-tab="ecarts" type="button"><span class="ti">📋</span><span>Écarts</span></button>
-  <button class="tbtn" data-tab="dashboard" type="button"><span class="ti">📊</span><span>Dashboard</span></button>
   <button class="tbtn" data-tab="cnd" type="button"><span class="ti">🛠</span><span>Défauts CND</span></button>
   <button class="tbtn" data-tab="export" type="button"><span class="ti">📥</span><span>Export</span></button>
 </nav>
@@ -850,26 +469,13 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
     </div>
     <div class="g2">
       <div class="fld">
-        <span class="fld-l">🏭 UEP</span>
-        <select id="edUep" aria-label="UEP"></select>
-        <datalist id="dlUep"></datalist>
+        <span class="fld-l">📍 Zone / UEP</span>
+        <input id="edUep" list="dlUep" autocomplete="off" placeholder="Ex : TABCO - P21"><datalist id="dlUep"></datalist>
       </div>
       <div class="fld">
-        <span class="fld-l">📍 Branche / Zone (dans l'UEP)</span>
-        <input id="edZone" autocomplete="off" placeholder="Ex : Ouvrant, PARG, ARD, Plancher...">
+        <span class="fld-l">⚠️ Nature du défaut</span>
+        <input id="edNat" list="dlNat" autocomplete="off" placeholder="Décrire le défaut..."><datalist id="dlNat"></datalist>
       </div>
-    </div>
-    <div class="chips" id="edZoneChips" style="margin-top:-4px;margin-bottom:10px"></div>
-    <div class="pse-edit-box" style="margin-bottom:12px">
-      <div class="pse-edit-ttl">⚠️ Nature du défaut — Choisir le défaut et saisir sa quantité (PSE)</div>
-      <div class="pse-edit-grid">
-        <div class="pse-in" style="--c:#16A34A"><label for="edPse0">PSE MANQUE</label><input id="edPse0" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#2563EB"><label for="edPse1">PSE COLLÉ</label><input id="edPse1" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#EA580C"><label for="edPse2">PSE BORD DE TÔLE</label><input id="edPse2" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#9333EA"><label for="edPse3">PSE MAL POSITIONNÉ</label><input id="edPse3" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#DC2626;grid-column:1 / -1"><label for="edPse4">PSE PERCÉ</label><input id="edPse4" type="number" inputmode="numeric" min="0" value="0"></div>
-      </div>
-      <input id="edNat" autocomplete="off" placeholder="Précision / note (rempli auto si vide)..." style="margin-top:8px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);font-size:13px">
     </div>
     <div class="ph-hero">
       <div id="edPhPreview" class="ph-none">📷</div>
@@ -960,68 +566,7 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
 const DEFAULT_FIREBASE_URL = "https://suivi-ecarts-default-rtdb.europe-west1.firebasedatabase.app";
 const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycby7XYqFcK7y1m9yvv4ippFW8EsWomIk-3BKSee-lgRGPZzob-pmEMfaK47SY5YKdOCf/exec";
 const PRESETS = ["Sécurisation de flux","Retouche les cas non ok","RF","Sécurisation au poste de travail","Anime défaut avec TL concerné","Intervention de géométrie","Retouche cas non conforme"];
-const DEF_TITLES = ["Suivi écart CND P21"];
-const UEP_LIST = ["ARMA", "OUV", "CDC G", "CDC D", "ATL6", "UAV", "TABCO", "UAR", "PFS"];
-const isRemovedUep = u => {
-  const n = String(u || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
-  return /^CDC\s*F2U\b/.test(n) || n === "F2U";
-};
-const UEP_BRANCHES = {
-  "ARMA": ["PANNEAU AR"],
-  "OUV": ["Ouvrant", "PARG", "ARD"],
-  "UAV": ["Plancher", "TABLIER COLOCATEURE"]
-};
-const ZONE_PRESETS = ["PANNEAU AR", "Ouvrant", "PARG", "ARD", "Plancher", "TABLIER COLOCATEURE"];
-function canonicalizeUepZone(r) {
-  if (!r) return r;
-  const uRaw = String(r.uep || "").trim();
-  if (!uRaw) return r;
-  const uNorm = uRaw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
-
-  // Exact top-level UEPs
-  if (UEP_LIST.includes(uNorm)) {
-    r.uep = uNorm;
-    return r;
-  }
-
-  // Keep original compound string as zone if zone wasn't already set
-  const setZoneIfEmpty = (fallback) => {
-    if (!r.zone || !String(r.zone).trim()) r.zone = uRaw || fallback;
-  };
-
-  // ARMA family: ARMA F2X, AMRA, PANNEAU AR, etc.
-  if (/\b(ARMA|AMRA|PANNEAU\s*AR)\b/.test(uNorm)) {
-    setZoneIfEmpty(uRaw);
-    r.uep = "ARMA";
-    return r;
-  }
-
-  // OUV family: OUVR PARD, Ouvrants PARG, OUV, PARD, PARG, PAVG, PAVD, ARD, ARG, etc.
-  if (/\b(OUVRANTS?|OUVR?|PARD|PARG|PAVG|PAVD|ARD|ARG)\b/.test(uNorm)) {
-    setZoneIfEmpty(uRaw);
-    r.uep = "OUV";
-    return r;
-  }
-
-  // UAV family: PLANCHER, TABLIER COLOCATEURE, TABLIER, UAV, etc.
-  if (/\b(UAV|PLANCHER|TABLIER)\b/.test(uNorm)) {
-    setZoneIfEmpty(uRaw);
-    r.uep = "UAV";
-    return r;
-  }
-
-  // Other canonical UEPs if followed by extra branch/line text
-  if (/\bCDC\s*G\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "CDC G"; return r; }
-  if (/\bCDC\s*D\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "CDC D"; return r; }
-  if (/\b(ATL\s*6|AT\s*6)\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "ATL6"; return r; }
-  if (/\bTABCO\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "TABCO"; return r; }
-  if (/\bUAR\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "UAR"; return r; }
-  if (/\bPFS\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "PFS"; return r; }
-
-  return r;
-}
-const REMOVED_TITLES = new Set(["suivi ecart", "suivi ecarts", "suivi ecarts pds f2", "suivi ecart pds f2", "suivi ecarts pds p21", "suivi ecart pds p21", "p21", "suivi des ecarts cnd", "suivi ecart cnd"]);
-const isRemovedTitle = t => REMOVED_TITLES.has(String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[_\s]+/g, " "));
+const DEF_TITLES = ["Suivi des écarts CND", "Suivi Écarts PDS F2", "Suivi Écarts PDS P21"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -1034,7 +579,6 @@ let S = {
   title: DEF_TITLES[0],
   titles: DEF_TITLES.slice(),
   statusView: "ALL",
-  uepView: "ALL",
   operator: "",
   fbUrl: DEFAULT_FIREBASE_URL,
   gsUrl: DEFAULT_GS_URL,
@@ -1093,21 +637,11 @@ const saveLocal = () => {
 
 const D = () => S.data[S.title] || (S.data[S.title] = {});
 const dayRows = (iso = S.cur) => D()[iso] || (D()[iso] = []);
-const uepFullLabel = r => r && r.zone ? `${r.uep || "—"} — ${r.zone}` : (r && r.uep ? r.uep : "");
-function fillEdUepSelect(selectedVal) {
-  const sel = $("edUep");
-  if (!sel) return;
-  const opts = UEP_LIST.slice();
-  if (selectedVal && !isRemovedUep(selectedVal) && !opts.includes(selectedVal)) opts.push(selectedVal);
-  sel.innerHTML = `<option value="">-- Choisir UEP --</option>` + opts.map(u => `<option value="${esc(u)}"${u === selectedVal ? " selected" : ""}>${esc(u)}</option>`).join("");
-}
-
 function normalizeRow(r) {
   if (!r.id) r.id = uid();
   if (!r.status) r.status = "Détecté";
   if (!Array.isArray(r.actions)) r.actions = [];
-  if (!r.pseCounts || typeof r.pseCounts !== "object") r.pseCounts = {};
-  return canonicalizeUepZone(r);
+  return r;
 }
 
 let sse = null, pollTimer = null;
@@ -1171,90 +705,14 @@ async function fetchDayOnce() {
     setSyncUI("live", "En ligne");
   } catch (e) { setSyncUI("err", "Hors ligne"); }
 }
-let cloudTitlesFetching = false;
-async function saveCloudTitleMeta(t) {
-  const base = cleanFbBase(S.fbUrl);
-  if (!base || !t) return;
-  try {
-    await fetch(`${base}/suivi_meta/titles/${slug(t)}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(t)
-    });
-  } catch (e) {}
-}
-async function fetchCloudTitles() {
-  const base = cleanFbBase(S.fbUrl);
-  if (!base || cloudTitlesFetching) return;
-  cloudTitlesFetching = true;
-  try {
-    let meta = {};
-    try {
-      const mr = await fetch(`${base}/suivi_meta/titles.json`);
-      if (mr.ok) { const mj = await mr.json(); if (mj && typeof mj === "object") meta = mj; }
-    } catch (e) {}
-    const r = await fetch(`${base}/suivi_ecarts.json?shallow=true`);
-    if (r.ok) {
-      const keys = await r.json();
-      const existingSlugs = new Set(S.titles.map(slug));
-      let changed = false;
-      const addSlug = k => {
-        if (!k || existingSlugs.has(k)) return;
-        const nice = (typeof meta[k] === "string" && meta[k].trim()) ? meta[k].trim() : k.replace(/_/g, " ");
-        if (isRemovedTitle(nice) || isRemovedTitle(k)) return;
-        S.titles.push(nice);
-        existingSlugs.add(k);
-        existingSlugs.add(slug(nice));
-        changed = true;
-      };
-      if (keys && typeof keys === "object") Object.keys(keys).forEach(addSlug);
-      Object.keys(meta).forEach(addSlug);
-      if (changed) { saveLocal(); render(false); }
-    }
-  } catch (e) {}
-  cloudTitlesFetching = false;
-}
-async function fetchCloudDaysBatch(isos, title = S.title) {
-  const base = cleanFbBase(S.fbUrl);
-  if (!base || !Array.isArray(isos) || !isos.length) return;
-  if (!S.data[title]) S.data[title] = {};
-  let anyChanged = false;
-  await Promise.all(isos.map(async iso => {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
-    try {
-      const r = await fetch(`${base}/suivi_ecarts/${slug(title)}/${iso}.json`);
-      if (!r.ok) return;
-      const obj = await r.json();
-      const rows = (obj && typeof obj === "object")
-        ? Object.values(obj).filter(x => x && typeof x === "object" && x.id).map(normalizeRow).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
-        : [];
-      S.data[title][iso] = rows;
-      anyChanged = true;
-    } catch (e) {}
-  }));
-  if (anyChanged) {
-    render(false);
-    if (typeof currentTab !== "undefined" && currentTab === "dashboard" && typeof renderDashboard === "function") renderDashboard();
-  }
-}
 function connectCloudStream() {
   if (sse) { try { sse.close(); } catch (e) {} sse = null; }
   clearInterval(pollTimer);
   const url = fbEndpoint(S.title, S.cur);
   if (!url) { setSyncUI("local", "Mode Local"); return; }
   setSyncUI("live", "Connexion...");
-  fetchCloudTitles();
   fetchCloudDates();
   fetchDayOnce();
-  const startPoll = () => {
-    clearInterval(pollTimer);
-    pollTimer = setInterval(() => {
-      if (document.visibilityState === "visible" && S.fbUrl) {
-        fetchCloudTitles();
-        fetchDayOnce();
-      }
-    }, 12000);
-  };
   try {
     sse = new EventSource(url);
     sse.addEventListener("put", ev => {
@@ -1263,12 +721,11 @@ function connectCloudStream() {
         if (msg.path === "/") applyCloudSnapshot(msg.data, S.cur, S.title);
         else fetchDayOnce();
         setSyncUI("live", "En ligne");
-        clearInterval(pollTimer);
       } catch (e) {}
     });
     sse.addEventListener("patch", () => fetchDayOnce());
-    sse.onerror = () => { setSyncUI("err", "Reconnexion..."); startPoll(); };
-  } catch (e) { startPoll(); }
+    sse.onerror = () => setSyncUI("err", "Reconnexion...");
+  } catch (e) { pollTimer = setInterval(fetchDayOnce, 4500); }
 }
 
 let currentTab = "ecarts";
@@ -1276,13 +733,11 @@ function setTab(t) {
   currentTab = t;
   document.querySelectorAll("#tabbar .tbtn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
   $("viewEcarts").classList.toggle("hide", t !== "ecarts");
-  $("viewDashboard").classList.toggle("hide", t !== "dashboard");
   $("viewCnd").classList.toggle("hide", t !== "cnd");
   $("viewExport").classList.toggle("hide", t !== "export");
   $("add").classList.toggle("hide", t !== "ecarts");
-  if (t === "dashboard") { if (typeof loadCnd === "function" && dashState.src === "cnd") loadCnd(); syncDashCloud(); renderDashboard(); }
   if (t === "cnd") loadCnd();
-  if (t === "export") { if (typeof renderExportWeekNav === "function") renderExportWeekNav(); preview(getVisibleRows()); }
+  if (t === "export") preview(getVisibleRows());
 }
 $("tabbar").addEventListener("click", e => {
   const b = e.target.closest(".tbtn");
@@ -1290,7 +745,7 @@ $("tabbar").addEventListener("click", e => {
 });
 
 function getVisibleRows() {
-  return dayRows().map(normalizeRow).filter(r => !isRemovedUep(r.uep) && (S.statusView === "ALL" || r.status === S.statusView) && (S.uepView === "ALL" || r.uep === S.uepView));
+  return dayRows().map(normalizeRow).filter(r => S.statusView === "ALL" || r.status === S.statusView);
 }
 function render(syncLocal = true) {
   $("dt").value = S.cur;
@@ -1313,25 +768,13 @@ function render(syncLocal = true) {
     <div class="hm"><div class="hm-l">Traités</div><div class="hm-v" style="color:#34d399">${tra}</div><div class="hm-s">Clôturés</div></div>
   `;
 
-  const uepCounts = {};
-  all.forEach(r => { if (r.uep) uepCounts[r.uep] = (uepCounts[r.uep] || 0) + 1; });
-  const uepBar = $("uepFilter");
-  if (uepBar) {
-    const uepChoices = ["ALL", ...UEP_LIST];
-    uepBar.innerHTML = uepChoices.map(u => {
-      const lbl = u === "ALL" ? "Toutes" : u;
-      const cnt = u === "ALL" ? all.length : (uepCounts[u] || 0);
-      return `<button type="button" class="uep-pill${S.uepView === u ? " active" : ""}" data-uep="${esc(u)}">${esc(lbl)}<span class="uc">${cnt}</span></button>`;
-    }).join("");
-  }
-
   const vis = getVisibleRows();
   $("list").innerHTML = vis.length ? vis.map(r => `
     <div class="item" data-id="${esc(r.id)}">
       ${r.photo ? `<img class="item-thumb" src="${r.photo.d}" alt="">` : `<div class="item-thumb">📷</div>`}
       <div class="item-body">
         <div class="item-top">
-          <div class="item-uep">${esc(r.uep || "UEP non définie")}${r.zone ? ` <span style="font-weight:600;color:var(--mut);font-size:12.5px">· 📍 ${esc(r.zone)}</span>` : ""}</div>
+          <div class="item-uep">${esc(r.uep || "Zone / UEP non définie")}</div>
         </div>
         <div class="item-nat">${esc(r.nature || "Aucune description du défaut")}</div>
         <div class="item-meta">
@@ -1359,7 +802,7 @@ function render(syncLocal = true) {
 function preview(vis) {
   $("pv").innerHTML = vis.length ? `<table class="pv">
     <tr><th>N°</th><th>UEP</th><th>Nature</th><th>Cas</th><th>Photo</th><th>Actions</th></tr>
-    ${vis.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(uepFullLabel(r))}</td><td>${esc(r.nature)}${r.pseCounts ? (() => { const ps = NATURE_LIST.filter(n => (Number(r.pseCounts[n]) || 0) > 0).map(n => `<span style="display:inline-block;margin:2px 3px 0 0;padding:1px 5px;border-radius:6px;background:${getNatureColor(n)};color:#fff;font-size:9.5px;font-weight:700">${esc(n)}: ${Number(r.pseCounts[n])}</span>`).join(""); return ps ? `<br>${ps}` : ""; })() : ""}</td><td>${esc(r.nb)}</td><td>${r.photo ? `<img src="${r.photo.d}" alt="">` : ""}</td><td>${(r.actions || []).map(a => "- " + esc(a)).join("<br>")}</td></tr>`).join("")}
+    ${vis.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.uep)}</td><td>${esc(r.nature)}</td><td>${esc(r.nb)}</td><td>${r.photo ? `<img src="${r.photo.d}" alt="">` : ""}</td><td>${(r.actions || []).map(a => "- " + esc(a)).join("<br>")}</td></tr>`).join("")}
   </table>` : `<p style="color:var(--mut);font-size:13px;margin:0">Aucune donnée à afficher pour ce jour.</p>`;
 }
 
@@ -1368,14 +811,8 @@ function openEditor(row, isNew = false) {
   editingRow = JSON.parse(JSON.stringify(row));
   isNewRow = isNew;
   $("edTitle").textContent = isNew ? "Nouvel écart" : "Modifier l'écart";
-  fillEdUepSelect(editingRow.uep || (isNew && S.uepView !== "ALL" ? S.uepView : ""));
-  if ($("edZone")) $("edZone").value = editingRow.zone || "";
+  $("edUep").value = editingRow.uep || "";
   $("edNat").value = editingRow.nature || "";
-  const _pc = editingRow.pseCounts || {};
-  ["PSE MANQUE", "PSE COLLÉ", "PSE BORD DE TÔLE", "PSE MAL POSITIONNÉ", "PSE PERCÉ"].forEach((k, i) => {
-    const inp = $("edPse" + i);
-    if (inp) inp.value = Math.max(0, Number(_pc[k]) || 0);
-  });
   $("edNb").value = editingRow.nb === "" ? 1 : editingRow.nb;
   $("edSt").value = editingRow.status || "Détecté";
   $("edAct").value = (editingRow.actions || []).join("\n");
@@ -1383,7 +820,6 @@ function openEditor(row, isNew = false) {
   $("edOwner").value = editingRow.owner || ""; $("edDue").value = editingRow.due || "";
   renderEdPhoto();
   renderEdChips();
-  renderEdZoneChips();
   $("edBg").hidden = false;
 }
 function renderEdPhoto() {
@@ -1397,31 +833,6 @@ function renderEdPhoto() {
     $("edDrawBtn").hidden = true; $("edRmPhBtn").hidden = true;
   }
 }
-function renderEdZoneChips() {
-  const el = $("edZoneChips");
-  if (!el) return;
-  const uepVal = ($("edUep") ? $("edUep").value : "").trim();
-  const list = UEP_BRANCHES[uepVal] || [];
-  el.style.display = list.length ? "flex" : "none";
-  const cur = ($("edZone") ? $("edZone").value : "").trim().toLowerCase();
-  el.innerHTML = list.map(z => `<span class="chip${cur === z.toLowerCase() ? " on" : ""}" data-z="${esc(z)}">${esc(z)}</span>`).join("");
-  if ($("edZone")) {
-    $("edZone").placeholder = uepVal === "ARMA"
-      ? "Ex : PANNEAU AR..."
-      : uepVal === "OUV"
-        ? "Ex : Ouvrant, PARG, ARD..."
-        : uepVal === "UAV"
-          ? "Ex : Plancher, TABLIER COLOCATEURE..."
-          : "Ex : Poste, zone...";
-  }
-}
-if ($("edZoneChips")) $("edZoneChips").onclick = e => {
-  const c = e.target.closest(".chip[data-z]"); if (!c) return;
-  $("edZone").value = c.dataset.z;
-  renderEdZoneChips();
-};
-if ($("edZone")) $("edZone").oninput = renderEdZoneChips;
-if ($("edUep")) $("edUep").onchange = renderEdZoneChips;
 function renderEdChips() {
   $("edChips").innerHTML = PRESETS.map(p => `<span class="chip${editingRow.actions.includes(p) ? " on" : ""}" data-p="${esc(p)}">${editingRow.actions.includes(p) ? "✓ " : ""}${esc(p)}</span>`).join("");
 }
@@ -1444,21 +855,8 @@ $("edBg").onclick = e => { if (e.target === $("edBg")) { $("edBg").hidden = true
 $("edSave").onclick = () => {
   if (!editingRow) return;
   editingRow.uep = $("edUep").value.trim();
-  if (!editingRow.uep) { showToast("Veuillez choisir une UEP."); return; }
-  editingRow.zone = $("edZone") ? $("edZone").value.trim() : "";
-  canonicalizeUepZone(editingRow);
   editingRow.nature = $("edNat").value.trim();
   editingRow.nb = $("edNb").value === "" ? "" : Math.max(0, +$("edNb").value);
-  editingRow.pseCounts = {
-    "PSE MANQUE": Math.max(0, Number($("edPse0") && $("edPse0").value) || 0),
-    "PSE COLLÉ": Math.max(0, Number($("edPse1") && $("edPse1").value) || 0),
-    "PSE BORD DE TÔLE": Math.max(0, Number($("edPse2") && $("edPse2").value) || 0),
-    "PSE MAL POSITIONNÉ": Math.max(0, Number($("edPse3") && $("edPse3").value) || 0),
-    "PSE PERCÉ": Math.max(0, Number($("edPse4") && $("edPse4").value) || 0)
-  };
-  if (!editingRow.nature) {
-    editingRow.nature = Object.entries(editingRow.pseCounts).filter(([, v]) => v > 0).map(([k]) => k).join(" · ");
-  }
   editingRow.status = $("edSt").value;
   editingRow.owner = $("edOwner").value.trim(); editingRow.due = $("edDue").value;
   editingRow.actions = $("edAct").value.split("\n").map(x => x.replace(/^\s*-\s*/, "").trim()).filter(Boolean);
@@ -1484,7 +882,7 @@ $("edDel").onclick = async () => {
   $("edBg").hidden = true; editingRow = null; render();
 };
 
-$("add").onclick = () => openEditor({ id: uid(), createdAt: Date.now(), status: "Détecté", operator: S.operator || "", uep: S.uepView !== "ALL" ? S.uepView : "", zone: "", nature: "", nb: 1, photo: null, actions: [] }, true);
+$("add").onclick = () => openEditor({ id: uid(), createdAt: Date.now(), status: "Détecté", operator: S.operator || "", uep: "", nature: "", nb: 1, photo: null, actions: [] }, true);
 $("list").addEventListener("click", async e => {
   if (e.target.closest("[data-a='quickAdd']")) { $("add").click(); return; }
   const item = e.target.closest(".item"); if (!item) return;
@@ -1511,17 +909,12 @@ $("stFilter").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   S.statusView = b.dataset.st; render();
 });
-$("uepFilter").addEventListener("click", e => {
-  const b = e.target.closest("button[data-uep]"); if (!b) return;
-  S.uepView = b.dataset.uep; render();
-});
 $("opName").addEventListener("input", e => { S.operator = e.target.value; saveLocal(); });
 $("ttl").onchange = () => { S.title = $("ttl").value; connectCloudStream(); render(); };
 $("ttlNew").onclick = async () => {
   const t = await askDialog({ title: "Nouveau suivi", msg: "Titre du suivi :", hasInput: true, defaultVal: "Suivi Écarts " });
   if (!t) return;
   if (!S.titles.includes(t)) S.titles.push(t);
-  saveCloudTitleMeta(t);
   S.title = t; connectCloudStream(); render();
 };
 $("ttlEdit").onclick = async () => {
@@ -1530,7 +923,6 @@ $("ttlEdit").onclick = async () => {
   if (S.titles.includes(t)) { showToast("Ce titre existe déjà."); return; }
   S.titles[S.titles.indexOf(S.title)] = t;
   if (S.data[S.title]) { S.data[t] = S.data[S.title]; delete S.data[S.title]; }
-  saveCloudTitleMeta(t);
   S.title = t; connectCloudStream(); render();
 };
 $("dt").onchange = () => { if ($("dt").value) { S.cur = $("dt").value; connectCloudStream(); render(); } };
@@ -1644,7 +1036,7 @@ function sheetParts(iso, R, mediaStart, sheetIdx, title) {
   R.forEach((r, i) => {
     const rn = 4 + i, z = i % 2, act = (r.actions || []).map(a => "- " + a).join("\n");
     const ln = Math.max(lines(r.uep, 30), lines(r.nature, 32), lines(act, 28)), ht = Math.min(409, Math.max(150, ln * 15.5 + 22));
-    sd += `<row r="${rn}" ht="${ht.toFixed(1)}" customHeight="1">${cell("A" + rn, 4 + z, i + 1, "n")}${cell("B" + rn, 6 + z, uepFullLabel(r))}${cell("C" + rn, 6 + z, r.nature)}${r.nb === "" ? cell("D" + rn, 4 + z) : cell("D" + rn, 4 + z, +r.nb || 0, "n")}${cell("E" + rn, 8 + z)}${cell("F" + rn, 6 + z, act)}</row>`;
+    sd += `<row r="${rn}" ht="${ht.toFixed(1)}" customHeight="1">${cell("A" + rn, 4 + z, i + 1, "n")}${cell("B" + rn, 6 + z, r.uep)}${cell("C" + rn, 6 + z, r.nature)}${r.nb === "" ? cell("D" + rn, 4 + z) : cell("D" + rn, 4 + z, +r.nb || 0, "n")}${cell("E" + rn, 8 + z)}${cell("F" + rn, 6 + z, act)}</row>`;
     if (r.photo && r.photo.d) {
       const h = Math.round(ht * 4 / 3) - 2, w = PXW[4] - 2, k = Math.max(w / r.photo.w, h / r.photo.h), n = mediaStart + md++;
       const cl = Math.round(Math.max(0, (1 - w / (r.photo.w * k)) / 2) * 100000), ct = Math.round(Math.max(0, (1 - h / (r.photo.h * k)) / 2) * 100000);
@@ -1684,7 +1076,7 @@ function buildXlsx(daysList, title) {
 function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const clean = R => R.filter(r => r.uep || r.nature || r.photo || (r.actions && r.actions.length));
 $("xDay").onclick = () => { const R = clean(getVisibleRows()); if (!R.length) { showToast("Aucun écart à exporter."); return; } dl(buildXlsx([[S.cur, R]], S.title), `${slug(S.title)}_${S.cur}.xlsx`); showToast("Excel téléchargé !"); };
-if ($("xAll")) $("xAll").onclick = () => { const L = Object.keys(D()).sort().map(d => [d, clean(D()[d])]).filter(x => x[1].length); if (!L.length) { showToast("Aucun écart enregistré."); return; } dl(buildXlsx(L, S.title), slug(S.title) + "_tous_les_jours.xlsx"); showToast("Excel multi-jours téléchargé !"); };
+$("xAll").onclick = () => { const L = Object.keys(D()).sort().map(d => [d, clean(D()[d])]).filter(x => x[1].length); if (!L.length) { showToast("Aucun écart enregistré."); return; } dl(buildXlsx(L, S.title), slug(S.title) + "_tous_les_jours.xlsx"); showToast("Excel multi-jours téléchargé !"); };
 
 function wrapT(ctx, text, maxW) {
   const out = []; String(text || "").split("\n").forEach(par => { let line = ""; par.split(/\s+/).forEach(w => { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out;
@@ -1693,7 +1085,7 @@ async function makePNG(iso, R, title) {
   const X = [0, 70, 336, 619, 796, 990, 1238], W = 1238, cv = document.createElement("canvas"), ctx = cv.getContext("2d"), NAVY = "#1b3f66";
   const photos = await Promise.all(R.map(r => r.photo ? loadImg(r.photo.d) : null));
   const meas = R.map(r => {
-    ctx.font = "bold 20px Arial"; const a = wrapT(ctx, uepFullLabel(r), X[2] - X[1] - 24), b = wrapT(ctx, r.nature, X[3] - X[2] - 24);
+    ctx.font = "bold 20px Arial"; const a = wrapT(ctx, r.uep, X[2] - X[1] - 24), b = wrapT(ctx, r.nature, X[3] - X[2] - 24);
     ctx.font = "bold 17px Arial"; const c = (r.actions || []).flatMap(t => wrapT(ctx, t, X[6] - X[5] - 44).map((l, k) => ({ l, first: !k })));
     return { a, b, c, h: Math.max(208, Math.max(a.length * 28, b.length * 28, c.length * 25) + 44) };
   });
@@ -1719,7 +1111,7 @@ async function makePNG(iso, R, title) {
   });
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
-if ($("png")) $("png").onclick = async () => { const R = clean(getVisibleRows()); if (!R.length) { showToast("Aucun écart à exporter."); return; } dl(await makePNG(S.cur, R, S.title), slug(S.title) + "_" + S.cur + ".png"); };
+$("png").onclick = async () => { const R = clean(getVisibleRows()); if (!R.length) { showToast("Aucun écart à exporter."); return; } dl(await makePNG(S.cur, R, S.title), slug(S.title) + "_" + S.cur + ".png"); };
 $("share").onclick = async () => {
   const R = clean(getVisibleRows()); if (!R.length) { showToast("Aucun écart à exporter."); return; }
   const b = await makePNG(S.cur, R, S.title), f = new File([b], slug(S.title) + "_" + S.cur + ".png", { type: "image/png" });
@@ -1797,11 +1189,11 @@ function cndFill(sel, vals, all) {
 function cndActTxt(d) { return (d.actions || []).filter(a => a.l && a.inc !== false).map(a => "• " + a.l + (a.v ? " " + a.v : "")).join("\n"); }
 function cndView() { const m = $("cnd_fm").value, u = $("cnd_fu").value; return cndDocs.filter(d => (!m || d.month === m) && (!u || d.uep === u)).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.ts || 0) - (a.ts || 0)); }
 function renderCnd() {
-  [["cnd_l_uep", "uep"], ["cnd_l_ctrl", "ctrl"], ["cnd_l_pil", "pilote"]].forEach(([l, k]) => { const dl = $(l); dl.textContent = ""; const vals = k === "uep" ? [...new Set([...UEP_LIST, ...cndUniq(k).filter(u => !isRemovedUep(u))])] : cndUniq(k); vals.forEach(x => { const o = document.createElement("option"); o.value = x; dl.appendChild(o); }); });
+  [["cnd_l_uep", "uep"], ["cnd_l_ctrl", "ctrl"], ["cnd_l_pil", "pilote"]].forEach(([l, k]) => { const dl = $(l); dl.textContent = ""; cndUniq(k).forEach(x => { const o = document.createElement("option"); o.value = x; dl.appendChild(o); }); });
   const dl2 = $("cnd_l_act"); dl2.textContent = ""; [...new Set(cndDocs.flatMap(d => (d.actions || []).map(a => a.l)))].sort().forEach(x => { const o = document.createElement("option"); o.value = x; dl2.appendChild(o); });
   const ms = cndUniq("month").reverse(); cndFill($("cnd_fm"), ms.map(m => [m, m.split("-").reverse().join("/")]), "Tous les mois");
   if (!$("cnd_fm").value && ms.length && !$("cnd_fm").dataset.touched) $("cnd_fm").value = ms[0];
-  cndFill($("cnd_fu"), cndUniq("uep").filter(x => !isRemovedUep(x)).map(x => [x, x]), "Toutes les UEP");
+  cndFill($("cnd_fu"), cndUniq("uep").map(x => [x, x]), "Toutes les UEP");
   const L = cndView(), tb = $("cnd_tb"); tb.textContent = "";
   L.forEach(d => {
     const tr = document.createElement("tr");
@@ -1857,21 +1249,17 @@ $("cnd_csv").onclick = () => {
     $("warn").hidden = true;
     const s = await DB.get("state");
     if (s && s.data) {
-      S.data = s.data;
-      if (S.data["Suivi des écarts CND"] && !S.data["Suivi écart CND P21"]) S.data["Suivi écart CND P21"] = S.data["Suivi des écarts CND"];
-      S.titles = (s.titles || DEF_TITLES.slice()).filter(t => !isRemovedTitle(t));
-      DEF_TITLES.forEach(t => { if (!S.titles.includes(t)) S.titles.unshift(t); });
+      S.data = s.data; S.titles = s.titles || DEF_TITLES.slice();
+      DEF_TITLES.forEach(t => { if (!S.titles.includes(t)) S.titles.push(t); });
       S.title = S.titles.includes(s.title) ? s.title : S.titles[0];
     }
   } catch (e) {
     try {
       const s = JSON.parse(localStorage.getItem("suivi_state_fallback") || "null");
       if (s && s.data) {
-        S.data = s.data;
-      if (S.data["Suivi des écarts CND"] && !S.data["Suivi écart CND P21"]) S.data["Suivi écart CND P21"] = S.data["Suivi des écarts CND"];
-      S.titles = (s.titles || DEF_TITLES.slice()).filter(t => !isRemovedTitle(t));
-      DEF_TITLES.forEach(t => { if (!S.titles.includes(t)) S.titles.unshift(t); });
-      S.title = S.titles.includes(s.title) ? s.title : S.titles[0];
+        S.data = s.data; S.titles = s.titles || DEF_TITLES.slice();
+        DEF_TITLES.forEach(t => { if (!S.titles.includes(t)) S.titles.push(t); });
+        S.title = S.titles.includes(s.title) ? s.title : S.titles[0];
       }
       localStorage.setItem("suivi_probe", "1"); localStorage.removeItem("suivi_probe");
     } catch (e2) { $("warn").hidden = false; }
@@ -1889,22 +1277,21 @@ $("cnd_csv").onclick = () => {
 /* ===== Pro additions ===== */
 function renderExtras() {
   try {
-    const rows = []; const byUep = {}; const natSet = new Set(); const zoneSet = new Set();
-    Object.keys(S.data).forEach(t => Object.values(S.data[t] || {}).forEach(a => (a || []).forEach(r => { if (t === S.title && !isRemovedUep(r.uep)) rows.push(r); if (r.uep && !isRemovedUep(r.uep)) byUep[r.uep] = (byUep[r.uep] || 0) + 1; if (r.nature) natSet.add(r.nature); if (r.zone) zoneSet.add(r.zone); })));
+    const rows = []; const byUep = {}; const natSet = new Set();
+    Object.keys(S.data).forEach(t => Object.values(S.data[t] || {}).forEach(a => (a || []).forEach(r => { if (t === S.title) rows.push(r); if (r.uep) byUep[r.uep] = (byUep[r.uep] || 0) + 1; if (r.nature) natSet.add(r.nature); })));
     $("dlUep").innerHTML = Object.keys(byUep).sort().map(u => `<option value="${esc(u)}">`).join("");
-    if ($("dlNat")) $("dlNat").innerHTML = [...natSet].sort().slice(0, 80).map(n => `<option value="${esc(n)}">`).join("");
-    if ($("dlZone")) $("dlZone").innerHTML = [...new Set([...ZONE_PRESETS, ...zoneSet])].sort().slice(0, 80).map(z => `<option value="${esc(z)}">`).join("");
+    $("dlNat").innerHTML = [...natSet].sort().slice(0, 80).map(n => `<option value="${esc(n)}">`).join("");
     const cnt = {}; rows.forEach(r => { if (r.uep) cnt[r.uep] = (cnt[r.uep] || 0) + (+r.nb || 1); });
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = top.length ? top[0][1] : 1;
     const tra = rows.filter(r => r.status === "Traité").length, cas = rows.reduce((a, r) => a + (+r.nb || 0), 0);
-    if ($("statsBody")) $("statsBody").innerHTML = rows.length ? `<div class="stat-k"><div><strong>${rows.length}</strong><span>Écarts</span></div><div><strong>${cas}</strong><span>Cas</span></div><div><strong>${Math.round(tra / rows.length * 100)}%</strong><span>Résolus</span></div></div><div style="font-size:12px;color:var(--mut);font-weight:700;margin:8px 0 2px">Top zones / UEP</div>` + top.map(([k, v]) => `<div class="stat-row"><b>${esc(k)}</b><div class="stat-bar"><i style="width:${Math.max(6, v / mx * 100)}%"></i></div><span class="stat-n">${v}</span></div>`).join("") : '<div style="color:var(--mut);font-size:13px">Aucune donnée pour ce suivi.</div>';
+    $("statsBody").innerHTML = rows.length ? `<div class="stat-k"><div><strong>${rows.length}</strong><span>Écarts</span></div><div><strong>${cas}</strong><span>Cas</span></div><div><strong>${Math.round(tra / rows.length * 100)}%</strong><span>Résolus</span></div></div><div style="font-size:12px;color:var(--mut);font-weight:700;margin:8px 0 2px">Top zones / UEP</div>` + top.map(([k, v]) => `<div class="stat-row"><b>${esc(k)}</b><div class="stat-bar"><i style="width:${Math.max(6, v / mx * 100)}%"></i></div><span class="stat-n">${v}</span></div>`).join("") : '<div style="color:var(--mut);font-size:13px">Aucune donnée pour ce suivi.</div>';
   } catch (e) {}
 }
 const _render = render;
 render = function () { _render.apply(this, arguments); renderExtras(); };
-if ($("bkExp")) $("bkExp").onclick = () => { dl(new Blob([JSON.stringify({ app: "suivi-qualite", v: 1, at: new Date().toISOString(), data: S.data, titles: S.titles })], { type: "application/json" }), "sauvegarde_suivi_" + today() + ".json"); showToast("Sauvegarde téléchargée ✔"); };
-if ($("bkImp") && $("bkFile")) $("bkImp").onclick = () => $("bkFile").click();
-if ($("bkFile")) $("bkFile").onchange = async e => {
+$("bkExp").onclick = () => { dl(new Blob([JSON.stringify({ app: "suivi-qualite", v: 1, at: new Date().toISOString(), data: S.data, titles: S.titles })], { type: "application/json" }), "sauvegarde_suivi_" + today() + ".json"); showToast("Sauvegarde téléchargée ✔"); };
+$("bkImp").onclick = () => $("bkFile").click();
+$("bkFile").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
     const j = JSON.parse(await f.text());
@@ -1985,15 +1372,16 @@ async function checkPin() {
   showToast("Code incorrect."); return false;
 }
 askDialog = async function (o) { if (o && o.danger && pinGet() && !await checkPin()) return o.hasInput ? null : false; return _ask(o); };
-if ($("xAll")) { const _xAll = $("xAll").onclick; $("xAll").onclick = async () => { if (await checkPin()) _xAll(); }; }
-if ($("pinBtn")) $("pinBtn").onclick = async () => {
+const _xAll = $("xAll").onclick;
+$("xAll").onclick = async () => { if (await checkPin()) _xAll(); };
+$("pinBtn").onclick = async () => {
   if (!await checkPin()) return;
   const v = await _ask({ title: "Code superviseur", msg: "Nouveau code (4 chiffres ou plus). Laisser vide pour désactiver.", hasInput: true, inputType: "password" });
   if (v === null) return;
   try { if (!v) { localStorage.removeItem("suivi_pin"); showToast("Code désactivé."); } else if (v.length < 4) showToast("Minimum 4 caractères."); else { localStorage.setItem("suivi_pin", await sha(v)); showToast("Code activé 🔒"); } } catch (e) {}
 };
 
-if ($("rpBtn")) $("rpBtn").onclick = () => {
+$("rpBtn").onclick = () => {
   const days = [], p = n => String(n).padStart(2, "0"); for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate())); }
   const rows = []; days.forEach(d => (D()[d] || []).forEach(r => rows.push(Object.assign({ d }, normalizeRow(r)))));
   if (!rows.length) { showToast("Aucun écart sur les 7 derniers jours."); return; }
@@ -2022,12 +1410,54 @@ $("afFile").onchange = async () => {
 
 /* ===== Réglages : à propos + langue ===== */
 const APP_VERSION = "1.0.0", APP_DATE = "07/12/2026";
-let LANG = "fr";
-try { localStorage.setItem("suivi_lang", "fr"); } catch (e) {}
-document.documentElement.lang = "fr";
-document.documentElement.dir = "ltr";
-function applyLang() {}
-function setLang() { LANG = "fr"; document.documentElement.lang = "fr"; document.documentElement.dir = "ltr"; }
+const AR = {
+"Passer en mode jour":"التبديل إلى الوضع النهاري","Passer en mode nuit":"التبديل إلى الوضع الليلي",
+"Suivi Qualité":"متابعة الجودة","Temps Réel · Cloud Sync":"وقت حقيقي · مزامنة سحابية","Écarts":"الأعمدة","Défauts CND":"عيوب CND","Export":"تصدير",
+"Tous":"الكل","Détectés":"مكتشفة","Traités":"معالجة","Détecté":"مكتشف","Traité":"معالج","Résolu":"المحلول","Clôturés":"مغلقة","En cours":"قيد المعالجة","cas":"حالة",
+"Nom de l'opérateur / Contrôleur":"اسم العامل / المراقب","Ajouter un écart":"إضافة عمود","Nouvel écart":"عمود جديد","Aujourd'hui":"اليوم","Nouveau suivi":"متابعة جديدة",
+"Zone / UEP":"المنطقة / UEP","Nature du défaut":"طبيعة العيب","Décrire le défaut...":"صِف العيب...","Nombre de cas":"عدد الحالات","Statut de traitement":"حالة المعالجة",
+"Actions rapides":"إجراءات سريعة","Les actions":"الإجراءات","Ajouter une action":"إضافة إجراء","Responsable action":"مسؤول الإجراء","Échéance":"الموعد النهائي",
+"Photo après correction":"صورة بعد التصحيح","Ajouter / Changer photo":"إضافة / تغيير الصورة","Retirer la photo":"حذف الصورة","Entourer le défaut":"تحديد العيب","Annuler":"إلغاء",
+"Enregistrer":"حفظ","Supprimer":"حذف","Vider ce jour":"إفراغ هذا اليوم","Fermer":"إغلاق","Valider":"تأكيد","Confirmation":"تأكيد","Renommer":"إعادة تسمية","Effacer":"مسح",
+"Connecter":"اتصال","Copier":"نسخ","Restaurer":"استعادة","Retirer":"إزالة","Exporter / Partager":"تصدير / مشاركة","Exporter ou partager":"تصدير أو مشاركة",
+"Télécharger Excel":"تنزيل Excel","Envoyer en image":"إرسال كصورة","Partager Image":"مشاركة الصورة","Enregistrer Image PNG":"حفظ الصورة PNG","Ouvrir WhatsApp":"فتح واتساب","Copier WhatsApp":"نسخ لواتساب",
+"Télécharger Excel (.xlsx)":"تنزيل Excel (.xlsx)","Excel Multi-Jours":"Excel متعدد الأيام","Exporter Archive (Excel / CSV)":"تصدير الأرشيف (Excel / CSV)",
+"Statistiques — tous les jours":"إحصائيات — كل الأيام","Sauvegarde des données":"نسخ احتياطي للبيانات","Sauvegarder (.json)":"حفظ نسخة (.json)","Rapport hebdomadaire (PDF)":"التقرير الأسبوعي (PDF)","Code superviseur":"رمز المشرف",
+"Synchronisation Temps Réel":"المزامنة الفورية","Mode Local":"الوضع المحلي","En ligne":"متصل","Hors ligne":"غير متصل",
+"Aperçu du tableau du jour":"معاينة جدول اليوم","Jours enregistrés":"الأيام المسجلة","Liste / Archive":"القائمة / الأرشيف","Nouvelle fiche":"فيش جديد","Enregistrer la fiche":"حفظ الفيش",
+"Contrôleur":"المراقب","Nature défaut":"طبيعة العيب","Pilote d'action":"مسؤول الإجراء","Pilote":"المسؤول","Date":"التاريخ","Titre du suivi":"عنوان المتابعة",
+"Stockage local indisponible : exportez avant de fermer.":"التخزين المحلي غير متاح: صدّر بياناتك قبل الإغلاق.",
+"Réglages":"الإعدادات","Langue":"اللغة","À propos":"حول التطبيق","Application":"التطبيق","Version":"الإصدار","Fondateur":"المؤسس","Nom du fondateur":"اسم المؤسس","Mise à jour":"التحديث","Vérifier la mise à jour":"التحقق من التحديث",
+"Suivi des écarts et défauts qualité, photos, export Excel et synchronisation en ligne.":"متابعة أعمدة وعيوب الجودة مع الصور والتصدير إلى Excel والمزامنة عبر الإنترنت.",
+"Écart enregistré ✔":"تم حفظ العمود ✔","Supprimé ✔":"تم الحذف ✔","Aucun écart enregistré.":"لا توجد أعمدة مسجلة.","Aucun écart à exporter.":"لا توجد أعمدة للتصدير.","Aucune fiche à exporter.":"لا يوجد فيش للتصدير.",
+"Excel téléchargé !":"تم تنزيل Excel!","Excel multi-jours téléchargé !":"تم تنزيل Excel متعدد الأيام!","Export CSV téléchargé !":"تم تنزيل ملف CSV!","Lien copié !":"تم نسخ الرابط!","Journée vidée.":"تم إفراغ اليوم.",
+"Sauvegarde téléchargée ✔":"تم تنزيل النسخة الاحتياطية ✔","Sauvegarde restaurée ✔":"تمت استعادة النسخة ✔","Fichier de sauvegarde invalide.":"ملف النسخة الاحتياطية غير صالح.",
+"Données synchronisées ✔":"تمت مزامنة البيانات ✔","Connecté !":"تم الاتصال!","Mode local.":"الوضع المحلي.","Fiche CND enregistrée ✔":"تم حفظ فيش CND ✔","Code activé 🔒":"تم تفعيل الرمز 🔒","Code désactivé.":"تم تعطيل الرمز.","Code incorrect.":"الرمز غير صحيح.","Code incorrect !":"الرمز غير صحيح!",
+"Une erreur est survenue. Réessayez.":"حدث خطأ. أعد المحاولة.","Aucun écart sur les 7 derniers jours.":"لا توجد أعمدة في آخر 7 أيام."};
+const AR_RE = [[/^Aucun écart pour le (.+)$/, "لا توجد أعمدة بتاريخ $1"], [/^Appuyez sur le bouton .* pour enregistrer un écart en temps réel\.$/, "اضغط على الزر ＋ لتسجيل عمود فوراً."]];
+let LANG = "fr"; try { LANG = localStorage.getItem("suivi_lang") || "fr"; } catch (e) {}
+function trAr(t) {
+  const m = t.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2]; if (!core) return t;
+  let r = AR[core];
+  if (!r) { const p = core.match(/^([^A-Za-zÀ-ÿ0-9]*)([\s\S]*)$/); if (AR[p[2]]) r = p[1] + AR[p[2]]; }
+  if (!r) for (const [re, to] of AR_RE) if (re.test(core)) { r = core.replace(re, to); break; }
+  return r ? m[1] + r + m[3] : t;
+}
+const tOrig = new WeakMap(), ATTRS = ["placeholder", "title", "aria-label"];
+function applyLang(root) {
+  const ar = LANG === "ar", w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())) {
+    const pn = n.parentNode && n.parentNode.nodeName; if (pn === "SCRIPT" || pn === "STYLE" || pn === "TEXTAREA") continue;
+    const o = tOrig.get(n), cur = n.nodeValue, src = o && cur === o.t ? o.s : cur;
+    const t = ar ? trAr(src) : src; if (t !== cur) { n.nodeValue = t; ar ? tOrig.set(n, { s: src, t }) : tOrig.delete(n); }
+  }
+  root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => ATTRS.forEach(a => {
+    if (!el.hasAttribute(a)) return; const k = "_o" + a, cur = el.getAttribute(a), o = el[k], src = o && cur === o.t ? o.s : cur;
+    const t = ar ? trAr(src) : src; if (t !== cur) { el.setAttribute(a, t); ar ? (el[k] = { s: src, t }) : (el[k] = null); }
+  }));
+}
+function setLang(l) { LANG = l; try { localStorage.setItem("suivi_lang", l); } catch (e) {} document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr"; applyLang(document.body); }
+let langT = 0; new MutationObserver(() => { cancelAnimationFrame(langT); langT = requestAnimationFrame(() => applyLang(document.body)); }).observe(document.body, { childList: true, subtree: true, characterData: true });
 
 const setBtn = document.createElement("button");
 setBtn.id = "setBtn"; setBtn.type = "button"; setBtn.textContent = "⚙️"; setBtn.setAttribute("aria-label", "Réglages"); setBtn.title = "Réglages";
@@ -2039,7 +1469,7 @@ setBtn.onclick = () => {
   ov.innerHTML = `<div style="background:var(--surface);color:var(--tx);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">⚙️ Réglages</b><button id="stX" type="button" aria-label="Fermer" style="border:0;background:var(--surface2);color:var(--tx);width:34px;height:34px;border-radius:10px;font-size:16px">✖</button></div>
   <div style="font-weight:800;margin:8px 0 6px">🌐 Langue</div>
-  <div style="display:flex;gap:8px"><button type="button" data-l="fr" class="stL on" disabled>Français</button></div>
+  <div style="display:flex;gap:8px"><button type="button" data-l="fr" class="stL">Français</button><button type="button" data-l="ar" class="stL">العربية</button></div>
   <div style="font-weight:800;margin:16px 0 6px">ℹ️ À propos</div>
   <div style="background:var(--surface2);border:1px solid var(--bd);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.9">
   <div><span style="color:var(--mut)">Application</span> : <b>Suivi Qualité &amp; Écarts</b></div>
@@ -2057,6 +1487,7 @@ setBtn.onclick = () => {
   const close = () => ov.remove(); $("stX").onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
   applyLang(ov);
 };
+if (LANG === "ar") setLang("ar");
 
 /* ===== Thème jour / nuit ===== */
 const themeBtn = document.createElement("button");
@@ -2071,2183 +1502,6 @@ function paintTheme() {
 }
 themeBtn.onclick = () => { const n = isDark() ? "light" : "dark"; document.documentElement.setAttribute("data-theme", n); try { localStorage.setItem("suivi_theme", n); } catch (e) {} paintTheme(); };
 matchMedia("(prefers-color-scheme:dark)").addEventListener && matchMedia("(prefers-color-scheme:dark)").addEventListener("change", paintTheme);
-
-/* ===== Dashboard & Archive hebdomadaire ===== */
-const DASH_ARCH_KEY = "suivi_weekly_archive_v1";
-const DASH_COLORS = [
-  "#1F77B4", "#0B5C7A", "#2CA02C", "#D62728", "#9467BD",
-  "#8C564B", "#17BECF", "#BCBD22", "#FF7F0E", "#393B79",
-  "#5254A3", "#843C39"
-];
-const WEEK_DAYS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-
-const dashState = {
-  src: "ecarts",
-  scope: "week",
-  day: today(),
-  week: "",
-  uep: "",
-  selectedWeeks: new Set(),
-  pseTblScope: "week"
-};
-let chUepTotalInst = null, chDayUepInst = null, chWeekTrendInst = null, chParetoDayInst = null, chParetoWeekInst = null, chZoneDayInst = null, chZoneWeekInst = null, chNatureDayInst = null, chNatureWeekInst = null, chPseDetailInst = null;
-
-function isoToLocalDate(iso) {
-  const [y, m, d] = String(iso || today()).split("-").map(Number);
-  return new Date(y, (m || 1) - 1, d || 1);
-}
-function dateToIso(dt) {
-  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
-}
-function getWeekStartIso(iso) {
-  const d = isoToLocalDate(iso);
-  const day = d.getDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  return dateToIso(d);
-}
-function getWeekDates(weekStartIso) {
-  const start = isoToLocalDate(weekStartIso);
-  const out = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    out.push(dateToIso(d));
-  }
-  return out;
-}
-function getIsoWeekInfo(weekStartIso) {
-  const d = isoToLocalDate(weekStartIso);
-  const th = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3);
-  const firstJan = new Date(th.getFullYear(), 0, 1);
-  const weekNo = Math.ceil((((th - firstJan) / 86400000) + firstJan.getDay() + 1) / 7);
-  return { year: th.getFullYear(), week: weekNo, label: `S${String(weekNo).padStart(2, "0")} · ${th.getFullYear()}` };
-}
-function fmtShort(iso) {
-  return iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) : "";
-}
-function loadWeeklyArchive() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(DASH_ARCH_KEY) || "[]");
-    return Array.isArray(raw) ? raw : [];
-  } catch (e) { return []; }
-}
-function saveWeeklyArchive(arr) {
-  try { localStorage.setItem(DASH_ARCH_KEY, JSON.stringify(arr)); } catch (e) {}
-}
-
-const UEP_COLOR_MAP = {
-  "ARMA": "#0F3D5E",   // Bleu marine profond
-  "OUV": "#0D9488",    // Sarcelle (Teal)
-  "CDC G": "#65A30D",  // Olive citron
-  "CDC D": "#BE123C",  // Bordeaux / Framboise
-  "ATL6": "#4F46E5",   // Indigo
-  "UAV": "#78350F",    // Marron espresso
-  "TABCO": "#0891B2",  // Cyan profond
-  "UAR": "#CA8A04",    // Or moutarde
-  "PFS": "#DB2777"     // Rose magenta
-};
-function getUepColor(u) {
-  const k = String(u || "").trim().toUpperCase();
-  if (UEP_COLOR_MAP[k]) return UEP_COLOR_MAP[k];
-  let h = 0;
-  for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
-  return DASH_COLORS[h % DASH_COLORS.length];
-}
-const NATURE_LIST = [
-  "PSE MANQUE",
-  "PSE COLLÉ",
-  "PSE BORD DE TÔLE",
-  "PSE MAL POSITIONNÉ",
-  "PSE PERCÉ"
-];
-const NATURE_COLOR_MAP = {
-  "PSE MANQUE": "#16A34A",          // Vert émeraude
-  "PSE COLLÉ": "#2563EB",           // Bleu vif
-  "PSE BORD DE TÔLE": "#EA580C",    // Orange vif
-  "PSE MAL POSITIONNÉ": "#9333EA",  // Violet vif
-  "PSE PERCÉ": "#DC2626"            // Rouge vif
-};
-function normalizeNatureKey(raw) {
-  const s = String(raw || "").trim().replace(/\s+/g, " ").toUpperCase();
-  if (!s) return "NON PRÉCISÉ";
-  if (/MANQUE/.test(s)) return "PSE MANQUE";
-  if (/COLL[EÉ]?/.test(s)) return "PSE COLLÉ";
-  if (/BORD|T[OÔ]LE/.test(s)) return "PSE BORD DE TÔLE";
-  if (/POSITION|MAL\s*POS/.test(s)) return "PSE MAL POSITIONNÉ";
-  if (/PERC[EÉ]?/.test(s)) return "PSE PERCÉ";
-  return s;
-}
-function getNatureColor(raw) {
-  const key = normalizeNatureKey(raw);
-  if (NATURE_COLOR_MAP[key]) return NATURE_COLOR_MAP[key];
-  return "#7F7F7F";
-}
-function parseNatureTextToPseCounts(natureText, fallbackCount) {
-  const out = {};
-  NATURE_LIST.forEach(n => { out[n] = 0; });
-  const raw = String(natureText || "").trim();
-  if (!raw) return out;
-  const wordNum = {
-    un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5,
-    six: 6, sept: 7, huit: 8, neuf: 9, dix: 10
-  };
-  const norm = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const parts = norm.split(/\s*(?:,|;|\+|\/|·|\bet\b)\s*/).filter(Boolean);
-  const detectKey = seg => {
-    if (/manqu/.test(seg)) return "PSE MANQUE";
-    if (/coll/.test(seg)) return "PSE COLLÉ";
-    if (/bord|tole/.test(seg)) return "PSE BORD DE TÔLE";
-    if (/mal\s*pos|position/.test(seg)) return "PSE MAL POSITIONNÉ";
-    if (/perc/.test(seg)) return "PSE PERCÉ";
-    return null;
-  };
-  const extractQty = seg => {
-    const dm = seg.match(/(\d+)/);
-    if (dm) return Math.max(1, parseInt(dm[1], 10));
-    const wm = seg.match(/\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/);
-    if (wm) return wordNum[wm[1]] || 1;
-    return null;
-  };
-  const matched = [];
-  parts.forEach(seg => {
-    const key = detectKey(seg);
-    if (!key) return;
-    matched.push({ key, qty: extractQty(seg) });
-  });
-  matched.forEach(m => {
-    const q = m.qty != null ? m.qty : (matched.length === 1 ? Math.max(1, Number(fallbackCount) || 1) : 1);
-    out[m.key] = (out[m.key] || 0) + q;
-  });
-  return out;
-}
-
-function getRecordPseCounts(r) {
-  const out = {};
-  NATURE_LIST.forEach(n => { out[n] = 0; });
-  let hasStructured = false;
-  if (r && r.pseCounts && typeof r.pseCounts === "object") {
-    NATURE_LIST.forEach(n => {
-      const v = Math.max(0, Number(r.pseCounts[n]) || 0);
-      out[n] = v;
-      if (v > 0) hasStructured = true;
-    });
-  }
-  if (!hasStructured && r && r.nature) {
-    const parsed = parseNatureTextToPseCounts(r.nature, r.count != null ? r.count : r.nb);
-    NATURE_LIST.forEach(n => { out[n] = parsed[n] || 0; });
-  }
-  return out;
-}
-function buildNatureList(recs) {
-  const list = NATURE_LIST.slice();
-  // Include any legacy/other label only if actually present with >0 cases
-  recs.forEach(r => {
-    const k = normalizeNatureKey(r.nature);
-    if (k !== "NON PRÉCISÉ" && !list.includes(k)) list.push(k);
-  });
-  if (recs.some(r => normalizeNatureKey(r.nature) === "NON PRÉCISÉ")) list.push("NON PRÉCISÉ");
-  return list;
-}
-
-function getDashRecords(src = dashState.src) {
-  const list = [];
-  if (src === "cnd") {
-    (cndDocs || []).forEach(d => {
-      if (!d || !d.date) return;
-      const _tmp = canonicalizeUepZone({ uep: d.uep || "Non défini", zone: d.pse || "" });
-      const uep = String(_tmp.uep || "Non défini").trim() || "Non défini";
-      const okActs = (d.actions || []).filter(a => a && a.v === "✅").length;
-      const totActs = (d.actions || []).filter(a => a && a.l).length;
-      list.push({
-        date: d.date,
-        uep,
-        zone: String(d.pse || "").trim(),
-        count: 1,
-        treated: totActs > 0 && okActs === totActs ? 1 : 0,
-        okActs,
-        totActs,
-        nature: d.nature || ""
-      });
-    });
-  } else {
-    const map = D() || {};
-    Object.keys(map).forEach(iso => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
-      (map[iso] || []).forEach(r => {
-        if (!r) return;
-        const normR = canonicalizeUepZone({ uep: r.uep, zone: r.zone });
-        const uep = String(normR.uep || "Non défini").trim() || "Non défini";
-        const val = r.nb === "" || r.nb == null ? 1 : Math.max(0, Number(r.nb) || 0);
-        const cnt = val > 0 ? val : 1;
-        list.push({
-          date: iso,
-          uep,
-          zone: String(normR.zone || "").trim(),
-          count: cnt,
-          treated: r.status === "Traité" ? 1 : 0,
-          entries: 1,
-          nature: r.nature || "",
-          pseCounts: (r.pseCounts && typeof r.pseCounts === "object") ? r.pseCounts : null
-        });
-      });
-    });
-  }
-  return list.filter(r => !isRemovedUep(r.uep));
-}
-
-function groupByUep(records) {
-  const m = {};
-  records.forEach(r => { m[r.uep] = (m[r.uep] || 0) + r.count; });
-  return Object.entries(m).sort((a, b) => b[1] - a[1]);
-}
-
-function buildWeekSummaries(records) {
-  const weeksMap = {};
-  const addWeekKey = ws => {
-    if (!weeksMap[ws]) weeksMap[ws] = { weekStart: ws, dates: getWeekDates(ws), info: getIsoWeekInfo(ws), records: [], archived: false, savedAt: null };
-  };
-  addWeekKey(getWeekStartIso(dashState.day || today()));
-  addWeekKey(getWeekStartIso(today()));
-  records.forEach(r => addWeekKey(getWeekStartIso(r.date)));
-  records.forEach(r => {
-    const ws = getWeekStartIso(r.date);
-    weeksMap[ws].records.push(r);
-  });
-
-  const arch = loadWeeklyArchive().filter(a => a && a.src === dashState.src && (dashState.src === "cnd" || a.title === S.title));
-  arch.forEach(a => {
-    addWeekKey(a.weekStart);
-    weeksMap[a.weekStart].archived = true;
-    weeksMap[a.weekStart].savedAt = a.savedAt;
-    weeksMap[a.weekStart].archId = a.id;
-    if (!weeksMap[a.weekStart].records.length && a.byUep) {
-      weeksMap[a.weekStart].snapshot = a;
-    }
-  });
-
-  return Object.values(weeksMap).sort((a, b) => b.weekStart.localeCompare(a.weekStart));
-}
-
-let EXPORT_CRISP_MODE = false;
-function dashChartColors() {
-  if (EXPORT_CRISP_MODE) {
-    return {
-      tx: "#0f172a",
-      mut: "#1e293b",
-      grid: "rgba(15,23,42,0.14)",
-      pctTx: "#b45309"
-    };
-  }
-  const dk = isDark();
-  return {
-    tx: dk ? "#e2e8f0" : "#0f172a",
-    mut: dk ? "#cbd5e1" : "#334155",
-    grid: dk ? "rgba(255,255,255,0.09)" : "rgba(15,23,42,0.09)",
-    pctTx: dk ? "#fb923c" : "#c2410c"
-  };
-}
-
-function destroyDashCharts() {
-  [chUepTotalInst, chDayUepInst, chWeekTrendInst, chParetoDayInst, chParetoWeekInst, chZoneDayInst, chZoneWeekInst, chNatureDayInst, chNatureWeekInst, chPseDetailInst].forEach(c => { if (c && c.destroy) { try { c.destroy(); } catch (e) {} } });
-  chUepTotalInst = chDayUepInst = chWeekTrendInst = chParetoDayInst = chParetoWeekInst = chZoneDayInst = chZoneWeekInst = chNatureDayInst = chNatureWeekInst = chPseDetailInst = null;
-}
-
-function renderDashboard() {
-  const elView = $("viewDashboard");
-  if (!elView) return;
-
-  if (!dashState.day) dashState.day = S.cur || today();
-  $("dashDay").value = dashState.day;
-
-  const allRecords = getDashRecords(dashState.src);
-  const allUeps = [...new Set([...UEP_LIST, ...allRecords.map(r => r.uep).filter(u => !isRemovedUep(u))])];
-
-  const uepSel = $("dashUep");
-  const prevUep = dashState.uep;
-  uepSel.innerHTML = `<option value="">Toutes les UEP</option>` +
-    allUeps.map(u => `<option value="${esc(u)}"${u === prevUep ? " selected" : ""}>${esc(u)}</option>`).join("");
-  if (prevUep && !allUeps.includes(prevUep)) { dashState.uep = ""; uepSel.value = ""; }
-
-  const weeks = buildWeekSummaries(allRecords);
-  if (!dashState.week || !weeks.some(w => w.weekStart === dashState.week)) {
-    const dayWs = getWeekStartIso(dashState.day);
-    dashState.week = weeks.some(w => w.weekStart === dayWs) ? dayWs : (weeks[0] ? weeks[0].weekStart : dayWs);
-  }
-  const wkSel = $("dashWeek");
-  wkSel.innerHTML = weeks.map(w => {
-    const tot = w.records.length ? w.records.reduce((a, r) => a + r.count, 0) : (w.snapshot ? w.snapshot.total : 0);
-    const range = `${fmtShort(w.dates[0])} - ${fmtShort(w.dates[6])}`;
-    return `<option value="${w.weekStart}"${w.weekStart === dashState.week ? " selected" : ""}>${w.info.label} (${range}) · ${tot}${w.archived ? " 📌" : ""}</option>`;
-  }).join("");
-
-  const curWeek = weeks.find(w => w.weekStart === dashState.week) || weeks[0];
-  const filterFn = r => !dashState.uep || r.uep === dashState.uep;
-
-  const weekRecs = (curWeek ? curWeek.records : []).filter(filterFn);
-  const dayRecs = allRecords.filter(r => r.date === dashState.day && filterFn(r));
-  const scopeRecs = (dashState.scope === "all" ? allRecords : (curWeek ? curWeek.records : [])).filter(filterFn);
-
-  const dayTotal = dayRecs.reduce((a, r) => a + r.count, 0);
-  const weekTotal = weekRecs.length ? weekRecs.reduce((a, r) => a + r.count, 0) : (curWeek && curWeek.snapshot && !dashState.uep ? curWeek.snapshot.total : 0);
-  const uepWeekArr = weekRecs.length ? groupByUep(weekRecs) : (curWeek && curWeek.snapshot && !dashState.uep ? Object.entries(curWeek.snapshot.byUep || {}).sort((a, b) => b[1] - a[1]) : []);
-  const topUep = uepWeekArr.length ? `${uepWeekArr[0][0]} (${uepWeekArr[0][1]})` : "—";
-  let rateVal = "—", rateSub = "";
-  if (dashState.src === "cnd") {
-    const okA = weekRecs.reduce((a, r) => a + (r.okActs || 0), 0);
-    const totA = weekRecs.reduce((a, r) => a + (r.totActs || 0), 0);
-    rateVal = totA ? Math.round((okA / totA) * 100) + "%" : "—";
-    rateSub = `${okA} / ${totA} actions ✅`;
-  } else {
-    const tr = weekRecs.reduce((a, r) => a + (r.treated || 0), 0);
-    const totE = weekRecs.length;
-    rateVal = totE ? Math.round((tr / totE) * 100) + "%" : "—";
-    rateSub = `${tr} / ${totE}`;
-  }
-
-  $("dashKpis").innerHTML = `
-    <div class="hm"><div class="hm-l">Défauts du jour</div><div class="hm-v">${dayTotal}</div><div class="hm-s">${fmt(dashState.day)}</div></div>
-    <div class="hm"><div class="hm-l">Défauts de la semaine</div><div class="hm-v">${weekTotal}</div><div class="hm-s">${curWeek ? curWeek.info.label : ""}</div></div>
-    <div class="hm"><div class="hm-l">UEP la plus touchée</div><div class="hm-v" style="font-size:14px;line-height:1.3;margin-top:6px;word-break:break-word">${esc(topUep)}</div><div class="hm-s">${uepWeekArr.length} UEP</div></div>
-    <div class="hm"><div class="hm-l">Taux traité</div><div class="hm-v" style="color:#34d399">${rateVal}</div><div class="hm-s">${esc(rateSub)}</div></div>
-  `;
-
-  // Distinction nette : Nb de cas (pièces/impact) vs Nb d'occurrences par nature de défaut (ex: 17 cas / 5 PSE MANQUE)
-  const natEl = $("dashNatureCounters");
-  if (natEl) {
-    const scopeOcc = scopeRecs.length;
-    const scopeCas = scopeRecs.reduce((a, r) => a + r.count, 0);
-    const dayOcc = dayRecs.length;
-    const dayByNatOcc = {}, dayByNatCas = {}, scByNatOcc = {}, scByNatCas = {};
-    NATURE_LIST.forEach(n => { dayByNatOcc[n] = 0; dayByNatCas[n] = 0; scByNatOcc[n] = 0; scByNatCas[n] = 0; });
-    dayRecs.forEach(r => {
-      const pc = getRecordPseCounts(r);
-      NATURE_LIST.forEach(n => {
-        if (pc[n] > 0) {
-          dayByNatOcc[n] += 1;
-          dayByNatCas[n] += pc[n];
-        }
-      });
-    });
-    scopeRecs.forEach(r => {
-      const pc = getRecordPseCounts(r);
-      NATURE_LIST.forEach(n => {
-        if (pc[n] > 0) {
-          scByNatOcc[n] += 1;
-          scByNatCas[n] += pc[n];
-        }
-      });
-    });
-
-    const scopeLabel = dashState.scope === "all" ? "Total global" : (curWeek ? curWeek.info.label : "Semaine");
-    const cards = [
-      `<div class="nat-box" style="--c:#0b1f3a"><div class="nb-l">TOTAL CAS / DÉFAUTS</div><div class="nb-v">${scopeCas}</div><div class="nb-s"><b>${scopeOcc}</b> défaut${scopeOcc > 1 ? "s" : ""} (entrées) · Jour : ${dayTotal} cas / ${dayOcc} déf.</div></div>`
-    ].concat(NATURE_LIST.map(n => {
-      const col = getNatureColor(n);
-      const occ = scByNatOcc[n] || 0;
-      const cas = scByNatCas[n] || 0;
-      const dOcc = dayByNatOcc[n] || 0;
-      const dCas = dayByNatCas[n] || 0;
-      return `<div class="nat-box" style="--c:${col}"><div class="nb-l">${esc(n)}</div><div class="nb-v" style="color:${col}">${cas}</div><div class="nb-s"><b>${occ} fiche${occ > 1 ? "s" : ""}</b> · Jour : ${dCas}</div></div>`;
-    }));
-
-    natEl.innerHTML = `<div class="dash-nat-hd"><span>📋 Nb de défauts (occurrences) vs Nb de cas (${esc(scopeLabel)})</span><span>${esc(dashState.uep || "Toutes les UEP")}</span></div><div class="dash-nat-grid">${cards.join("")}</div>`;
-  }
-
-  $("dashUepSub").textContent = dashState.scope === "all"
-    ? "Total détecté sur toute la période"
-    : `Total détecté pour la semaine ${curWeek ? curWeek.info.label : ""}`;
-  if ($("dashDaySub")) $("dashDaySub").textContent = fmt(dashState.day);
-  $("dashWeekSub").textContent = curWeek ? `${curWeek.info.label} · ${fmt(curWeek.dates[0])} → ${fmt(curWeek.dates[6])}` : "";
-
-  document.querySelectorAll("#dashSrc button").forEach(b => b.classList.toggle("active", b.dataset.src === dashState.src));
-  document.querySelectorAll("#dashUepScope button").forEach(b => b.classList.toggle("active", b.dataset.sc === dashState.scope));
-
-  const buildAllUepPairs = recs => {
-    const m = {};
-    const baseList = dashState.uep ? [dashState.uep] : UEP_LIST;
-    baseList.forEach(u => { m[u] = 0; });
-    recs.forEach(r => { m[r.uep] = (m[r.uep] || 0) + r.count; });
-    return Object.entries(m).sort((a, b) => b[1] - a[1]);
-  };
-  const uepTotals = buildAllUepPairs(scopeRecs);
-  const dayUepArr = buildAllUepPairs(dayRecs);
-  const weekLabels = curWeek ? curWeek.dates.map((d, i) => `${WEEK_DAYS_FR[i]} ${fmtShort(d)}`) : [];
-  const weekUeps = dashState.uep ? [dashState.uep] : [...new Set([...UEP_LIST, ...weekRecs.map(r => r.uep)])];
-
-  destroyDashCharts();
-  const hasChart = typeof Chart === "function";
-  const pal = dashChartColors();
-
-  $("chUepEmpty").hidden = uepTotals.length > 0;
-  if ($("chDayEmpty")) $("chDayEmpty").hidden = dayUepArr.length > 0;
-  $("chWeekEmpty").hidden = weekRecs.length > 0;
-
-  // Custom inline plugin to draw exact values / % directly on bars (Synthèse style)
-  const makeBarLabelsPlugin = (mode, totalSum) => ({
-    id: "dashBarLabels_" + mode,
-    afterDatasetsDraw(chart) {
-      const { ctx } = chart;
-      ctx.save();
-      ctx.font = EXPORT_CRISP_MODE ? "bold 12.5px Arial, sans-serif" : "bold 11.5px Inter, Arial, sans-serif";
-      ctx.fillStyle = pal.tx;
-
-      if (mode === "hpareto") {
-        const rowCount = (chart.data.labels || []).length;
-        // Draw exact white count INSIDE each colored defect segment
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
-        chart.data.datasets.forEach((ds, di) => {
-          const meta = chart.getDatasetMeta(di);
-          if (meta.hidden) return;
-          meta.data.forEach((bar, i) => {
-            const v = Number(ds.data[i]) || 0;
-            if (!v) return;
-            const segW = Math.abs(bar.x - bar.base);
-            if (segW >= 18) {
-              ctx.fillText(String(v), (bar.x + bar.base) / 2, bar.y);
-            }
-          });
-        });
-        ctx.fillStyle = pal.tx;
-        ctx.font = EXPORT_CRISP_MODE ? "bold 12.5px Arial, sans-serif" : "bold 11.5px Inter, Arial, sans-serif";
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        for (let i = 0; i < rowCount; i++) {
-          let sum = 0;
-          let maxX = chart.chartArea.left;
-          let yPos = null;
-          chart.data.datasets.forEach((ds, di) => {
-            const meta = chart.getDatasetMeta(di);
-            if (!meta.hidden && meta.data[i]) {
-              const v = Number(ds.data[i]) || 0;
-              sum += v;
-              if (meta.data[i].x > maxX) maxX = meta.data[i].x;
-              yPos = meta.data[i].y;
-            }
-          });
-          if (yPos !== null) {
-            const pct = totalSum > 0 ? Math.round((sum / totalSum) * 100) : 0;
-            const lbl = `${sum} (${pct}%)`;
-            ctx.fillText(lbl, Math.min(maxX + 6, chart.chartArea.right - 4), yPos);
-          }
-        }
-      } else if (mode === "stackedTop") {
-        const xCount = (chart.data.labels || []).length;
-        // Draw exact white count INSIDE each colored UEP segment
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
-        chart.data.datasets.forEach((ds, di) => {
-          if (ds.type === "line") return;
-          const meta = chart.getDatasetMeta(di);
-          if (meta.hidden) return;
-          meta.data.forEach((bar, i) => {
-            const v = Number(ds.data[i]) || 0;
-            if (!v) return;
-            const segH = Math.abs(bar.base - bar.y);
-            if (segH >= 15) {
-              ctx.fillText(String(v), bar.x, (bar.base + bar.y) / 2);
-            }
-          });
-        });
-        ctx.fillStyle = pal.tx;
-        ctx.font = EXPORT_CRISP_MODE ? "bold 12.5px Arial, sans-serif" : "bold 11.5px Inter, Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "bottom";
-        for (let i = 0; i < xCount; i++) {
-          let sum = 0;
-          let topY = chart.chartArea.bottom;
-          let xPos = null;
-          chart.data.datasets.forEach((ds, di) => {
-            if (ds.type === "line") return;
-            const meta = chart.getDatasetMeta(di);
-            if (!meta.hidden && meta.data[i]) {
-              const v = Number(ds.data[i]) || 0;
-              sum += v;
-              if (v > 0 && meta.data[i].y < topY) topY = meta.data[i].y;
-              xPos = meta.data[i].x;
-            }
-          });
-          if (sum > 0 && xPos !== null) {
-            ctx.fillText(String(sum), xPos, Math.max(topY - 4, chart.chartArea.top + 12));
-          }
-        }
-      }
-      ctx.restore();
-    }
-  });
-
-  // Update explanatory insight strips
-  const setInsight = (id, html) => {
-    const el = $(id);
-    if (!el) return;
-    if (!html) { el.hidden = true; el.innerHTML = ""; }
-    else { el.hidden = false; el.innerHTML = html; }
-  };
-
-  const uepScopeTotal = uepTotals.reduce((a, x) => a + x[1], 0);
-  if (uepTotals.length && uepScopeTotal > 0) {
-    const topName = esc(uepTotals[0][0]);
-    const topVal = uepTotals[0][1];
-    const topPct = Math.round((topVal / uepScopeTotal) * 100);
-    setInsight("chUepInsight", `💡 <span>Priorité #1 : <b>${topName}</b> avec <b>${topVal}</b> défauts (<b>${topPct}%</b> sur un total de <b>${uepScopeTotal}</b>).</span>`);
-  } else {
-    setInsight("chUepInsight", "");
-  }
-
-  const dayTr = dayRecs.filter(r => r.treated).reduce((a, r) => a + r.count, 0);
-  const dayDet = Math.max(0, dayTotal - dayTr);
-  if (dayUepArr.length && dayTotal > 0) {
-    const dayPct = Math.round((dayTr / dayTotal) * 100);
-    setInsight("chDayInsight", dashState.src === "cnd"
-      ? `💡 <span>Total du jour : <b>${dayTotal}</b> fiches CND réparties sur <b>${dayUepArr.length}</b> UEP.</span>`
-      : `💡 <span>Total du jour : <b>${dayTotal}</b> — traités : <b>${dayTr}</b> (<b>${dayPct}%</b>) · en cours : <b>${dayDet}</b>.</span>`
-    );
-  } else {
-    setInsight("chDayInsight", "");
-  }
-
-  if (curWeek && weekRecs.length) {
-    const dayTotals = curWeek.dates.map(dt => weekRecs.filter(r => r.date === dt).reduce((s, r) => s + r.count, 0));
-    const maxVal = Math.max(...dayTotals);
-    const maxIdx = dayTotals.indexOf(maxVal);
-    const activeDays = dayTotals.filter(v => v > 0).length || 1;
-    const avgDay = (dayTotals.reduce((a, b) => a + b, 0) / activeDays).toFixed(1);
-    const peakLbl = maxIdx >= 0 ? weekLabels[maxIdx] : "—";
-    setInsight("chWeekInsight", `💡 <span>Pic de la semaine : <b>${esc(peakLbl)}</b> avec <b>${maxVal}</b> défauts · Moyenne : <b>${avgDay}</b>/jour actif.</span>`);
-  } else {
-    setInsight("chWeekInsight", "");
-  }
-
-  if (hasChart) {
-    // 1. Horizontal STACKED bar chart by UEP, divided by defect nature (fixed color per defect)
-    if (uepTotals.length) {
-      const uLabels = uepTotals.map(x => x[0]);
-      const scopeNatures = buildNatureList(scopeRecs);
-      const uepDatasets = scopeNatures.length
-        ? scopeNatures.map(nat => ({
-            label: nat,
-            data: uLabels.map(u => scopeRecs.filter(r => r.uep === u && normalizeNatureKey(r.nature) === nat).reduce((s, r) => s + r.count, 0)),
-            backgroundColor: getNatureColor(nat),
-            borderRadius: 4,
-            maxBarThickness: 34
-          }))
-        : [{
-            label: "Défauts / Cas",
-            data: uepTotals.map(x => x[1]),
-            backgroundColor: "#1F77B4",
-            borderRadius: 8,
-            maxBarThickness: 34
-          }];
-      chUepTotalInst = new Chart($("chUepTotal").getContext("2d"), {
-        type: "bar",
-        data: { labels: uLabels, datasets: uepDatasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          indexAxis: "y",
-          layout: { padding: { right: 72 } },
-          plugins: {
-            legend: { display: scopeNatures.length > 0, position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 10, font: { weight: "bold", size: 10.5 } } },
-            tooltip: {
-              mode: "index",
-              intersect: false,
-              filter: item => (item.parsed.x || 0) > 0,
-              callbacks: {
-                label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.x}`
-              }
-            }
-          },
-          scales: {
-            x: { stacked: true, beginAtZero: true, ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } },
-            y: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold", size: EXPORT_CRISP_MODE ? 13 : 12 } }, grid: { display: false } }
-          }
-        },
-        plugins: [makeBarLabelsPlugin("hpareto", uepScopeTotal)]
-      });
-    }
-
-    // 2. Daily defects per UEP: Stacked by defect nature (each defect keeps its fixed color)
-    if ($("chDayUep") && dayUepArr.length) {
-      const dLabels = dayUepArr.map(x => x[0]);
-      const dayNatures = buildNatureList(dayRecs);
-      const dayDatasets = dayNatures.length
-        ? dayNatures.map(nat => ({
-            label: nat,
-            data: dLabels.map(u => dayRecs.filter(r => r.uep === u && normalizeNatureKey(r.nature) === nat).reduce((s, r) => s + r.count, 0)),
-            backgroundColor: getNatureColor(nat),
-            borderRadius: 4,
-            maxBarThickness: 48
-          }))
-        : [{
-            label: "Défauts",
-            data: dLabels.map(() => 0),
-            backgroundColor: "#1F77B4",
-            borderRadius: 6,
-            maxBarThickness: 48
-          }];
-      chDayUepInst = new Chart($("chDayUep").getContext("2d"), {
-        type: "bar",
-        data: { labels: dLabels, datasets: dayDatasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 20 } },
-          plugins: {
-            legend: { display: dayNatures.length > 0, position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 10, font: { weight: "bold", size: 10.5 } } },
-            tooltip: {
-              mode: "index",
-              intersect: false,
-              filter: item => (item.parsed.y || 0) > 0,
-              callbacks: {
-                label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}`
-              }
-            }
-          },
-          scales: {
-            x: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold", size: EXPORT_CRISP_MODE ? 12 : 11 } }, grid: { display: false } },
-            y: { stacked: true, beginAtZero: true, grace: "15%", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } }
-          }
-        },
-        plugins: [makeBarLabelsPlugin("stackedTop", dayTotal)]
-      });
-    }
-
-    // 3. Weekly evolution stacked by UEP + Total orange line (exact K3 Synthèse style)
-    if (curWeek) {
-      const datasets = weekUeps.map((u, i) => ({
-        label: u,
-        data: curWeek.dates.map(dt => weekRecs.filter(r => r.date === dt && r.uep === u).reduce((s, r) => s + r.count, 0)),
-        backgroundColor: getUepColor(u),
-        borderRadius: 6,
-        maxBarThickness: 50
-      }));
-      if (!datasets.length) {
-        datasets.push({
-          label: "Défauts",
-          data: [0, 0, 0, 0, 0, 0, 0],
-          backgroundColor: "rgba(31,119,180,0.2)",
-          borderRadius: 6
-        });
-      } else {
-        const totalsLine = curWeek.dates.map(dt => weekRecs.filter(r => r.date === dt).reduce((s, r) => s + r.count, 0));
-        datasets.push({
-          type: "line",
-          label: "Total",
-          data: totalsLine,
-          borderColor: "#FF7F0E",
-          backgroundColor: "#FF7F0E",
-          borderWidth: 2.5,
-          pointRadius: 4,
-          tension: 0.25,
-          stack: "total_line",
-          order: 0
-        });
-      }
-      chWeekTrendInst = new Chart($("chWeekTrend").getContext("2d"), {
-        type: "bar",
-        data: { labels: weekLabels, datasets },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 22 } },
-          plugins: {
-            legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 12, font: { weight: "bold", size: 11 } } },
-            tooltip: { mode: "index", intersect: false }
-          },
-          scales: {
-            x: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold" } }, grid: { display: false } },
-            y: { stacked: true, beginAtZero: true, grace: "18%", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } }
-          }
-        },
-        plugins: [makeBarLabelsPlugin("stackedTop", weekTotal)]
-      });
-    }
-  }
-
-  // Pareto data helpers (by UEP — all 10 UEPs ranked descending)
-  const groupByUepAll = recs => {
-    const m = {};
-    UEP_LIST.forEach(u => { m[u] = 0; });
-    recs.forEach(r => {
-      const k = String(r.uep || "").trim() || "Non défini";
-      m[k] = (m[k] || 0) + r.count;
-    });
-    return Object.entries(m).sort((a, b) => b[1] - a[1]);
-  };
-  const paretoDayArr = groupByUepAll(dayRecs);
-  const paretoWeekArr = groupByUepAll(weekRecs);
-  if ($("dashParetoDaySub")) $("dashParetoDaySub").textContent = `${fmt(dashState.day)} · #1F77B4 cas / #FF7F0E % cumulé`;
-  if ($("dashParetoWeekSub")) $("dashParetoWeekSub").textContent = curWeek ? `${curWeek.info.label} · ${fmtShort(curWeek.dates[0])} → ${fmtShort(curWeek.dates[6])}` : "";
-  if ($("chParetoDayEmpty")) $("chParetoDayEmpty").hidden = paretoDayArr.length > 0;
-  if ($("chParetoWeekEmpty")) $("chParetoWeekEmpty").hidden = paretoWeekArr.length > 0;
-
-  const makeParetoChart = (canvasId, insightId, arr, titleLbl, useNatureColors = false, subLabelMap = null) => {
-    if (!arr.length || !hasChart || !$(canvasId)) { setInsight(insightId, ""); return null; }
-    const tot = arr.reduce((a, x) => a + x[1], 0);
-    let run = 0;
-    const cumPct = arr.map(x => { run += x[1]; return tot > 0 ? Math.round((run / tot) * 100) : 0; });
-    const labels = arr.map(x => {
-      const base = x[0].length > 22 ? x[0].slice(0, 20) + "…" : x[0];
-      const sub = subLabelMap && subLabelMap[x[0]] ? subLabelMap[x[0]] : "";
-      return sub ? [base, sub] : base;
-    });
-    const counts = arr.map(x => x[1]);
-
-    // Insight: 80/20 summary
-    const idx80 = cumPct.findIndex(p => p >= 80);
-    const k80 = idx80 >= 0 ? idx80 + 1 : arr.length;
-    setInsight(insightId, `💡 <span>Principal (${esc(titleLbl || "Top")}) : <b>${esc(arr[0][0])}</b> (<b>${arr[0][1]}</b>). Les <b>${k80}</b> premiers représentent <b>${cumPct[Math.min(k80 - 1, cumPct.length - 1)]}%</b> du total.</span>`);
-
-    const paretoLblPlugin = {
-      id: "paretoLbl_" + canvasId,
-      afterDatasetsDraw(chart) {
-        const { ctx } = chart;
-        ctx.save();
-        ctx.font = "bold 10.5px Inter, Arial, sans-serif";
-        ctx.textAlign = "center";
-        // Bar values (placed cleanly inside top of tall bars or right above short bars)
-        const bMeta = chart.getDatasetMeta(0);
-        ctx.font = EXPORT_CRISP_MODE ? "bold 12px Arial, sans-serif" : "bold 11px Inter, Arial, sans-serif";
-        bMeta.data.forEach((bar, i) => {
-          const v = counts[i];
-          const barH = chart.chartArea.bottom - bar.y;
-          if (barH >= 24) {
-            ctx.fillStyle = "#ffffff";
-            ctx.textBaseline = "top";
-            ctx.fillText(String(v), bar.x, bar.y + 5);
-          } else {
-            ctx.fillStyle = pal.tx;
-            ctx.textBaseline = "bottom";
-            ctx.fillText(String(v), bar.x, Math.max(bar.y - 4, chart.chartArea.top + 11));
-          }
-        });
-        // Line % values (high-contrast with subtle white halo in export mode)
-        const lMeta = chart.getDatasetMeta(1);
-        ctx.fillStyle = pal.pctTx || "#c2410c";
-        ctx.textBaseline = "bottom";
-        ctx.font = EXPORT_CRISP_MODE ? "bold 12px Arial, sans-serif" : "bold 11px Inter, Arial, sans-serif";
-        lMeta.data.forEach((pt, i) => {
-          const tx = cumPct[i] + "%";
-          const ty = Math.max(pt.y - 10, chart.chartArea.top + 12);
-          if (EXPORT_CRISP_MODE) {
-            ctx.lineWidth = 3.5;
-            ctx.strokeStyle = "#ffffff";
-            ctx.strokeText(tx, pt.x, ty);
-          }
-          ctx.fillText(tx, pt.x, ty);
-        });
-        ctx.restore();
-      }
-    };
-
-    return new Chart($(canvasId).getContext("2d"), {
-      type: "bar",
-      data: {
-        labels,
-        datasets: [
-          {
-            type: "bar",
-            label: "Nombre de cas",
-            data: counts,
-            backgroundColor: useNatureColors ? arr.map(x => getNatureColor(x[0])) : "#1F77B4",
-            borderRadius: 6,
-            maxBarThickness: 42,
-            yAxisID: "y",
-            order: 2
-          },
-          {
-            type: "line",
-            label: "% cumulé",
-            data: cumPct,
-            borderColor: "#FF7F0E",
-            backgroundColor: "#FF7F0E",
-            borderWidth: 2.5,
-            pointRadius: 4,
-            pointBackgroundColor: "#FF7F0E",
-            tension: 0.25,
-            yAxisID: "y1",
-            order: 1
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        layout: { padding: { top: 20 } },
-        plugins: {
-          legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, font: { weight: "bold", size: 11 } } },
-          tooltip: { mode: "index", intersect: false }
-        },
-        scales: {
-          x: { ticks: { color: pal.tx, font: { size: EXPORT_CRISP_MODE ? 12 : 11, weight: "bold" }, autoSkip: false, maxRotation: 40, minRotation: 0 }, grid: { display: false } },
-          y: { beginAtZero: true, grace: "18%", position: "left", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } },
-          y1: { beginAtZero: true, max: 100, position: "right", ticks: { color: pal.pctTx || "#c2410c", font: { weight: "bold" }, callback: v => v + "%" }, grid: { display: false } }
-        }
-      },
-      plugins: [paretoLblPlugin]
-    });
-  };
-
-  chParetoDayInst = $("chParetoDay") ? makeParetoChart("chParetoDay", "chParetoDayInsight", paretoDayArr, "TOP DÉFAUTS DU JOUR") : null;
-  chParetoWeekInst = $("chParetoWeek") ? makeParetoChart("chParetoWeek", "chParetoWeekInsight", paretoWeekArr, "PARETO SEMAINE") : null;
-
-  // Zone / Emplacement charts (applied to selected UEP or all UEPs)
-  const groupByZone = recs => {
-    const m = {};
-    recs.forEach(r => {
-      const loc = (r.zone && r.zone.trim()) ? r.zone.trim() : "Non précisé";
-      const k = dashState.uep ? loc : `${r.uep} · ${loc}`;
-      m[k] = (m[k] || 0) + r.count;
-    });
-    return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 12);
-  };
-  const zoneDayArr = groupByZone(dayRecs);
-  const zoneWeekArr = groupByZone(weekRecs);
-  const uepLblScope = dashState.uep || "Toutes les UEP";
-  if ($("dashZoneDaySub")) $("dashZoneDaySub").textContent = `${fmt(dashState.day)} · ${uepLblScope}`;
-  if ($("dashZoneWeekSub")) $("dashZoneWeekSub").textContent = `${curWeek ? curWeek.info.label : ""} · ${uepLblScope}`;
-  if ($("chZoneDayEmpty")) $("chZoneDayEmpty").hidden = zoneDayArr.length > 0;
-  if ($("chZoneWeekEmpty")) $("chZoneWeekEmpty").hidden = zoneWeekArr.length > 0;
-
-  chZoneDayInst = $("chZoneDay") ? makeParetoChart("chZoneDay", "chZoneDayInsight", zoneDayArr, "EMPLACEMENTS JOUR") : null;
-  chZoneWeekInst = $("chZoneWeek") ? makeParetoChart("chZoneWeek", "chZoneWeekInsight", zoneWeekArr, "EMPLACEMENTS SEMAINE") : null;
-
-  // Nature du défaut charts (ex : PSE manque, PSE collé, Percé...) — respects UEP filter
-  const groupByNature = recs => {
-    const m = {};
-    NATURE_LIST.forEach(n => { m[n] = 0; });
-    recs.forEach(r => {
-      const k = normalizeNatureKey(r.nature);
-      if (m.hasOwnProperty(k)) m[k] += r.count;
-    });
-    return Object.entries(m).sort((a, b) => b[1] - a[1]);
-  };
-  const natureDayArr = groupByNature(dayRecs);
-  const natureWeekArr = groupByNature(weekRecs);
-  if ($("dashNatureDaySub")) $("dashNatureDaySub").textContent = `${fmt(dashState.day)} · ${uepLblScope}`;
-  $("dashNatureWeekSub").textContent = `${curWeek ? curWeek.info.label : ""} · ${uepLblScope}`;
-  if ($("chNatureDayEmpty")) $("chNatureDayEmpty").hidden = natureDayArr.length > 0;
-  $("chNatureWeekEmpty").hidden = natureWeekArr.length > 0;
-
-  chNatureDayInst = $("chNatureDay") ? makeParetoChart("chNatureDay", "chNatureDayInsight", natureDayArr, "NATURE DES DÉFAUTS — JOUR", true) : null;
-  const natWeekUepMap = {};
-  NATURE_LIST.forEach(n => {
-    const ueps = [...new Set(weekRecs.filter(r => normalizeNatureKey(r.nature) === n && r.count > 0).map(r => r.uep).filter(Boolean))];
-    if (ueps.length) natWeekUepMap[n] = "(" + ueps.join(" · ") + ")";
-  });
-  // Stack each defect bar by UEP (fixed color per UEP + white count INSIDE each colored block!)
-  if (hasChart && $("chNatureWeek")) {
-    const natLabels = natureWeekArr.map(x => x[0]);
-    const natKeys = natureWeekArr.map(x => x[0]);
-    const natUeps = dashState.uep ? [dashState.uep] : [...new Set([...UEP_LIST, ...weekRecs.map(r => r.uep)])];
-    const natDatasets = natUeps.map(u => ({
-      label: u,
-      data: natKeys.map(nk => weekRecs.filter(r => r.uep === u && normalizeNatureKey(r.nature) === nk).reduce((s, r) => s + r.count, 0)),
-      backgroundColor: getUepColor(u),
-      borderRadius: 4,
-      maxBarThickness: 52
-    }));
-    const natTotSum = natureWeekArr.reduce((a, x) => a + x[1], 0);
-    if (natureWeekArr.length && natTotSum > 0) {
-      setInsight("chNatureWeekInsight", `💡 <span>Principal : <b>${esc(natureWeekArr[0][0])}</b> (<b>${natureWeekArr[0][1]}</b> cas sur <b>${natTotSum}</b>) ${natWeekUepMap[natureWeekArr[0][0]] || ""}.</span>`);
-    } else {
-      setInsight("chNatureWeekInsight", "");
-    }
-    chNatureWeekInst = new Chart($("chNatureWeek").getContext("2d"), {
-      type: "bar",
-      data: { labels: natLabels, datasets: natDatasets },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        layout: { padding: { top: 22 } },
-        plugins: {
-          legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 10, font: { weight: "bold", size: 10.5 } } },
-          tooltip: {
-            mode: "index",
-            intersect: false,
-            filter: item => (item.parsed.y || 0) > 0,
-            callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}` }
-          }
-        },
-        scales: {
-          x: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold", size: EXPORT_CRISP_MODE ? 11.5 : 10.5 }, autoSkip: false, maxRotation: 35, minRotation: 0 }, grid: { display: false } },
-          y: { stacked: true, beginAtZero: true, grace: "18%", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } }
-        }
-      },
-      plugins: [makeBarLabelsPlugin("stackedTop", natTotSum)]
-    });
-  }
-
-  // Populate case-by-case PSE detail table
-  const entBodyCheck = $("dashPseEntriesBody");
-  if (entBodyCheck) {
-    const pScope = dashState.pseTblScope || "week";
-    const pRecs = pScope === "day" ? dayRecs : (pScope === "all" ? allRecords.filter(r => !dashState.uep || r.uep === dashState.uep) : weekRecs);
-    const pLbl = pScope === "day" ? `Jour : ${fmt(dashState.day)}` : (pScope === "all" ? "Toute la période" : (curWeek ? curWeek.info.label : "Semaine"));
-    if ($("dashPseTblSub")) $("dashPseTblSub").textContent = `${pLbl} · ${uepLblScope}`;
-    const entBody = $("dashPseEntriesBody");
-    if (entBody) {
-      const sortedEnt = pRecs.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.uep || "").localeCompare(b.uep || ""));
-      entBody.innerHTML = sortedEnt.length
-        ? sortedEnt.map(r => {
-            const pc = getRecordPseCounts(r);
-            const badges = NATURE_LIST.filter(n => pc[n] > 0).map(n =>
-              `<span style="display:inline-block;margin:1px 4px 1px 0;padding:2px 7px;border-radius:8px;background:${getNatureColor(n)};color:#fff;font-size:11px;font-weight:800">${pc[n]} ${esc(n)}</span>`
-            ).join("");
-            const natTxt = (r.nature && r.nature.trim()) ? esc(r.nature.trim()) : "Non précisé";
-            const natCell = badges
-              ? `${badges}${r.nature && !NATURE_LIST.includes(r.nature.trim().toUpperCase()) ? `<div style="font-size:10.5px;color:var(--mut);margin-top:2px">${esc(r.nature.trim())}</div>` : ""}`
-              : natTxt;
-            return `<tr>
-              <td style="white-space:nowrap">${fmtShort(r.date)}</td>
-              <td><b>${esc(r.uep)}</b>${r.zone ? `<br><span style="font-size:10px;color:var(--mut)">📍 ${esc(r.zone)}</span>` : ""}</td>
-              <td>${natCell}</td>
-              <td style="text-align:center;font-weight:800">${r.count}</td>
-            </tr>`;
-          }).join("")
-        : `<tr><td colspan="4" style="text-align:center;color:var(--mut);padding:12px">Aucune entrée pour cette période.</td></tr>`;
-
-      // Render companion horizontal stacked bar chart for Détail par entrée — Nature & quantité PSE
-      const pseEntriesWithVals = sortedEnt.filter(r => {
-        const pc = getRecordPseCounts(r);
-        return NATURE_LIST.some(n => pc[n] > 0);
-      }).slice(0, 14);
-      const emptyPse = $("chPseDetailEmpty");
-      const cvPse = $("chPseDetail");
-      if (emptyPse) emptyPse.hidden = pseEntriesWithVals.length > 0;
-      if (cvPse && cvPse.parentElement) cvPse.parentElement.style.display = pseEntriesWithVals.length > 0 ? "" : "none";
-      if (hasChart && cvPse && pseEntriesWithVals.length) {
-        const eLabels = pseEntriesWithVals.map(r => `${fmtShort(r.date)} · ${r.uep}${r.zone ? " (" + r.zone + ")" : ""}`);
-        const eDatasets = NATURE_LIST.map(nat => ({
-          label: nat,
-          data: pseEntriesWithVals.map(r => getRecordPseCounts(r)[nat] || 0),
-          backgroundColor: getNatureColor(nat),
-          borderRadius: 4,
-          maxBarThickness: 32
-        }));
-        const segLbl = {
-          id: "pseDetailLbl",
-          afterDatasetsDraw(chart) {
-            const { ctx } = chart;
-            ctx.save();
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillStyle = "#ffffff";
-            ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
-            chart.data.datasets.forEach((ds, di) => {
-              const meta = chart.getDatasetMeta(di);
-              if (meta.hidden) return;
-              meta.data.forEach((bar, i) => {
-                const v = Number(ds.data[i]) || 0;
-                if (!v) return;
-                const segW = Math.abs(bar.x - bar.base);
-                if (segW >= 20) ctx.fillText(String(v), (bar.x + bar.base) / 2, bar.y);
-              });
-            });
-            ctx.textAlign = "left";
-            ctx.fillStyle = pal.tx;
-            ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
-            pseEntriesWithVals.forEach((r, i) => {
-              let sum = 0, maxX = chart.chartArea.left, yPos = null;
-              chart.data.datasets.forEach((ds, di) => {
-                const meta = chart.getDatasetMeta(di);
-                if (!meta.hidden && meta.data[i]) {
-                  sum += Number(ds.data[i]) || 0;
-                  if (meta.data[i].x > maxX) maxX = meta.data[i].x;
-                  yPos = meta.data[i].y;
-                }
-              });
-              if (yPos !== null) {
-                ctx.fillText(`${sum} PSE · ${r.count} cas`, Math.min(maxX + 6, chart.chartArea.right - 4), yPos);
-              }
-            });
-            ctx.restore();
-          }
-        };
-        chPseDetailInst = new Chart(cvPse.getContext("2d"), {
-          type: "bar",
-          data: { labels: eLabels, datasets: eDatasets },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            indexAxis: "y",
-            layout: { padding: { right: 96 } },
-            plugins: {
-              legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 10, font: { weight: "bold", size: 10.5 } } },
-              tooltip: {
-                mode: "index",
-                intersect: false,
-                filter: item => (item.parsed.x || 0) > 0,
-                callbacks: { label: ctx => ` ${ctx.parsed.x} ${ctx.dataset.label}` }
-              }
-            },
-            scales: {
-              x: { stacked: true, beginAtZero: true, ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } },
-              y: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold", size: EXPORT_CRISP_MODE ? 12 : 11 } }, grid: { display: false } }
-            }
-          },
-          plugins: [segLbl]
-        });
-      }
-    }
-  }
-
-  // Expandable per-UEP accordion showing defects nested INSIDE their UEP (grouped by zone)
-  const accEl = $("dashUepAccordion");
-  if (accEl) {
-    const uepsToShow = dashState.uep ? [dashState.uep] : UEP_LIST.slice();
-    const extraUeps = [...new Set(weekRecs.map(r => r.uep))].filter(u => !uepsToShow.includes(u) && !dashState.uep);
-    const fullList = [...uepsToShow, ...extraUeps];
-    accEl.innerHTML = fullList.map((u, idx) => {
-      const uRecs = weekRecs.filter(r => r.uep === u);
-      const uTot = uRecs.reduce((a, r) => a + r.count, 0);
-      const uTra = uRecs.filter(r => r.treated).reduce((a, r) => a + r.count, 0);
-      const byLoc = {};
-      uRecs.forEach(r => {
-        const loc = (r.zone && r.zone.trim()) ? r.zone.trim() : "Emplacement non précisé";
-        if (!byLoc[loc]) byLoc[loc] = { count: 0, treated: 0, items: [] };
-        byLoc[loc].count += r.count;
-        if (r.treated) byLoc[loc].treated += r.count;
-        byLoc[loc].items.push(r);
-      });
-      const locRows = Object.entries(byLoc).sort((a, b) => b[1].count - a[1].count).map(([loc, info]) => {
-        const nats = [...new Set(info.items.map(x => x.nature).filter(Boolean))].slice(0, 3).join(" · ");
-        return `<div class="uep-zone-row">
-          <div>
-            <b>📍 ${esc(loc)}</b>
-            ${nats ? `<div class="uep-zone-meta">${esc(nats)}</div>` : ""}
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;flex:none">
-            <span class="pill cas">${info.count} cas</span>
-            ${dashState.src !== "cnd" ? `<span class="pill ${info.treated === info.count ? "tra" : "det"}">${info.treated}/${info.count}</span>` : ""}
-          </div>
-        </div>`;
-      }).join("");
-      return `<details class="uep-acc"${(uTot > 0 && idx < 2) || dashState.uep === u ? " open" : ""}>
-        <summary>
-          <span>🏭 ${esc(u)}</span>
-          <span class="uep-acc-badges">
-            <span class="pill ${uTot > 0 ? "det" : "cas"}">${uTot} défauts</span>
-            ${uTot > 0 && dashState.src !== "cnd" ? `<span class="pill tra">${Math.round((uTra / uTot) * 100)}%</span>` : ""}
-          </span>
-        </summary>
-        <div class="uep-acc-body">${locRows || `<div class="dash-note" style="padding:10px">Aucun défaut enregistré dans cette UEP cette semaine.</div>`}</div>
-      </details>`;
-    }).join("");
-  }
-
-
-  const tb = $("dashArchiveBody");
-  tb.innerHTML = "";
-  const nonEmptyWeeks = weeks.filter(w => w.records.length || w.archived || w.weekStart === dashState.week);
-  $("dashArchiveEmpty").hidden = nonEmptyWeeks.length > 0;
-  nonEmptyWeeks.forEach(w => {
-    const byUep = {};
-    if (w.records.length) {
-      w.records.forEach(r => { byUep[r.uep] = (byUep[r.uep] || 0) + r.count; });
-    } else if (w.snapshot && w.snapshot.byUep) {
-      Object.assign(byUep, w.snapshot.byUep);
-    }
-    const entries = Object.entries(byUep).sort((a, b) => b[1] - a[1]);
-    const tot = entries.reduce((a, x) => a + x[1], 0);
-    const top = entries.length ? `${entries[0][0]} (${entries[0][1]})` : "—";
-    const tr = document.createElement("tr");
-    tr.className = "dash-row" + (w.weekStart === dashState.week ? " sel" : "");
-    const isChk = dashState.selectedWeeks.has(w.weekStart);
-    tr.innerHTML = `
-      <td style="text-align:center"><input type="checkbox" class="dash-wk-chk" data-ws="${esc(w.weekStart)}"${isChk ? " checked" : ""} style="width:16px;height:16px;margin:0;accent-color:#2563eb"></td>
-      <td><b>${esc(w.info.label)}</b></td>
-      <td>${fmtShort(w.dates[0])} → ${fmtShort(w.dates[6])}</td>
-      <td><b>${tot}</b></td>
-      <td>${esc(top)}</td>
-      <td><div class="uep-tags">${entries.length ? entries.map(([u, n]) => `<span class="uep-tag">${esc(u)}: <b>${n}</b></span>`).join("") : "—"}</div></td>
-      <td><span class="${w.archived ? "badge-arch" : "badge-auto"}">${w.archived ? "Archivé" : "Auto"}</span></td>
-      <td>${w.archived ? `<button type="button" class="dash-btn" data-del-arch="${esc(w.archId || "")}" title="Supprimer" style="padding:4px 8px">🗑</button>` : ""}</td>
-    `;
-    tr.onclick = e => {
-      const chk = e.target.closest(".dash-wk-chk");
-      if (chk) {
-        e.stopPropagation();
-        if (chk.checked) dashState.selectedWeeks.add(w.weekStart);
-        else dashState.selectedWeeks.delete(w.weekStart);
-        return;
-      }
-      const delBtn = e.target.closest("[data-del-arch]");
-      if (delBtn) {
-        e.stopPropagation();
-        const id = delBtn.dataset.delArch;
-        saveWeeklyArchive(loadWeeklyArchive().filter(a => a.id !== id));
-        showToast("Supprimé ✔");
-        renderDashboard();
-        return;
-      }
-      dashState.week = w.weekStart;
-      if (!w.dates.includes(dashState.day)) dashState.day = w.dates[0];
-      renderDashboard();
-    };
-    tb.appendChild(tr);
-  });
-}
-
-$("dashSrc").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  dashState.src = b.dataset.src;
-  if (dashState.src === "cnd" && typeof loadCnd === "function") loadCnd();
-  renderDashboard();
-});
-$("dashUepScope").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  dashState.scope = b.dataset.sc;
-  renderDashboard();
-});
-$("dashDay").onchange = () => {
-  if ($("dashDay").value) {
-    dashState.day = $("dashDay").value;
-    dashState.week = getWeekStartIso(dashState.day);
-    renderDashboard();
-  }
-};
-$("dashWeek").onchange = () => {
-  if ($("dashWeek").value) {
-    dashState.week = $("dashWeek").value;
-    const wd = getWeekDates(dashState.week);
-    if (!wd.includes(dashState.day)) dashState.day = wd[0];
-    renderDashboard();
-  }
-};
-$("dashUep").onchange = () => {
-  dashState.uep = $("dashUep").value;
-  renderDashboard();
-};
-$("dashArchiveBtn").onclick = () => {
-  const allRecords = getDashRecords(dashState.src);
-  const ws = dashState.week || getWeekStartIso(dashState.day || today());
-  const wd = getWeekDates(ws);
-  const wkRecs = allRecords.filter(r => r.date >= wd[0] && r.date <= wd[6]);
-  const byUep = {};
-  wkRecs.forEach(r => { byUep[r.uep] = (byUep[r.uep] || 0) + r.count; });
-  const total = wkRecs.reduce((a, r) => a + r.count, 0);
-  const info = getIsoWeekInfo(ws);
-  const arch = loadWeeklyArchive().filter(a => !(a.weekStart === ws && a.src === dashState.src && (dashState.src === "cnd" || a.title === S.title)));
-  arch.push({
-    id: uid(),
-    src: dashState.src,
-    title: dashState.src === "cnd" ? "CND" : S.title,
-    weekStart: ws,
-    weekLabel: info.label,
-    from: wd[0],
-    to: wd[6],
-    total,
-    byUep,
-    savedAt: new Date().toISOString()
-  });
-  saveWeeklyArchive(arch);
-  showToast("Semaine archivée ✔");
-  renderDashboard();
-};
-$("dashCsvBtn").onclick = () => {
-  const allRecords = getDashRecords(dashState.src);
-  const weeks = buildWeekSummaries(allRecords).filter(w => w.records.length || w.archived);
-  if (!weeks.length) { showToast("Aucune semaine archivée pour le moment."); return; }
-  const q = x => '"' + String(x == null ? "" : x).replace(/"/g, '""') + '"';
-  const H = ["Semaine", "Debut", "Fin", "Source", "Total", "Detail_UEP", "Statut"];
-  const rows = weeks.map(w => {
-    const byUep = {};
-    if (w.records.length) w.records.forEach(r => { byUep[r.uep] = (byUep[r.uep] || 0) + r.count; });
-    else if (w.snapshot && w.snapshot.byUep) Object.assign(byUep, w.snapshot.byUep);
-    const entries = Object.entries(byUep).sort((a, b) => b[1] - a[1]);
-    const tot = entries.reduce((a, x) => a + x[1], 0);
-    const det = entries.map(([u, n]) => `${u}: ${n}`).join(" | ");
-    return [w.info.label, fmt(w.dates[0]), fmt(w.dates[6]), dashState.src === "cnd" ? "CND" : S.title, tot, det, w.archived ? "Archivé" : "Auto"].map(q).join(";");
-  });
-  dl(new Blob(["\ufeff" + H.map(q).join(";") + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8" }), `archive_hebdo_${dashState.src}_${today()}.csv`);
-  showToast("Export CSV téléchargé !");
-};
-
-function syncDashCloud() {
-  if (!cleanFbBase(S.fbUrl)) return;
-  fetchCloudTitles();
-  if (dashState.src === "cnd") {
-    if (typeof loadCnd === "function") loadCnd();
-  } else {
-    const ws = dashState.week || getWeekStartIso(dashState.day || today());
-    const wd = getWeekDates(ws);
-    fetchCloudDaysBatch(wd, S.title);
-  }
-}
-$("dashSyncBtn").onclick = () => {
-  showToast("Actualisation...");
-  syncDashCloud();
-  renderDashboard();
-};
-$("dashWeek").addEventListener("change", () => syncDashCloud());
-$("dashDay").addEventListener("change", () => syncDashCloud());
-
-const _renderDashHook = render;
-render = function () { _renderDashHook.apply(this, arguments); if (currentTab === "dashboard") renderDashboard(); };
-const _renderCndDashHook = renderCnd;
-renderCnd = function () { _renderCndDashHook.apply(this, arguments); if (currentTab === "dashboard") renderDashboard(); };
-
-const _oldThemeClick = themeBtn.onclick;
-themeBtn.onclick = () => { _oldThemeClick(); if (currentTab === "dashboard") renderDashboard(); };
-
-
-/* ===== PWA Install icon & prompt ===== */
-const installBtn = document.createElement("button");
-installBtn.id = "installBtn";
-installBtn.type = "button";
-installBtn.textContent = "📲";
-installBtn.setAttribute("aria-label", "Installer l'application");
-installBtn.title = "Installer l'application";
-themeBtn.parentNode.insertBefore(installBtn, themeBtn);
-
-let deferredInstallPrompt = null;
-const isStandalone = () => {
-  try {
-    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  } catch (e) { return false; }
-};
-function updateInstallBtn() {
-  installBtn.hidden = false;
-  installBtn.classList.toggle("ready", !!deferredInstallPrompt);
-}
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  updateInstallBtn();
-});
-window.addEventListener("appinstalled", () => {
-  deferredInstallPrompt = null;
-  updateInstallBtn();
-  showToast("Application installée");
-});
-
-function showInstallGuide() {
-  const old = $("installModal");
-  if (old) old.remove();
-  const ov = document.createElement("div");
-  ov.id = "installModal";
-  ov.className = "modal-bg";
-  ov.innerHTML = `<div class="modal">
-    <h2>📲 Installer l'application</h2>
-    <p>Installer sur votre appareil</p>
-    <div class="inst-step"><span class="inst-ico">🤖</span><div><b>Android (Chrome / Edge)</b><span>Appuyez sur ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</span></div></div>
-    <div class="inst-step"><span class="inst-ico">🍎</span><div><b>iPhone / iPad (Safari)</b><span>Appuyez sur le bouton Partager ⬆️ puis « Sur l'écran d'accueil ».</span></div></div>
-    <div class="inst-step"><span class="inst-ico">💻</span><div><b>PC (Chrome / Edge)</b><span>Cliquez sur l'icône d'installation dans la barre d'adresse du navigateur.</span></div></div>
-    <div class="modal-actions">
-      <button id="instClose" type="button" class="primary">Fermer</button>
-    </div>
-  </div>`;
-  document.body.appendChild(ov);
-  if (typeof applyLang === "function") applyLang(ov);
-  const close = () => ov.remove();
-  $("instClose").onclick = close;
-  ov.onclick = e => { if (e.target === ov) close(); };
-}
-
-installBtn.onclick = async () => {
-  if (deferredInstallPrompt) {
-    try {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      if (choice && choice.outcome === "accepted") {
-        showToast("Installation lancée ✔");
-      }
-      deferredInstallPrompt = null;
-      updateInstallBtn();
-      return;
-    } catch (e) {}
-  }
-  showInstallGuide();
-};
-updateInstallBtn();
-
-
-/* ===== Excel Synthèse + Embedded Charts (.xlsx) ===== */
-function canvasToWhiteJpeg(cv) {
-  if (!cv || !cv.width || !cv.height) return null;
-  const out = document.createElement("canvas");
-  out.width = cv.width; out.height = cv.height;
-  const ctx = out.getContext("2d");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, out.width, out.height);
-  ctx.drawImage(cv, 0, 0);
-  return { d: out.toDataURL("image/jpeg", 0.96), w: out.width, h: out.height };
-}
-function canvasToWhitePng(cv) {
-  if (!cv || !cv.width || !cv.height) return null;
-  const scale = Math.max(2, Math.min(3, Math.round(1400 / Math.max(cv.width, 1))));
-  const out = document.createElement("canvas");
-  out.width = Math.round(cv.width * scale);
-  out.height = Math.round(cv.height * scale);
-  const ctx = out.getContext("2d");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, out.width, out.height);
-  ctx.drawImage(cv, 0, 0, out.width, out.height);
-  return { d: out.toDataURL("image/png"), w: out.width, h: out.height };
-}
-
-function buildSyntheseXlsx(mode = "week") {
-  const allRecords = getDashRecords(dashState.src);
-  const selWeeks = mode === "day" ? [getWeekStartIso(dashState.day || today())] : getSelectedWeekStarts();
-  const targetDates = mode === "day"
-    ? [dashState.day || today()]
-    : [...new Set(selWeeks.flatMap(ws => getWeekDates(ws)))].sort();
-  const periodRecs = allRecords.filter(r => targetDates.includes(r.date));
-  const hot = buildTopHotspotsSummary(periodRecs);
-  const periodLbl = mode === "day"
-    ? `Jour ${fmt(dashState.day)}`
-    : selWeeks.map(ws => getIsoWeekInfo(ws).label).join(" + ");
-  const fileTag = mode === "day" ? dashState.day : (selWeeks.length === 1 ? getIsoWeekInfo(selWeeks[0]).label.replace(/[^A-Za-z0-9]/g, "") : `${selWeeks.length}_semaines`);
-
-  const chartShots = captureDashboardCharts(mode, selWeeks[selWeeks.length - 1]).map((cs, i) => ({
-    title: cs.title,
-    img: cs.img,
-    col: i % 2 === 0 ? 0 : 5,
-    row: 15 + Math.floor(i / 2) * 17,
-    wPx: 540,
-    hPx: 300
-  }));
-
-  const cell = (ref, st, v, t) => v === undefined ? `<c r="${ref}" s="${st}"/>` : t === "n" ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
-
-  let sd = "";
-  sd += `<row r="1" ht="42" customHeight="1">${cell("A1", 1, ("SYNTHÈSE — " + (dashState.src === "cnd" ? "DÉFAUTS CND" : S.title)).toUpperCase())}${"BCDEFGHIJ".split("").map(c => cell(c + "1", 1)).join("")}</row>`;
-  sd += `<row r="2" ht="24" customHeight="1">${cell("A2", 2, `${periodLbl}  |  Total : ${hot.tot}  |  Top UEP : ${hot.topUep}  |  Top Branche : ${hot.topBranch}  |  Pic : ${hot.topDay}`)}${"BCDEFGHIJ".split("").map(c => cell(c + "2", 2)).join("")}</row>`;
-  sd += `<row r="4" ht="22" customHeight="1">${cell("A4", 3, "UEP")}${cell("B4", 3, "Défauts")}${cell("C4", 3, "%")}${cell("E4", 3, "Branche / Emplacement")}${cell("F4", 3, "Défauts")}${cell("G4", 3, "% Cumulé")}</row>`;
-
-  const brMap = {};
-  periodRecs.forEach(r => { const k = r.zone ? `${r.uep} · ${r.zone}` : r.uep; brMap[k] = (brMap[k] || 0) + r.count; });
-  const brList = Object.entries(brMap).sort((a, b) => b[1] - a[1]).slice(0, 9);
-  let runBr = 0;
-  const maxRows = Math.max(hot.byUep.length, brList.length, 1);
-  for (let i = 0; i < Math.min(maxRows, 9); i++) {
-    const rn = 5 + i, z = i % 2;
-    const u = hot.byUep[i], b = brList[i];
-    let bPct = "";
-    if (b) { runBr += b[1]; bPct = Math.round((runBr / (hot.tot || 1)) * 100) + "%"; }
-    sd += `<row r="${rn}" ht="20" customHeight="1">`
-      + (u ? `${cell("A" + rn, 6 + z, u[0])}${cell("B" + rn, 4 + z, u[1], "n")}${cell("C" + rn, 4 + z, (hot.tot ? Math.round((u[1] / hot.tot) * 100) : 0) + "%")}` : `${cell("A" + rn, 8 + z)}${cell("B" + rn, 8 + z)}${cell("C" + rn, 8 + z)}`)
-      + (b ? `${cell("E" + rn, 6 + z, b[0])}${cell("F" + rn, 4 + z, b[1], "n")}${cell("G" + rn, 4 + z, bPct)}` : `${cell("E" + rn, 8 + z)}${cell("F" + rn, 8 + z)}${cell("G" + rn, 8 + z)}`)
-      + `</row>`;
-  }
-
-  let media = 1;
-  const files = [], sheets = [], anchors = [], imgs = [];
-  chartShots.forEach((cs, idx) => {
-    const n = media++, rid = "rId" + (idx + 1);
-    imgs.push({ n, d: cs.img.d });
-    anchors.push({ n, rid, col: cs.col, row: cs.row, cx: cs.wPx * EMU, cy: cs.hPx * EMU, idx: idx + 1 });
-  });
-
-  const synthDrawing = anchors.length ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors.map(a => `<xdr:oneCellAnchor><xdr:from><xdr:col>${a.col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${a.row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${a.cx}" cy="${a.cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${a.idx + 1}" name="Chart ${a.n}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${a.rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${a.cx}" cy="${a.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join("")}</xdr:wsDr>` : "";
-  const synthDRels = anchors.length ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${anchors.map(a => `<Relationship Id="${a.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${a.n}.jpg"/>`).join("")}</Relationships>` : "";
-  const synthSheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:J80"/><sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="2" width="14" customWidth="1"/><col min="3" max="3" width="10" customWidth="1"/><col min="4" max="4" width="4" customWidth="1"/><col min="5" max="5" width="32" customWidth="1"/><col min="6" max="6" width="12" customWidth="1"/><col min="7" max="7" width="12" customWidth="1"/><col min="8" max="10" width="15" customWidth="1"/></cols><sheetData>${sd}</sheetData><mergeCells count="2"><mergeCell ref="A1:J1"/><mergeCell ref="A2:J2"/></mergeCells><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>${anchors.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
-
-  sheets.push({ name: "Synthèse", has: !!synthDrawing, si: 0 });
-  files.push({ name: "xl/worksheets/sheet1.xml", data: U8(synthSheet) });
-  if (synthDrawing) {
-    files.push({ name: "xl/worksheets/_rels/sheet1.xml.rels", data: U8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>`) });
-    files.push({ name: "xl/drawings/drawing1.xml", data: U8(synthDrawing) });
-    files.push({ name: "xl/drawings/_rels/drawing1.xml.rels", data: U8(synthDRels) });
-    imgs.forEach(im => { const b = atob(im.d.split(",")[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); files.push({ name: `xl/media/image${im.n}.jpg`, data: u }); });
-  }
-
-  if (dashState.src !== "cnd") {
-    const daysWithData = targetDates.map(d => [d, clean(D()[d] || [])]).filter(x => x[1].length);
-    daysWithData.forEach(([iso, R]) => {
-      const si = sheets.length;
-      const p = sheetParts(iso, R, media, si, S.title);
-      media += p.count;
-      sheets.push({ name: iso.slice(8, 10) + "-" + iso.slice(5, 7) + "-" + iso.slice(0, 4), has: !!p.drawing, si });
-      files.push({ name: `xl/worksheets/sheet${si + 1}.xml`, data: U8(p.sheet) });
-      if (p.drawing) {
-        files.push({ name: `xl/worksheets/_rels/sheet${si + 1}.xml.rels`, data: U8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${si + 1}.xml"/></Relationships>`) });
-        files.push({ name: `xl/drawings/drawing${si + 1}.xml`, data: U8(p.drawing) });
-        files.push({ name: `xl/drawings/_rels/drawing${si + 1}.xml.rels`, data: U8(p.drels) });
-        p.imgs.forEach(im => { const b = atob(im.d.split(",")[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); files.push({ name: `xl/media/image${im.n}.jpg`, data: u }); });
-      }
-    });
-  }
-
-  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-  files.unshift(
-    { name: "[Content_Types].xml", data: U8(H + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map(sh => `<Override PartName="/xl/worksheets/sheet${sh.si + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>${sh.has ? `<Override PartName="/xl/drawings/drawing${sh.si + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>` : ""}`).join("")}</Types>`) },
-    { name: "_rels/.rels", data: U8(H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`) },
-    { name: "xl/workbook.xml", data: U8(H + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map(sh => `<sheet name="${xe(sh.name)}" sheetId="${sh.si + 1}" r:id="rId${sh.si + 1}"/>`).join("")}</sheets></workbook>`) },
-    { name: "xl/_rels/workbook.xml.rels", data: U8(H + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map(sh => `<Relationship Id="rId${sh.si + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${sh.si + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`) },
-    { name: "xl/styles.xml", data: U8(STYLES) }
-  );
-
-  dl(zip(files), `Synthese_${slug(dashState.src === "cnd" ? "CND" : S.title)}_${fileTag}.xlsx`);
-  showToast("Excel Synthèse téléchargé ✔");
-}
-
-function captureDashboardCharts(mode = "week", targetWeekStart = null, usePng = false) {
-  const prevAnim = (typeof Chart === "function" && Chart.defaults) ? Chart.defaults.animation : undefined;
-  const prevWeek = dashState.week;
-  const prevTheme = document.documentElement.getAttribute("data-theme");
-  const prevCrisp = EXPORT_CRISP_MODE;
-  if (targetWeekStart) dashState.week = targetWeekStart;
-  const wasHidden = $("viewDashboard").classList.contains("hide");
-  if (wasHidden) $("viewDashboard").classList.remove("hide");
-  document.documentElement.setAttribute("data-theme", "light");
-  EXPORT_CRISP_MODE = true;
-  if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
-  renderDashboard();
-  const snap = usePng ? canvasToWhitePng : canvasToWhiteJpeg;
-  const defs = [
-    { title: "Défauts par UEP", img: snap($("chUepTotal")) },
-    { title: "Détail par entrée — Nature & quantité PSE", img: snap($("chPseDetail")) },
-    { title: "Nature des défauts — Semaine", img: snap($("chNatureWeek")) },
-    { title: "Évolution de la semaine par UEP", img: snap($("chWeekTrend")) }
-  ];
-  const shots = defs.filter(x => x.img && x.img.d);
-  EXPORT_CRISP_MODE = prevCrisp;
-  if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
-  else document.documentElement.removeAttribute("data-theme");
-  if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
-  dashState.week = prevWeek;
-  if (wasHidden) $("viewDashboard").classList.add("hide");
-  else renderDashboard();
-  return shots;
-}
-
-function getSelectedWeekStarts() {
-  if (dashState.selectedWeeks && dashState.selectedWeeks.size > 0) {
-    return [...dashState.selectedWeeks].sort();
-  }
-  return [dashState.week || getWeekStartIso(dashState.day || today())];
-}
-
-function buildTopHotspotsSummary(recs) {
-  const byUep = groupByUep(recs);
-  const tot = byUep.reduce((a, x) => a + x[1], 0);
-  const topUep = byUep.length ? `${byUep[0][0]} (${byUep[0][1]} — ${tot ? Math.round(byUep[0][1] / tot * 100) : 0}%)` : "—";
-  const byBranch = {};
-  recs.forEach(r => {
-    const k = r.zone ? `${r.uep} · ${r.zone}` : r.uep;
-    byBranch[k] = (byBranch[k] || 0) + r.count;
-  });
-  const topB = Object.entries(byBranch).sort((a, b) => b[1] - a[1]);
-  const topBranch = topB.length ? `${topB[0][0]} (${topB[0][1]})` : "—";
-  const byDay = {};
-  recs.forEach(r => { byDay[r.date] = (byDay[r.date] || 0) + r.count; });
-  const topD = Object.entries(byDay).sort((a, b) => b[1] - a[1]);
-  const topDay = topD.length ? `${fmt(topD[0][0])} (${topD[0][1]})` : "—";
-  const byNature = {};
-  recs.forEach(r => {
-    const k = normalizeNatureKey(r.nature);
-    byNature[k] = (byNature[k] || 0) + r.count;
-  });
-  const topN = Object.entries(byNature).sort((a, b) => b[1] - a[1]);
-  const topNature = topN.length ? `${topN[0][0]} (${topN[0][1]})` : "—";
-  return { tot, topUep, topBranch, topDay, topNature, byUep };
-}
-
-function buildSynthesePdf(mode = "week") {
-  const allRecords = getDashRecords(dashState.src);
-  const selWeeks = mode === "day" ? [getWeekStartIso(dashState.day || today())] : getSelectedWeekStarts();
-  const ws = selWeeks[selWeeks.length - 1];
-  const wd = getWeekDates(ws);
-  const info = getIsoWeekInfo(ws);
-  const targetDates = mode === "day"
-    ? [dashState.day || today()]
-    : [...new Set(selWeeks.flatMap(w => getWeekDates(w)))].sort();
-
-  const rows = [];
-  if (dashState.src === "cnd") {
-    (cndDocs || []).filter(d => d && d.date && targetDates.includes(d.date)).forEach(d => {
-      rows.push({
-        d: d.date, uep: d.uep || "", nature: d.nature || "", nb: 1,
-        status: (d.actions || []).some(a => a.v === "✅") ? "Traité" : "Détecté",
-        owner: d.pilote || "", due: "", photo: null, photoAfter: null,
-        actions: (d.actions || []).filter(a => a.l).map(a => a.l + (a.v ? " " + a.v : ""))
-      });
-    });
-  } else {
-    targetDates.forEach(d => {
-      (D()[d] || []).forEach(r => rows.push(Object.assign({ d }, normalizeRow(r))));
-    });
-  }
-  rows.sort((a, b) => (a.d || "").localeCompare(b.d || "") || (a.createdAt || 0) - (b.createdAt || 0));
-
-  const charts = captureDashboardCharts(mode, ws, true);
-  const hot = buildTopHotspotsSummary(allRecords.filter(r => targetDates.includes(r.date)));
-  const totCas = rows.reduce((a, r) => a + (+r.nb || 1), 0);
-  const tra = rows.filter(r => r.status === "Traité").length;
-  const pct = rows.length ? Math.round((tra / rows.length) * 100) : 0;
-  const titleTxt = (dashState.src === "cnd" ? "DÉFAUTS CND" : S.title).toUpperCase();
-  const periodTxt = mode === "day" ? `Journée du ${fmt(dashState.day)}` : selWeeks.map(w => getIsoWeekInfo(w).label).join(" + ") + ` (${fmt(targetDates[0])} → ${fmt(targetDates[targetDates.length - 1])})`;
-
-  const periodRecs = allRecords.filter(r => targetDates.includes(r.date));
-  const pdfNatOcc = {}, pdfNatCas = {};
-  NATURE_LIST.forEach(n => { pdfNatOcc[n] = 0; pdfNatCas[n] = 0; });
-  periodRecs.forEach(r => {
-    const pc = getRecordPseCounts(r);
-    NATURE_LIST.forEach(n => {
-      if (pc[n] > 0) {
-        pdfNatOcc[n] += 1;
-        pdfNatCas[n] += pc[n];
-      }
-    });
-  });
-  const pdfNatTotOcc = periodRecs.length;
-  const pdfNatTotCas = periodRecs.reduce((a, r) => a + r.count, 0);
-  const pdfNatHtml = `<div style="margin-bottom:14px;page-break-inside:avoid">
-    <div style="font-size:12.5px;font-weight:700;color:#0b1f3a;margin-bottom:6px">📋 Distinction exacte : Nb de cas (${pdfNatTotCas}) vs Nb de défauts enregistrés (${pdfNatTotOcc})</div>
-    <table style="margin-bottom:0">
-      <thead><tr><th>INDICATEUR</th><th style="background:#0b1f3a;text-align:center">TOTAL</th>${NATURE_LIST.map(n => `<th style="background:${getNatureColor(n)};text-align:center;font-size:10px">${esc(n)}</th>`).join("")}</tr></thead>
-      <tbody>
-        <tr>
-          <td style="font-weight:700;font-size:11px">Nb défauts (occurrences)</td>
-          <td style="text-align:center;font-size:13px"><b>${pdfNatTotOcc}</b></td>
-          ${NATURE_LIST.map(n => `<td style="text-align:center;font-size:13px"><b style="color:${getNatureColor(n)}">${pdfNatOcc[n] || 0}</b></td>`).join("")}
-        </tr>
-        <tr style="background:#f8fafc">
-          <td style="font-weight:700;font-size:11px">Nb de cas (pièces / nb)</td>
-          <td style="text-align:center;font-size:13px"><b>${pdfNatTotCas}</b></td>
-          ${NATURE_LIST.map(n => {
-            const c = pdfNatCas[n] || 0;
-            const p = pdfNatTotCas > 0 ? Math.round((c / pdfNatTotCas) * 100) : 0;
-            return `<td style="text-align:center;font-size:12.5px"><b>${c}</b> <span style="color:#475569;font-size:10px">(${p}%)</span></td>`;
-          }).join("")}
-        </tr>
-      </tbody>
-    </table>
-  </div>`;
-  const pdfUepPseRows = UEP_LIST.map(u => {
-    const uR = periodRecs.filter(r => r.uep === u);
-    const uCas = uR.reduce((a, r) => a + r.count, 0);
-    const bN = {};
-    NATURE_LIST.forEach(n => { bN[n] = 0; });
-    uR.forEach(r => {
-      const pc = getRecordPseCounts(r);
-      NATURE_LIST.forEach(n => { bN[n] += (pc[n] || 0); });
-    });
-    const uPseTot = NATURE_LIST.reduce((a, n) => a + bN[n], 0);
-    return { u, uCas, bN, uPseTot };
-  });
-  const pdfUepTblHtml = `<div style="margin-bottom:14px;page-break-inside:avoid">
-    <div style="font-size:12.5px;font-weight:700;color:#0b1f3a;margin-bottom:6px">📋 Tableau récapitulatif PSE par UEP</div>
-    <table style="margin-bottom:0">
-      <thead><tr>
-        <th>UEP</th><th style="text-align:center">Nb cas</th>
-        ${NATURE_LIST.map(n => `<th style="background:${getNatureColor(n)};text-align:center;font-size:9.5px">${esc(n)}</th>`).join("")}
-        <th style="text-align:center">Total PSE</th>
-      </tr></thead>
-      <tbody>
-        ${pdfUepPseRows.map(x => `<tr>
-          <td><b>${esc(x.u)}</b></td>
-          <td style="text-align:center"><b>${x.uCas}</b></td>
-          ${NATURE_LIST.map(n => `<td style="text-align:center;color:${x.bN[n] > 0 ? getNatureColor(n) : "#64748b"};font-weight:${x.bN[n] > 0 ? "700" : "400"}">${x.bN[n]}</td>`).join("")}
-          <td style="text-align:center"><b>${x.uPseTot}</b></td>
-        </tr>`).join("")}
-        <tr style="background:#e2e8f0;font-weight:800">
-          <td>TOTAL</td>
-          <td style="text-align:center">${pdfUepPseRows.reduce((a, x) => a + x.uCas, 0)}</td>
-          ${NATURE_LIST.map(n => `<td style="text-align:center;color:${getNatureColor(n)}">${pdfUepPseRows.reduce((a, x) => a + x.bN[n], 0)}</td>`).join("")}
-          <td style="text-align:center">${pdfUepPseRows.reduce((a, x) => a + x.uPseTot, 0)}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>`;
-  const chartsHtml = charts.length ? `<div class="charts-grid">${charts.map(c =>
-    `<div class="ch-card${c.title.includes("semaine par UEP") ? " full" : ""}"><h3>${esc(c.title)}</h3><img src="${c.img.d}" alt="${esc(c.title)}"></div>`
-  ).join("")}</div>` : `<p style="color:#666">Aucun graphique disponible pour cette période.</p>`;
-
-  const daysHtml = targetDates.map(d => {
-    const dayItems = rows.filter(r => r.d === d);
-    if (!dayItems.length) return "";
-    return `<h2>📅 ${fmt(d)} (${dayItems.length})</h2>
-      <table>
-        <thead><tr><th>N°</th><th>UEP</th><th>Nature du défaut</th><th>Cas</th><th>Photo Avant</th><th>Photo Après</th><th>Actions / Statut</th></tr></thead>
-        <tbody>${dayItems.map((r, i) => `<tr>
-          <td style="text-align:center"><b>${i + 1}</b></td>
-          <td><b>${esc(r.uep)}</b>${r.zone ? `<br><span style="color:#475569;font-size:10.5px">📍 ${esc(r.zone)}</span>` : ""}</td>
-          <td>${esc(r.nature)}</td>
-          <td style="text-align:center"><b>${esc(r.nb === "" ? 1 : r.nb)}</b></td>
-          <td style="text-align:center">${r.photo && r.photo.d ? `<img class="ph" src="${r.photo.d}">` : "—"}</td>
-          <td style="text-align:center">${r.photoAfter && r.photoAfter.d ? `<img class="ph" src="${r.photoAfter.d}">` : "—"}</td>
-          <td><b>${esc(r.status)}</b>${r.owner ? `<br>👤 ${esc(r.owner)}` : ""}${r.actions && r.actions.length ? `<br>${r.actions.map(a => "• " + esc(a)).join("<br>")}` : ""}</td>
-        </tr>`).join("")}</tbody>
-      </table>`;
-  }).join("");
-
-  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titleTxt)} — ${esc(periodTxt)}</title>
-  <style>
-    body{font:12.5px/1.45 Arial,sans-serif;margin:18px;color:#0f172a;background:#fff}
-    h1{background:#0b1f3a;color:#fff;padding:14px 18px;margin:0 0 6px;border-radius:10px;text-align:center;font-size:19px}
-    .sub{background:#d3e2f1;color:#0b1f3a;padding:7px 12px;border-radius:8px;text-align:center;font-weight:700;margin-bottom:12px}
-    .k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-    .k div{border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;background:#f8fafc}
-    .k b{display:block;font-size:20px;color:#0b1f3a}
-    .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-    .ch-card{border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#fff;page-break-inside:avoid}
-    .ch-card.full{grid-column:1 / -1}
-    .ch-card h3{margin:0 0 6px;font-size:13px;color:#0b1f3a;border-bottom:1px solid #e2e8f0;padding-bottom:4px}
-    .ch-card img{width:100%;height:auto;display:block}
-    h2{color:#0b1f3a;font-size:14.5px;margin:18px 0 6px;page-break-after:avoid}
-    table{border-collapse:collapse;width:100%;margin-bottom:12px}
-    th,td{border:1px solid #cbd5e1;padding:6px;vertical-align:middle;font-size:11.5px}
-    th{background:#1b3f66;color:#fff;text-align:left}
-    img.ph{width:84px;height:64px;object-fit:cover;border-radius:5px}
-    tr{page-break-inside:avoid}
-    @media print{.no-print{display:none!important}body{margin:8px}}
-  </style></head><body>
-    <h1>${esc(titleTxt)} — SYNTHÈSE &amp; PHOTOS</h1>
-    <div class="sub">${esc(periodTxt)}</div>
-    <div class="k">
-      <div><b>${rows.length}</b>Écarts</div>
-      <div><b>${totCas}</b>Cas</div>
-      <div><b>${pct}%</b>Traités</div>
-      <div><b>${charts.length}</b>Graphiques</div>
-    </div>
-    <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12.5px"><b>🎯 Points critiques (où se concentrent le plus de défauts) :</b> UEP principale : <b>${esc(hot.topUep)}</b> &nbsp;|&nbsp; Branche / Emplacement : <b>${esc(hot.topBranch)}</b> &nbsp;|&nbsp; Jour pic : <b>${esc(hot.topDay)}</b> &nbsp;|&nbsp; Défaut principal : <b>${esc(hot.topNature)}</b></div>
-    ${pdfNatHtml}
-    ${pdfUepTblHtml}
-    ${chartsHtml}
-    ${daysHtml || '<p style="color:#64748b">Aucune entrée enregistrée pour cette période.</p>'}
-    <script>setTimeout(()=>window.print(),450)<\/script>
-  </body></html>`;
-
-  const w = window.open("", "_blank");
-  if (w) {
-    w.document.write(html);
-    w.document.close();
-  } else {
-    dl(new Blob([html], { type: "text/html;charset=utf-8" }), `Rapport_Synthese_${slug(dashState.src === "cnd" ? "CND" : S.title)}_${mode === "day" ? dashState.day : ws}.html`);
-    showToast("Rapport téléchargé : ouvrez-le puis Imprimer ▸ PDF");
-  }
-}
-
-$("dashXlsxDayBtn").onclick = () => buildSyntheseXlsx("day");
-$("dashPdfDayBtn").onclick = () => buildSynthesePdf("day");
-$("dashPdfBtn").onclick = () => buildSynthesePdf("week");
-$("dashXlsxBtn").onclick = () => buildSyntheseXlsx("week");
-function runWithSelectedExportWeek(fn) {
-  const prevWeek = dashState.week;
-  const prevDay = dashState.day;
-  const prevSel = new Set(dashState.selectedWeeks || []);
-  const ws = wkStartIso(S.cur || today());
-  dashState.day = S.cur || today();
-  dashState.week = ws;
-  dashState.selectedWeeks = new Set([ws]);
-  try { fn(); } finally {
-    dashState.week = prevWeek;
-    dashState.day = prevDay;
-    dashState.selectedWeeks = prevSel;
-  }
-}
-if ($("xSynth")) $("xSynth").onclick = () => runWithSelectedExportWeek(() => buildSyntheseXlsx("week"));
-$("rpBtn").onclick = () => runWithSelectedExportWeek(() => buildSynthesePdf("week"));
-if ($("dashPseTblScope")) {
-  $("dashPseTblScope").onclick = e => {
-    const b = e.target.closest("button[data-pt]");
-    if (!b) return;
-    dashState.pseTblScope = b.dataset.pt;
-    $("dashPseTblScope").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
-    renderDashboard();
-  };
-}
-if ($("dashChkAll")) $("dashChkAll").onchange = e => {
-  const on = e.target.checked;
-  document.querySelectorAll(".dash-wk-chk").forEach(cb => {
-    cb.checked = on;
-    if (on) dashState.selectedWeeks.add(cb.dataset.ws);
-    else dashState.selectedWeeks.delete(cb.dataset.ws);
-  });
-};
-
-
-/* ===== Ultra-HD PNG Chart Exporter (3x Crisp Resolution) ===== */
-function renderChartHiResDataUrl(canvasId, title, subtitle) {
-  const src = $(canvasId);
-  if (!src || !src.width || !src.height) return null;
-  const scale = 3;
-  const pad = 28 * scale;
-  const hdrH = 66 * scale;
-  const w = Math.max(src.width * 2, 1600);
-  const ratio = src.height / src.width;
-  const chW = w - pad * 2;
-  const chH = Math.round(chW * ratio);
-  const h = hdrH + chH + pad;
-
-  const out = document.createElement("canvas");
-  out.width = w;
-  out.height = h;
-  const ctx = out.getContext("2d");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, w, h);
-
-  // Clean header bar
-  ctx.fillStyle = "#0b1f3a";
-  ctx.fillRect(0, 0, w, hdrH);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `bold ${22 * scale}px Arial, sans-serif`;
-  ctx.textBaseline = "middle";
-  ctx.fillText(title, pad, hdrH * 0.40);
-  if (subtitle) {
-    ctx.fillStyle = "#d3e2f1";
-    ctx.font = `600 ${13 * scale}px Arial, sans-serif`;
-    ctx.fillText(subtitle, pad, hdrH * 0.76);
-  }
-  ctx.drawImage(src, pad, hdrH + pad * 0.35, chW, chH);
-  return out;
-}
-
-function downloadAllChartsHD() {
-  const prevAnim = (typeof Chart === "function" && Chart.defaults) ? Chart.defaults.animation : undefined;
-  const prevTheme = document.documentElement.getAttribute("data-theme");
-  // Force crisp light background for printable ultra-HD export
-  document.documentElement.setAttribute("data-theme", "light");
-  EXPORT_CRISP_MODE = true;
-  if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
-  renderDashboard();
-
-  const selWs = dashState.week || getWeekStartIso(dashState.day || today());
-  const wkInfo = getIsoWeekInfo(selWs);
-  const uepTxt = dashState.uep || "Toutes UEP";
-  const periodSub = `${wkInfo.label}  |  Jour : ${fmt(dashState.day)}  |  ${uepTxt}`;
-
-  const items = [
-    { id: "chUepTotal", title: "Défauts par UEP" },
-    { id: "chPseDetail", title: "Détail par entrée — Nature & quantité PSE" },
-    { id: "chNatureWeek", title: "Nature des défauts — Semaine" },
-    { id: "chWeekTrend", title: "Évolution de la semaine par UEP" }
-  ];
-
-  // Create ultra-HD 2-column poster canvas (2400px wide) — clean executive layout (3 essential charts)
-  const W = 2400, GAP = 36, PAD = 48, HDR = 128, CARD_H = 660, FULL_H = 720;
-  const colW = (W - PAD * 2 - GAP) / 2;
-  const rows = [
-    [items[0], items[1]],
-    [items[2], items[3]]
-  ];
-  const totalH = HDR + PAD + rows.reduce((a, r) => a + (r.length === 1 ? FULL_H : CARD_H) + GAP, 0) + PAD;
-  const board = document.createElement("canvas");
-  board.width = W; board.height = totalH;
-  const ctx = board.getContext("2d");
-  ctx.fillStyle = "#f1f5f9";
-  ctx.fillRect(0, 0, W, totalH);
-
-  // Poster top banner
-  ctx.fillStyle = "#0b1f3a";
-  ctx.fillRect(0, 0, W, HDR);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 46px Arial, sans-serif";
-  ctx.textBaseline = "middle";
-  ctx.fillText(("SYNTHÈSE — " + (dashState.src === "cnd" ? "DÉFAUTS CND" : S.title)).toUpperCase(), PAD, 48);
-  ctx.fillStyle = "#d3e2f1";
-  ctx.font = "bold 26px Arial, sans-serif";
-  ctx.fillText(periodSub, PAD, 94);
-
-  let y = HDR + PAD;
-  rows.forEach(row => {
-    const h = row.length === 1 ? FULL_H : CARD_H;
-    row.forEach((it, ci) => {
-      const cw = row.length === 1 ? (W - PAD * 2) : colW;
-      const x = PAD + ci * (colW + GAP);
-      // White rounded card
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#cbd5e1";
-      ctx.lineWidth = 2;
-      ctx.fillRect(x, y, cw, h);
-      ctx.strokeRect(x, y, cw, h);
-      // Card title
-      ctx.fillStyle = "#0b1f3a";
-      ctx.font = "bold 28px Arial, sans-serif";
-      ctx.fillText(it.title, x + 26, y + 36);
-      // Chart image
-      const src = $(it.id);
-      if (src && src.width && src.height) {
-        const innerW = cw - 40, innerH = h - 76;
-        const scale = Math.min(innerW / src.width, innerH / src.height);
-        const dw = src.width * scale, dh = src.height * scale;
-        ctx.drawImage(src, x + 20 + (innerW - dw) / 2, y + 60 + (innerH - dh) / 2, dw, dh);
-      }
-    });
-    y += h + GAP;
-  });
-
-  // Restore theme & animation
-  EXPORT_CRISP_MODE = false;
-  if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
-  else document.documentElement.removeAttribute("data-theme");
-  if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
-  renderDashboard();
-
-  board.toBlob(blob => {
-    if (blob) {
-      dl(blob, `Graphiques_HD_${slug(dashState.src === "cnd" ? "CND" : S.title)}_${wkInfo.label.replace(/[^A-Za-z0-9]/g, "")}.png`);
-      showToast("Images HD téléchargées ✔");
-    }
-  }, "image/png");
-}
-
-// Add individual "⬇ HD" button inside each chart card header
-function attachChartHdButtons() {
-  const map = [
-    ["chUepTotal", "Défauts par UEP"],
-    ["chNatureWeek", "Nature des défauts — Semaine"],
-    ["chWeekTrend", "Évolution de la semaine par UEP"],
-    ["chPseDetail", "Détail par entrée — Nature & quantité PSE"]
-  ];
-  map.forEach(([cid, ttl]) => {
-    const cv = $(cid);
-    if (!cv) return;
-    const card = cv.closest(".card");
-    const hd = card && card.querySelector(".dash-chart-hd");
-    if (!hd || hd.querySelector(`[data-hd="${cid}"]`)) return;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "dash-btn";
-    b.dataset.hd = cid;
-    b.textContent = "⬇ HD";
-    b.title = "Télécharger PNG HD";
-    b.style.cssText = "padding:4px 9px;font-size:11px;flex:none";
-    b.onclick = () => {
-      const prevTheme = document.documentElement.getAttribute("data-theme");
-      const prevAnim = (typeof Chart === "function" && Chart.defaults) ? Chart.defaults.animation : undefined;
-      document.documentElement.setAttribute("data-theme", "light");
-      EXPORT_CRISP_MODE = true;
-      if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
-      renderDashboard();
-      const selWs = dashState.week || getWeekStartIso(dashState.day || today());
-      const sub = `${getIsoWeekInfo(selWs).label} · ${fmt(dashState.day)}`;
-      const instMap = { chUepTotal: chUepTotalInst, chNatureWeek: chNatureWeekInst, chWeekTrend: chWeekTrendInst, chPseDetail: chPseDetailInst };
-      const c = instMap[cid] ? renderChartHiResDataUrl(cid, ttl, sub) : null;
-      EXPORT_CRISP_MODE = false;
-      if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
-      else document.documentElement.removeAttribute("data-theme");
-      if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
-      renderDashboard();
-      if (!c) { showToast("Aucune donnée à exporter pour ce graphique."); return; }
-      c.toBlob(blob => {
-        if (blob) { dl(blob, `${cid}_HD_${today()}.png`); showToast("Image HD téléchargée ✔"); }
-      }, "image/png");
-    };
-    hd.appendChild(b);
-  });
-}
-$("dashHdBtn").onclick = downloadAllChartsHD;
-attachChartHdButtons();
-
-/* ===== Week / Day Card Navigator ===== */
-const _wkDaysFr = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-const _wkFetchedKeys = new Set();
-
-function wkIsoToDate(iso) {
-  const parts = String(iso || today()).split("-").map(Number);
-  return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
-}
-function wkDateToIso(dt) {
-  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
-}
-function wkStartIso(iso) {
-  const d = wkIsoToDate(iso);
-  const dow = d.getDay();
-  const diff = dow === 0 ? -6 : 1 - dow;
-  d.setDate(d.getDate() + diff);
-  return wkDateToIso(d);
-}
-function wkDates(ws) {
-  const s = wkIsoToDate(ws);
-  const out = [];
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
-    out.push(wkDateToIso(d));
-  }
-  return out;
-}
-function wkShiftIso(iso, deltaDays) {
-  const d = wkIsoToDate(iso);
-  d.setDate(d.getDate() + deltaDays);
-  return wkDateToIso(d);
-}
-
-function buildWeekNavHTML(selectedIso, getCountFn) {
-  const ws = wkStartIso(selectedIso || today());
-  const dates = wkDates(ws);
-  const td = today();
-  const daysHtml = dates.map((iso, i) => {
-    const cnt = Number(getCountFn(iso) || 0);
-    const cls = ["wk-day"];
-    if (iso === selectedIso) cls.push("active");
-    if (iso === td) cls.push("today");
-    if (cnt > 0) cls.push("has-data");
-    return `<button type="button" class="${cls.join(" ")}" data-iso="${iso}" aria-pressed="${iso === selectedIso ? "true" : "false"}" aria-label="${_wkDaysFr[i]} ${iso}">
-      <span class="wk-d-name">${_wkDaysFr[i]}</span>
-      <span class="wk-d-num">${Number(iso.slice(8, 10))}</span>
-      <span class="wk-d-cnt">${cnt > 0 ? cnt : "-"}</span>
-    </button>`;
-  }).join("");
-  return `<div class="wk-nav-top">
-    <button type="button" class="wk-nav-btn" data-wk-step="-7" aria-label="Semaine précédente">◀ Sem. préc.</button>
-    <div class="wk-nav-range"><span>${dates[0]}</span><span>→ ${dates[6]}</span></div>
-    <button type="button" class="wk-nav-btn" data-wk-step="7" aria-label="Semaine suivante">Sem. suiv. ▶</button>
-  </div>
-  <div class="wk-nav-days">${daysHtml}</div>`;
-}
-
-function bindWeekNavEvents(containerId, onSelectIso, onShiftWeek) {
-  const el = $(containerId);
-  if (!el || el.dataset.wkBound) return;
-  el.dataset.wkBound = "1";
-  el.addEventListener("click", e => {
-    const stepBtn = e.target.closest("[data-wk-step]");
-    if (stepBtn) {
-      onShiftWeek(Number(stepBtn.dataset.wkStep));
-      return;
-    }
-    const dayBtn = e.target.closest(".wk-day[data-iso]");
-    if (dayBtn) {
-      onSelectIso(dayBtn.dataset.iso);
-    }
-  });
-  let sx = 0, sy = 0;
-  el.addEventListener("touchstart", e => {
-    if (!e.touches || !e.touches.length) return;
-    sx = e.touches[0].clientX;
-    sy = e.touches[0].clientY;
-  }, { passive: true });
-  el.addEventListener("touchend", e => {
-    if (!e.changedTouches || !e.changedTouches.length) return;
-    const dx = e.changedTouches[0].clientX - sx;
-    const dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      onShiftWeek(dx < 0 ? 7 : -7);
-    }
-  }, { passive: true });
-}
-
-function renderEcartsWeekNav() {
-  const el = $("ecartsWkNav");
-  if (!el) return;
-  const curIso = S.cur || today();
-  const ws = wkStartIso(curIso);
-  const fetchKey = slug(S.title) + "|" + ws;
-  if (cleanFbBase(S.fbUrl) && !_wkFetchedKeys.has(fetchKey)) {
-    _wkFetchedKeys.add(fetchKey);
-    fetchCloudDaysBatch(wkDates(ws), S.title).catch(() => {});
-  }
-  el.innerHTML = buildWeekNavHTML(curIso, iso => {
-    const arr = (D() && D()[iso]) ? D()[iso] : [];
-    return arr.length;
-  });
-}
-
-function renderDashWeekNav() {
-  const el = $("dashWkNav");
-  if (!el) return;
-  const curIso = dashState.day || today();
-  const recs = getDashRecords(dashState.src).filter(r => !dashState.uep || r.uep === dashState.uep);
-  const countByDate = {};
-  recs.forEach(r => { countByDate[r.date] = (countByDate[r.date] || 0) + r.count; });
-  el.innerHTML = buildWeekNavHTML(curIso, iso => countByDate[iso] || 0);
-}
-
-bindWeekNavEvents("ecartsWkNav",
-  iso => {
-    S.cur = iso;
-    connectCloudStream();
-    render();
-  },
-  delta => {
-    S.cur = wkShiftIso(S.cur || today(), delta);
-    connectCloudStream();
-    render();
-  }
-);
-
-bindWeekNavEvents("dashWkNav",
-  iso => {
-    dashState.day = iso;
-    dashState.week = wkStartIso(iso);
-    syncDashCloud();
-    renderDashboard();
-  },
-  delta => {
-    const nextIso = wkShiftIso(dashState.day || today(), delta);
-    dashState.day = nextIso;
-    dashState.week = wkStartIso(nextIso);
-    syncDashCloud();
-    renderDashboard();
-  }
-);
-
-const _renderForWkNav = render;
-render = function () {
-  _renderForWkNav.apply(this, arguments);
-  renderEcartsWeekNav();
-};
-const _renderDashForWkNav = renderDashboard;
-renderDashboard = function () {
-  _renderDashForWkNav.apply(this, arguments);
-  renderDashWeekNav();
-};
-renderEcartsWeekNav();
-renderDashWeekNav();
-
-let exportScope = "day";
-
-function getExportTargetRows() {
-  const curIso = S.cur || today();
-  if (exportScope === "week") {
-    const dates = wkDates(wkStartIso(curIso));
-    const all = [];
-    dates.forEach(d => {
-      ((D() && D()[d]) || []).map(normalizeRow).forEach(r => {
-        if (!isRemovedUep(r.uep) && (S.statusView === "ALL" || r.status === S.statusView) && (S.uepView === "ALL" || r.uep === S.uepView)) {
-          all.push(Object.assign({}, r, { _date: d }));
-        }
-      });
-    });
-    return all;
-  }
-  return getVisibleRows();
-}
-
-function renderExportWeekNav() {
-  const el = $("exportWkNav");
-  if (!el) return;
-  const curIso = S.cur || today();
-  const ws = wkStartIso(curIso);
-  const dates = wkDates(ws);
-  const info = getIsoWeekInfo(ws);
-  const fetchKey = slug(S.title) + "|" + ws;
-  if (cleanFbBase(S.fbUrl) && !_wkFetchedKeys.has(fetchKey)) {
-    _wkFetchedKeys.add(fetchKey);
-    fetchCloudDaysBatch(dates, S.title).catch(() => {});
-  }
-  el.innerHTML = buildWeekNavHTML(curIso, iso => {
-    const arr = (D() && D()[iso]) ? D()[iso] : [];
-    return arr.filter(r => !isRemovedUep(r.uep)).length;
-  });
-  if ($("expDt") && document.activeElement !== $("expDt")) $("expDt").value = curIso;
-  document.querySelectorAll("#expScope button").forEach(b => b.classList.toggle("active", b.dataset.es === exportScope));
-  const wkRange = `${fmtShort(dates[0])} → ${fmtShort(dates[6])}`;
-  if ($("expWkMetaTxt")) {
-    $("expWkMetaTxt").innerHTML = exportScope === "week"
-      ? `Semaine sélectionnée : <b>${esc(info.label)}</b> (${wkRange})`
-      : `Jour sélectionné : <b>${fmt(curIso)}</b> · ${esc(info.label)}`;
-  }
-  const xDaySub = $("xDay") && $("xDay").querySelector("span");
-  if (xDaySub) xDaySub.textContent = exportScope === "week"
-    ? `Excel Synthèse · ${info.label} (${wkRange})`
-    : `Feuille du ${fmt(curIso)} avec photos`;
-  const rpSub = $("rpBtn") && $("rpBtn").querySelector("span");
-  if (rpSub) rpSub.textContent = exportScope === "week"
-    ? `Rapport PDF · ${info.label} (${wkRange})`
-    : `Rapport PDF du ${fmt(curIso)}`;
-  const shareSub = $("share") && $("share").querySelector("span");
-  if (shareSub) shareSub.textContent = exportScope === "week"
-    ? `Tableau de la semaine ${info.label} en image`
-    : `Tableau du ${fmt(curIso)} en image`;
-  if ($("pvTitle")) $("pvTitle").textContent = exportScope === "week"
-    ? `Aperçu — Semaine ${info.label} (${wkRange})`
-    : `Aperçu — ${fmt(curIso)}`;
-  if ($("clr")) $("clr").style.display = exportScope === "day" ? "" : "none";
-  if (currentTab === "export") preview(getExportTargetRows());
-}
-
-if ($("expScope")) $("expScope").addEventListener("click", e => {
-  const b = e.target.closest("button[data-es]");
-  if (!b) return;
-  exportScope = b.dataset.es;
-  renderExportWeekNav();
-});
-
-// Wire the 3 simplified export buttons to respect exportScope ("day" | "week")
-if ($("xDay")) $("xDay").onclick = () => {
-  if (exportScope === "week") {
-    runWithSelectedExportWeek(() => buildSyntheseXlsx("week"));
-    return;
-  }
-  const R = clean(getVisibleRows());
-  if (!R.length) { showToast("Aucun écart à exporter."); return; }
-  dl(buildXlsx([[S.cur, R]], S.title), `${slug(S.title)}_${S.cur}.xlsx`);
-  showToast("Excel téléchargé !");
-};
-
-if ($("rpBtn")) $("rpBtn").onclick = () => {
-  runWithSelectedExportWeek(() => buildSynthesePdf(exportScope === "week" ? "week" : "day"));
-};
-
-if ($("share")) $("share").onclick = async () => {
-  const R = clean(getExportTargetRows());
-  if (!R.length) { showToast("Aucun écart à envoyer."); return; }
-  const curIso = S.cur || today();
-  const ws = wkStartIso(curIso);
-  const info = getIsoWeekInfo(ws);
-  const dates = wkDates(ws);
-  const imgTitle = exportScope === "week" ? `${S.title} (${info.label})` : S.title;
-  const fileName = exportScope === "week"
-    ? `${slug(S.title)}_${info.label.replace(/[^A-Za-z0-9]/g, "")}.png`
-    : `${slug(S.title)}_${curIso}.png`;
-  const imgDate = exportScope === "week" ? dates[0] : curIso;
-  const b = await makePNG(imgDate, R, imgTitle);
-  const f = new File([b], fileName, { type: "image/png" });
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [f] })) {
-      await navigator.share({ files: [f], title: imgTitle });
-      return;
-    }
-  } catch (e) { if (e && e.name === "AbortError") return; }
-  dl(b, f.name);
-  showToast("Image téléchargée (partagez-la sur WhatsApp) ✔");
-};
-
-bindWeekNavEvents("exportWkNav",
-  iso => {
-    S.cur = iso;
-    dashState.day = iso;
-    dashState.week = wkStartIso(iso);
-    connectCloudStream();
-    render();
-    renderExportWeekNav();
-  },
-  delta => {
-    const nextIso = wkShiftIso(S.cur || today(), delta);
-    S.cur = nextIso;
-    dashState.day = nextIso;
-    dashState.week = wkStartIso(nextIso);
-    connectCloudStream();
-    render();
-    renderExportWeekNav();
-  }
-);
-
-if ($("expDt")) $("expDt").onchange = () => {
-  if (!$("expDt").value) return;
-  S.cur = $("expDt").value;
-  dashState.day = S.cur;
-  dashState.week = wkStartIso(S.cur);
-  connectCloudStream();
-  render();
-  renderExportWeekNav();
-};
-if ($("expGoToday")) $("expGoToday").onclick = () => {
-  S.cur = today();
-  dashState.day = S.cur;
-  dashState.week = wkStartIso(S.cur);
-  connectCloudStream();
-  render();
-  renderExportWeekNav();
-};
-
-const _renderForExpWkNav = render;
-render = function () {
-  _renderForExpWkNav.apply(this, arguments);
-  renderExportWeekNav();
-};
-renderExportWeekNav();
-
-
 paintTheme();
 </script>
 </body>
