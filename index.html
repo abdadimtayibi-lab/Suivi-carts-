@@ -500,6 +500,29 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
 }
 .exp-wk-meta button:hover{background:rgba(255,255,255,.16)}
 
+
+.exp-scope{
+  display:inline-flex;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+  border-radius:999px;padding:3px;gap:2px;
+}
+.exp-scope button{
+  border:0;background:transparent;color:#cbd5e1;padding:6px 14px;border-radius:999px;
+  font-size:12.5px;font-weight:800;cursor:pointer;transition:.15s;
+}
+.exp-scope button.active{background:#2d68f0;color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.4)}
+.exp-wk-summary{font-size:12px;color:#cbd5e1;font-weight:700;text-align:center;margin-top:2px}
+.exp-wk-summary b{color:#fff}
+.exp-grid-clean{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+@media(min-width:600px){.exp-grid-clean{grid-template-columns:repeat(2,1fr)}}
+.exp-card.wa{
+  background:linear-gradient(135deg,#059669 0%,#10b981 100%);
+  color:#fff;border-color:transparent;
+}
+.exp-card.pdf{
+  background:linear-gradient(135deg,#0f172a 0%,#334155 100%);
+  color:#fff;border-color:transparent;
+}
+
 </style>
 </head>
 <body>
@@ -762,50 +785,40 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
     <div class="wk-nav exp-wk-card" aria-label="Sélection du jour et de la semaine à exporter">
       <div id="exportWkNav"></div>
       <div class="exp-wk-meta">
-        <span id="expWkMetaTxt">Jour : <b>—</b></span>
+        <div class="exp-scope" id="expScope" role="group" aria-label="Période à exporter">
+          <button type="button" data-es="day" class="active">Jour</button>
+          <button type="button" data-es="week">Semaine</button>
+        </div>
         <div class="exp-wk-meta-acts">
           <input id="expDt" type="date" aria-label="Choisir une date à exporter">
           <button id="expGoToday" type="button">Aujourd'hui</button>
         </div>
       </div>
+      <div id="expWkMetaTxt" class="exp-wk-summary">Jour : <b>—</b></div>
     </div>
-    <div class="card" id="statsCard">
-      <div style="font-weight:800;font-size:15px;margin-bottom:10px">📊 Statistiques — tous les jours</div>
-      <div id="statsBody"></div>
-    </div>
-    <div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <div style="flex:1 1 100%;font-weight:800;font-size:15px">💾 Sauvegarde des données</div>
-      <button id="bkExp" class="btn-prim" type="button" style="flex:1;padding:10px">Sauvegarder (.json)</button>
-      <button id="bkImp" class="btn-prim" type="button" style="flex:1;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">Restaurer</button>
-      <input id="bkFile" type="file" accept="application/json,.json" hidden>
-      <button id="rpBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px">📄 Rapport hebdomadaire (PDF)</button>
-      <button id="pinBtn" class="btn-prim" type="button" style="flex:1 1 100%;padding:10px;background:var(--surface2);color:var(--tx);border:1px solid var(--bd)">🔒 Code superviseur</button>
-    </div>
-    <div class="exp-grid">
+
+    <div class="exp-grid-clean">
       <button id="xDay" class="exp-card prim" type="button">
-        <b>📥 Télécharger Excel (.xlsx)</b>
-        <span>Feuille du jour sélectionné avec photos intégrées</span>
+        <b>📊 Télécharger Excel (.xlsx)</b>
+        <span>Feuille du jour sélectionné</span>
       </button>
-      <button id="xSynth" class="exp-card" type="button">
-        <b>📊 Excel Synthèse + Graphiques</b>
-        <span>Feuille Synthèse avec graphiques Pareto + données de la semaine</span>
+      <button id="rpBtn" class="exp-card pdf" type="button">
+        <b>📄 Télécharger PDF</b>
+        <span>Rapport du jour sélectionné</span>
+      </button>
+      <button id="share" class="exp-card wa" type="button">
+        <b>💬 Envoyer l'image (WhatsApp)</b>
+        <span>Tableau du jour sélectionné en image</span>
       </button>
       <button id="xAll" class="exp-card" type="button">
         <b>📚 Excel Multi-Jours</b>
         <span>Tous les jours enregistrés (1 feuille / jour)</span>
       </button>
-      <button id="share" class="exp-card" type="button">
-        <b>📤 Partager Image</b>
-        <span>Envoyer le tableau du jour en image (WhatsApp...)</span>
-      </button>
-      <button id="png" class="exp-card" type="button">
-        <b>🖼 Enregistrer Image PNG</b>
-        <span>Télécharger le tableau du jour sur l'appareil</span>
-      </button>
     </div>
+
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <b id="pvTitle">Aperçu du tableau du jour</b>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+        <b id="pvTitle">Aperçu</b>
         <button id="clr" type="button" style="padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--ko-bg);color:var(--ko);font-weight:700;font-size:12px;cursor:pointer">🗑 Vider ce jour</button>
       </div>
       <div id="pv" style="overflow-x:auto"></div>
@@ -1671,7 +1684,7 @@ function buildXlsx(daysList, title) {
 function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
 const clean = R => R.filter(r => r.uep || r.nature || r.photo || (r.actions && r.actions.length));
 $("xDay").onclick = () => { const R = clean(getVisibleRows()); if (!R.length) { showToast("Aucun écart à exporter."); return; } dl(buildXlsx([[S.cur, R]], S.title), `${slug(S.title)}_${S.cur}.xlsx`); showToast("Excel téléchargé !"); };
-$("xAll").onclick = () => { const L = Object.keys(D()).sort().map(d => [d, clean(D()[d])]).filter(x => x[1].length); if (!L.length) { showToast("Aucun écart enregistré."); return; } dl(buildXlsx(L, S.title), slug(S.title) + "_tous_les_jours.xlsx"); showToast("Excel multi-jours téléchargé !"); };
+if ($("xAll")) $("xAll").onclick = () => { const L = Object.keys(D()).sort().map(d => [d, clean(D()[d])]).filter(x => x[1].length); if (!L.length) { showToast("Aucun écart enregistré."); return; } dl(buildXlsx(L, S.title), slug(S.title) + "_tous_les_jours.xlsx"); showToast("Excel multi-jours téléchargé !"); };
 
 function wrapT(ctx, text, maxW) {
   const out = []; String(text || "").split("\n").forEach(par => { let line = ""; par.split(/\s+/).forEach(w => { const t = line ? line + " " + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }); out.push(line); }); return out;
@@ -1706,7 +1719,7 @@ async function makePNG(iso, R, title) {
   });
   return new Promise(r => cv.toBlob(r, "image/png"));
 }
-$("png").onclick = async () => { const R = clean(getVisibleRows()); if (!R.length) { showToast("Aucun écart à exporter."); return; } dl(await makePNG(S.cur, R, S.title), slug(S.title) + "_" + S.cur + ".png"); };
+if ($("png")) $("png").onclick = async () => { const R = clean(getVisibleRows()); if (!R.length) { showToast("Aucun écart à exporter."); return; } dl(await makePNG(S.cur, R, S.title), slug(S.title) + "_" + S.cur + ".png"); };
 $("share").onclick = async () => {
   const R = clean(getVisibleRows()); if (!R.length) { showToast("Aucun écart à exporter."); return; }
   const b = await makePNG(S.cur, R, S.title), f = new File([b], slug(S.title) + "_" + S.cur + ".png", { type: "image/png" });
@@ -1884,14 +1897,14 @@ function renderExtras() {
     const cnt = {}; rows.forEach(r => { if (r.uep) cnt[r.uep] = (cnt[r.uep] || 0) + (+r.nb || 1); });
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = top.length ? top[0][1] : 1;
     const tra = rows.filter(r => r.status === "Traité").length, cas = rows.reduce((a, r) => a + (+r.nb || 0), 0);
-    $("statsBody").innerHTML = rows.length ? `<div class="stat-k"><div><strong>${rows.length}</strong><span>Écarts</span></div><div><strong>${cas}</strong><span>Cas</span></div><div><strong>${Math.round(tra / rows.length * 100)}%</strong><span>Résolus</span></div></div><div style="font-size:12px;color:var(--mut);font-weight:700;margin:8px 0 2px">Top zones / UEP</div>` + top.map(([k, v]) => `<div class="stat-row"><b>${esc(k)}</b><div class="stat-bar"><i style="width:${Math.max(6, v / mx * 100)}%"></i></div><span class="stat-n">${v}</span></div>`).join("") : '<div style="color:var(--mut);font-size:13px">Aucune donnée pour ce suivi.</div>';
+    if ($("statsBody")) $("statsBody").innerHTML = rows.length ? `<div class="stat-k"><div><strong>${rows.length}</strong><span>Écarts</span></div><div><strong>${cas}</strong><span>Cas</span></div><div><strong>${Math.round(tra / rows.length * 100)}%</strong><span>Résolus</span></div></div><div style="font-size:12px;color:var(--mut);font-weight:700;margin:8px 0 2px">Top zones / UEP</div>` + top.map(([k, v]) => `<div class="stat-row"><b>${esc(k)}</b><div class="stat-bar"><i style="width:${Math.max(6, v / mx * 100)}%"></i></div><span class="stat-n">${v}</span></div>`).join("") : '<div style="color:var(--mut);font-size:13px">Aucune donnée pour ce suivi.</div>';
   } catch (e) {}
 }
 const _render = render;
 render = function () { _render.apply(this, arguments); renderExtras(); };
-$("bkExp").onclick = () => { dl(new Blob([JSON.stringify({ app: "suivi-qualite", v: 1, at: new Date().toISOString(), data: S.data, titles: S.titles })], { type: "application/json" }), "sauvegarde_suivi_" + today() + ".json"); showToast("Sauvegarde téléchargée ✔"); };
-$("bkImp").onclick = () => $("bkFile").click();
-$("bkFile").onchange = async e => {
+if ($("bkExp")) $("bkExp").onclick = () => { dl(new Blob([JSON.stringify({ app: "suivi-qualite", v: 1, at: new Date().toISOString(), data: S.data, titles: S.titles })], { type: "application/json" }), "sauvegarde_suivi_" + today() + ".json"); showToast("Sauvegarde téléchargée ✔"); };
+if ($("bkImp") && $("bkFile")) $("bkImp").onclick = () => $("bkFile").click();
+if ($("bkFile")) $("bkFile").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
     const j = JSON.parse(await f.text());
@@ -1972,16 +1985,15 @@ async function checkPin() {
   showToast("Code incorrect."); return false;
 }
 askDialog = async function (o) { if (o && o.danger && pinGet() && !await checkPin()) return o.hasInput ? null : false; return _ask(o); };
-const _xAll = $("xAll").onclick;
-$("xAll").onclick = async () => { if (await checkPin()) _xAll(); };
-$("pinBtn").onclick = async () => {
+if ($("xAll")) { const _xAll = $("xAll").onclick; $("xAll").onclick = async () => { if (await checkPin()) _xAll(); }; }
+if ($("pinBtn")) $("pinBtn").onclick = async () => {
   if (!await checkPin()) return;
   const v = await _ask({ title: "Code superviseur", msg: "Nouveau code (4 chiffres ou plus). Laisser vide pour désactiver.", hasInput: true, inputType: "password" });
   if (v === null) return;
   try { if (!v) { localStorage.removeItem("suivi_pin"); showToast("Code désactivé."); } else if (v.length < 4) showToast("Minimum 4 caractères."); else { localStorage.setItem("suivi_pin", await sha(v)); showToast("Code activé 🔒"); } } catch (e) {}
 };
 
-$("rpBtn").onclick = () => {
+if ($("rpBtn")) $("rpBtn").onclick = () => {
   const days = [], p = n => String(n).padStart(2, "0"); for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate())); }
   const rows = []; days.forEach(d => (D()[d] || []).forEach(r => rows.push(Object.assign({ d }, normalizeRow(r)))));
   if (!rows.length) { showToast("Aucun écart sur les 7 derniers jours."); return; }
@@ -3731,7 +3743,7 @@ function runWithSelectedExportWeek(fn) {
     dashState.selectedWeeks = prevSel;
   }
 }
-$("xSynth").onclick = () => runWithSelectedExportWeek(() => buildSyntheseXlsx("week"));
+if ($("xSynth")) $("xSynth").onclick = () => runWithSelectedExportWeek(() => buildSyntheseXlsx("week"));
 $("rpBtn").onclick = () => runWithSelectedExportWeek(() => buildSynthesePdf("week"));
 if ($("dashPseTblScope")) {
   $("dashPseTblScope").onclick = e => {
@@ -4081,6 +4093,25 @@ renderDashboard = function () {
 renderEcartsWeekNav();
 renderDashWeekNav();
 
+let exportScope = "day";
+
+function getExportTargetRows() {
+  const curIso = S.cur || today();
+  if (exportScope === "week") {
+    const dates = wkDates(wkStartIso(curIso));
+    const all = [];
+    dates.forEach(d => {
+      ((D() && D()[d]) || []).map(normalizeRow).forEach(r => {
+        if (!isRemovedUep(r.uep) && (S.statusView === "ALL" || r.status === S.statusView) && (S.uepView === "ALL" || r.uep === S.uepView)) {
+          all.push(Object.assign({}, r, { _date: d }));
+        }
+      });
+    });
+    return all;
+  }
+  return getVisibleRows();
+}
+
 function renderExportWeekNav() {
   const el = $("exportWkNav");
   if (!el) return;
@@ -4095,24 +4126,81 @@ function renderExportWeekNav() {
   }
   el.innerHTML = buildWeekNavHTML(curIso, iso => {
     const arr = (D() && D()[iso]) ? D()[iso] : [];
-    return arr.length;
+    return arr.filter(r => !isRemovedUep(r.uep)).length;
   });
   if ($("expDt") && document.activeElement !== $("expDt")) $("expDt").value = curIso;
+  document.querySelectorAll("#expScope button").forEach(b => b.classList.toggle("active", b.dataset.es === exportScope));
+  const wkRange = `${fmtShort(dates[0])} → ${fmtShort(dates[6])}`;
   if ($("expWkMetaTxt")) {
-    $("expWkMetaTxt").innerHTML = `Jour : <b>${fmt(curIso)}</b> · Semaine : <b>${esc(info.label)}</b>`;
+    $("expWkMetaTxt").innerHTML = exportScope === "week"
+      ? `Semaine sélectionnée : <b>${esc(info.label)}</b> (${wkRange})`
+      : `Jour sélectionné : <b>${fmt(curIso)}</b> · ${esc(info.label)}`;
   }
-  const wkRangeLbl = `${info.label} (${fmtShort(dates[0])} → ${fmtShort(dates[6])})`;
   const xDaySub = $("xDay") && $("xDay").querySelector("span");
-  if (xDaySub) xDaySub.textContent = `Feuille du ${fmt(curIso)} avec photos intégrées`;
-  const xSynthSub = $("xSynth") && $("xSynth").querySelector("span");
-  if (xSynthSub) xSynthSub.textContent = `Feuille Synthèse · ${wkRangeLbl}`;
-  if ($("rpBtn")) $("rpBtn").textContent = `📄 Rapport hebdomadaire (PDF) — ${info.label}`;
+  if (xDaySub) xDaySub.textContent = exportScope === "week"
+    ? `Excel Synthèse · ${info.label} (${wkRange})`
+    : `Feuille du ${fmt(curIso)} avec photos`;
+  const rpSub = $("rpBtn") && $("rpBtn").querySelector("span");
+  if (rpSub) rpSub.textContent = exportScope === "week"
+    ? `Rapport PDF · ${info.label} (${wkRange})`
+    : `Rapport PDF du ${fmt(curIso)}`;
   const shareSub = $("share") && $("share").querySelector("span");
-  if (shareSub) shareSub.textContent = `Tableau du ${fmt(curIso)} en image (WhatsApp...)`;
-  const pngSub = $("png") && $("png").querySelector("span");
-  if (pngSub) pngSub.textContent = `Télécharger le tableau du ${fmt(curIso)}`;
-  if ($("pvTitle")) $("pvTitle").textContent = `Aperçu du tableau — ${fmt(curIso)}`;
+  if (shareSub) shareSub.textContent = exportScope === "week"
+    ? `Tableau de la semaine ${info.label} en image`
+    : `Tableau du ${fmt(curIso)} en image`;
+  if ($("pvTitle")) $("pvTitle").textContent = exportScope === "week"
+    ? `Aperçu — Semaine ${info.label} (${wkRange})`
+    : `Aperçu — ${fmt(curIso)}`;
+  if ($("clr")) $("clr").style.display = exportScope === "day" ? "" : "none";
+  if (currentTab === "export") preview(getExportTargetRows());
 }
+
+if ($("expScope")) $("expScope").addEventListener("click", e => {
+  const b = e.target.closest("button[data-es]");
+  if (!b) return;
+  exportScope = b.dataset.es;
+  renderExportWeekNav();
+});
+
+// Wire the 3 simplified export buttons to respect exportScope ("day" | "week")
+if ($("xDay")) $("xDay").onclick = () => {
+  if (exportScope === "week") {
+    runWithSelectedExportWeek(() => buildSyntheseXlsx("week"));
+    return;
+  }
+  const R = clean(getVisibleRows());
+  if (!R.length) { showToast("Aucun écart à exporter."); return; }
+  dl(buildXlsx([[S.cur, R]], S.title), `${slug(S.title)}_${S.cur}.xlsx`);
+  showToast("Excel téléchargé !");
+};
+
+if ($("rpBtn")) $("rpBtn").onclick = () => {
+  runWithSelectedExportWeek(() => buildSynthesePdf(exportScope === "week" ? "week" : "day"));
+};
+
+if ($("share")) $("share").onclick = async () => {
+  const R = clean(getExportTargetRows());
+  if (!R.length) { showToast("Aucun écart à envoyer."); return; }
+  const curIso = S.cur || today();
+  const ws = wkStartIso(curIso);
+  const info = getIsoWeekInfo(ws);
+  const dates = wkDates(ws);
+  const imgTitle = exportScope === "week" ? `${S.title} (${info.label})` : S.title;
+  const fileName = exportScope === "week"
+    ? `${slug(S.title)}_${info.label.replace(/[^A-Za-z0-9]/g, "")}.png`
+    : `${slug(S.title)}_${curIso}.png`;
+  const imgDate = exportScope === "week" ? dates[0] : curIso;
+  const b = await makePNG(imgDate, R, imgTitle);
+  const f = new File([b], fileName, { type: "image/png" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: imgTitle });
+      return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  dl(b, f.name);
+  showToast("Image téléchargée (partagez-la sur WhatsApp) ✔");
+};
 
 bindWeekNavEvents("exportWkNav",
   iso => {
