@@ -481,6 +481,25 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
   .dash-filters-sub{grid-template-columns:1fr}
 }
 
+
+.exp-wk-card{margin-bottom:14px;box-shadow:0 12px 26px -8px rgba(11,31,58,.35)}
+.exp-wk-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding-top:8px;border-top:1px solid rgba(255,255,255,.10);font-size:12px;color:#cbd5e1;font-weight:700;
+}
+.exp-wk-meta b{color:#fff}
+.exp-wk-meta-acts{display:flex;align-items:center;gap:6px}
+.exp-wk-meta input[type="date"]{
+  width:auto;min-width:128px;padding:5px 8px;border-radius:10px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);
+  color:#fff;font-size:12px;font-weight:700;
+}
+.exp-wk-meta button{
+  padding:5px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.10);color:#fff;font-size:12px;font-weight:700;cursor:pointer;
+}
+.exp-wk-meta button:hover{background:rgba(255,255,255,.16)}
+
 </style>
 </head>
 <body>
@@ -740,6 +759,16 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
 
   <!-- TAB 3: EXPORT & APERÇU -->
   <section id="viewExport" class="hide">
+    <div class="wk-nav exp-wk-card" aria-label="Sélection du jour et de la semaine à exporter">
+      <div id="exportWkNav"></div>
+      <div class="exp-wk-meta">
+        <span id="expWkMetaTxt">Jour : <b>—</b></span>
+        <div class="exp-wk-meta-acts">
+          <input id="expDt" type="date" aria-label="Choisir une date à exporter">
+          <button id="expGoToday" type="button">Aujourd'hui</button>
+        </div>
+      </div>
+    </div>
     <div class="card" id="statsCard">
       <div style="font-weight:800;font-size:15px;margin-bottom:10px">📊 Statistiques — tous les jours</div>
       <div id="statsBody"></div>
@@ -776,7 +805,7 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
     </div>
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <b>Aperçu du tableau du jour</b>
+        <b id="pvTitle">Aperçu du tableau du jour</b>
         <button id="clr" type="button" style="padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--ko-bg);color:var(--ko);font-weight:700;font-size:12px;cursor:pointer">🗑 Vider ce jour</button>
       </div>
       <div id="pv" style="overflow-x:auto"></div>
@@ -1236,7 +1265,7 @@ function setTab(t) {
   $("add").classList.toggle("hide", t !== "ecarts");
   if (t === "dashboard") { if (typeof loadCnd === "function" && dashState.src === "cnd") loadCnd(); syncDashCloud(); renderDashboard(); }
   if (t === "cnd") loadCnd();
-  if (t === "export") preview(getVisibleRows());
+  if (t === "export") { if (typeof renderExportWeekNav === "function") renderExportWeekNav(); preview(getVisibleRows()); }
 }
 $("tabbar").addEventListener("click", e => {
   const b = e.target.closest(".tbtn");
@@ -3637,8 +3666,22 @@ $("dashXlsxDayBtn").onclick = () => buildSyntheseXlsx("day");
 $("dashPdfDayBtn").onclick = () => buildSynthesePdf("day");
 $("dashPdfBtn").onclick = () => buildSynthesePdf("week");
 $("dashXlsxBtn").onclick = () => buildSyntheseXlsx("week");
-$("xSynth").onclick = () => buildSyntheseXlsx("week");
-$("rpBtn").onclick = () => buildSynthesePdf("week");
+function runWithSelectedExportWeek(fn) {
+  const prevWeek = dashState.week;
+  const prevDay = dashState.day;
+  const prevSel = new Set(dashState.selectedWeeks || []);
+  const ws = wkStartIso(S.cur || today());
+  dashState.day = S.cur || today();
+  dashState.week = ws;
+  dashState.selectedWeeks = new Set([ws]);
+  try { fn(); } finally {
+    dashState.week = prevWeek;
+    dashState.day = prevDay;
+    dashState.selectedWeeks = prevSel;
+  }
+}
+$("xSynth").onclick = () => runWithSelectedExportWeek(() => buildSyntheseXlsx("week"));
+$("rpBtn").onclick = () => runWithSelectedExportWeek(() => buildSynthesePdf("week"));
 if ($("dashPseTblScope")) {
   $("dashPseTblScope").onclick = e => {
     const b = e.target.closest("button[data-pt]");
@@ -3985,6 +4028,85 @@ renderDashboard = function () {
 };
 renderEcartsWeekNav();
 renderDashWeekNav();
+
+function renderExportWeekNav() {
+  const el = $("exportWkNav");
+  if (!el) return;
+  const curIso = S.cur || today();
+  const ws = wkStartIso(curIso);
+  const dates = wkDates(ws);
+  const info = getIsoWeekInfo(ws);
+  const fetchKey = slug(S.title) + "|" + ws;
+  if (cleanFbBase(S.fbUrl) && !_wkFetchedKeys.has(fetchKey)) {
+    _wkFetchedKeys.add(fetchKey);
+    fetchCloudDaysBatch(dates, S.title).catch(() => {});
+  }
+  el.innerHTML = buildWeekNavHTML(curIso, iso => {
+    const arr = (D() && D()[iso]) ? D()[iso] : [];
+    return arr.length;
+  });
+  if ($("expDt") && document.activeElement !== $("expDt")) $("expDt").value = curIso;
+  if ($("expWkMetaTxt")) {
+    $("expWkMetaTxt").innerHTML = `Jour : <b>${fmt(curIso)}</b> · Semaine : <b>${esc(info.label)}</b>`;
+  }
+  const wkRangeLbl = `${info.label} (${fmtShort(dates[0])} → ${fmtShort(dates[6])})`;
+  const xDaySub = $("xDay") && $("xDay").querySelector("span");
+  if (xDaySub) xDaySub.textContent = `Feuille du ${fmt(curIso)} avec photos intégrées`;
+  const xSynthSub = $("xSynth") && $("xSynth").querySelector("span");
+  if (xSynthSub) xSynthSub.textContent = `Feuille Synthèse · ${wkRangeLbl}`;
+  if ($("rpBtn")) $("rpBtn").textContent = `📄 Rapport hebdomadaire (PDF) — ${info.label}`;
+  const shareSub = $("share") && $("share").querySelector("span");
+  if (shareSub) shareSub.textContent = `Tableau du ${fmt(curIso)} en image (WhatsApp...)`;
+  const pngSub = $("png") && $("png").querySelector("span");
+  if (pngSub) pngSub.textContent = `Télécharger le tableau du ${fmt(curIso)}`;
+  if ($("pvTitle")) $("pvTitle").textContent = `Aperçu du tableau — ${fmt(curIso)}`;
+}
+
+bindWeekNavEvents("exportWkNav",
+  iso => {
+    S.cur = iso;
+    dashState.day = iso;
+    dashState.week = wkStartIso(iso);
+    connectCloudStream();
+    render();
+    renderExportWeekNav();
+  },
+  delta => {
+    const nextIso = wkShiftIso(S.cur || today(), delta);
+    S.cur = nextIso;
+    dashState.day = nextIso;
+    dashState.week = wkStartIso(nextIso);
+    connectCloudStream();
+    render();
+    renderExportWeekNav();
+  }
+);
+
+if ($("expDt")) $("expDt").onchange = () => {
+  if (!$("expDt").value) return;
+  S.cur = $("expDt").value;
+  dashState.day = S.cur;
+  dashState.week = wkStartIso(S.cur);
+  connectCloudStream();
+  render();
+  renderExportWeekNav();
+};
+if ($("expGoToday")) $("expGoToday").onclick = () => {
+  S.cur = today();
+  dashState.day = S.cur;
+  dashState.week = wkStartIso(S.cur);
+  connectCloudStream();
+  render();
+  renderExportWeekNav();
+};
+
+const _renderForExpWkNav = render;
+render = function () {
+  _renderForExpWkNav.apply(this, arguments);
+  renderExportWeekNav();
+};
+renderExportWeekNav();
+
 
 paintTheme();
 </script>
