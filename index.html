@@ -380,6 +380,107 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
 .uep-zone-row:last-child{border-bottom:0}
 .uep-zone-meta{color:var(--mut);font-size:11.5px;margin-top:2px}
 
+
+/* ===== Week / Day Navigator (Card Strip) ===== */
+.wk-nav{
+  background:rgba(12,20,36,.88);
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:20px;
+  padding:13px;
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+  touch-action:pan-y;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.wk-nav-top{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:10px;
+}
+.wk-nav-btn{
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:16px;
+  color:#f8fafc;
+  padding:11px 14px;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:background .15s,border-color .15s,transform .12s;
+  white-space:nowrap;
+}
+.wk-nav-btn:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26)}
+.wk-nav-btn:active{transform:scale(.97)}
+.wk-nav-range{
+  text-align:center;
+  color:#f8fafc;
+  font-size:13px;
+  font-weight:800;
+  line-height:1.3;
+  font-variant-numeric:tabular-nums;
+  padding:0 4px;
+  white-space:nowrap;
+}
+.wk-nav-range span{display:block}
+.wk-nav-days{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:8px;
+}
+.wk-day{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:18px;
+  padding:11px 4px;
+  color:#f8fafc;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  transition:background .16s,border-color .16s,transform .12s,box-shadow .16s;
+  min-width:0;
+}
+.wk-day:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28)}
+.wk-day:active{transform:scale(.95)}
+.wk-day.today:not(.active){border-color:rgba(96,165,250,.72)}
+.wk-day.active{
+  background:#2d68f0;
+  border-color:#5a8ef8;
+  box-shadow:0 6px 18px rgba(37,99,235,.45);
+}
+.wk-d-name{font-size:12.5px;font-weight:700;opacity:.95;line-height:1.1}
+.wk-d-num{font-size:14px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.wk-d-cnt{font-size:12px;font-weight:700;opacity:.85;line-height:1.1;font-variant-numeric:tabular-nums}
+.wk-day.has-data:not(.active) .wk-d-cnt{color:#93c5fd;opacity:1;font-weight:800}
+.wk-day.active .wk-d-cnt{opacity:1}
+.hero-dates-sub{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hero-dates-sub input,.hero-dates-sub select{
+  flex:1;min-width:120px;background:rgba(255,255,255,.10);color:#fff;
+  border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:6px 10px;font-size:12.5px;font-weight:700;
+}
+.hero-dates-sub select option{color:#0f172a;background:#fff}
+.dash-filters-sub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:520px){
+  .wk-nav{padding:10px;border-radius:18px;gap:9px}
+  .wk-nav-top{gap:6px}
+  .wk-nav-btn{padding:10px 8px;font-size:12px;border-radius:13px}
+  .wk-nav-range{font-size:11.5px}
+  .wk-nav-days{gap:5px}
+  .wk-day{padding:9px 2px;border-radius:14px;gap:3px}
+  .wk-d-name{font-size:11px}
+  .wk-d-num{font-size:13px}
+  .wk-d-cnt{font-size:11px}
+  .dash-filters-sub{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -414,9 +515,11 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
           <button id="ttlEdit" class="ico-btn" type="button" title="Renommer">✎</button>
         </div>
       </div>
-      <div class="hero-dates">
+      <div id="ecartsWkNav" class="wk-nav" aria-label="Navigation par semaine et jour"></div>
+      <div class="hero-dates-sub">
         <input id="dt" type="date" aria-label="Date">
-        <select id="days" aria-label="Jours enregistrés"></select><button id="goToday" class="ico-btn" type="button" title="Aujourd'hui" aria-label="Aujourd'hui" style="width:auto;padding:0 12px;font-size:12px">Aujourd'hui</button>
+        <select id="days" aria-label="Jours enregistrés"></select>
+        <button id="goToday" class="ico-btn" type="button" title="Aujourd'hui" aria-label="Aujourd'hui" style="width:auto;height:34px;padding:0 12px;font-size:12px">Aujourd'hui</button>
       </div>
       <div class="hero-metrics" id="kpis"></div>
     </div>
@@ -511,11 +614,9 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
         </div>
         <button type="button" id="dashSyncBtn" class="ico-btn" title="Actualiser">🔄</button>
       </div>
-      <div class="dash-filters">
-        <label>
-          <span>Jour sélectionné</span>
-          <input id="dashDay" type="date" aria-label="Jour sélectionné">
-        </label>
+      <div id="dashWkNav" class="wk-nav" aria-label="Navigation par semaine et jour (Tableau de bord)"></div>
+      <div class="dash-filters dash-filters-sub">
+        <input id="dashDay" type="date" aria-label="Jour sélectionné" hidden>
         <label>
           <span>Semaine (Archive)</span>
           <select id="dashWeek" aria-label="Semaine"></select>
@@ -583,6 +684,8 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
           <button type="button" data-pt="all">Tout</button>
         </div>
       </div>
+      <div class="dash-chart-box tall" style="margin-bottom:14px"><canvas id="chPseDetail"></canvas></div>
+      <div id="chPseDetailEmpty" class="dash-note" hidden>Aucune entrée PSE renseignée pour cette période.</div>
       <div class="arch-tbl-wrap">
         <table class="arch-tbl" id="dashPseEntriesTbl">
           <thead>
@@ -591,7 +694,6 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
               <th>UEP</th>
               <th>Nature du défaut</th>
               <th style="text-align:center">Nb cas</th>
-              <th>Quantité PSE détectée</th>
             </tr>
           </thead>
           <tbody id="dashPseEntriesBody"></tbody>
@@ -1943,7 +2045,7 @@ const dashState = {
   selectedWeeks: new Set(),
   pseTblScope: "week"
 };
-let chUepTotalInst = null, chDayUepInst = null, chWeekTrendInst = null, chParetoDayInst = null, chParetoWeekInst = null, chZoneDayInst = null, chZoneWeekInst = null, chNatureDayInst = null, chNatureWeekInst = null;
+let chUepTotalInst = null, chDayUepInst = null, chWeekTrendInst = null, chParetoDayInst = null, chParetoWeekInst = null, chZoneDayInst = null, chZoneWeekInst = null, chNatureDayInst = null, chNatureWeekInst = null, chPseDetailInst = null;
 
 function isoToLocalDate(iso) {
   const [y, m, d] = String(iso || today()).split("-").map(Number);
@@ -2155,8 +2257,8 @@ function dashChartColors() {
 }
 
 function destroyDashCharts() {
-  [chUepTotalInst, chDayUepInst, chWeekTrendInst, chParetoDayInst, chParetoWeekInst, chZoneDayInst, chZoneWeekInst, chNatureDayInst, chNatureWeekInst].forEach(c => { if (c && c.destroy) { try { c.destroy(); } catch (e) {} } });
-  chUepTotalInst = chDayUepInst = chWeekTrendInst = chParetoDayInst = chParetoWeekInst = chZoneDayInst = chZoneWeekInst = chNatureDayInst = chNatureWeekInst = null;
+  [chUepTotalInst, chDayUepInst, chWeekTrendInst, chParetoDayInst, chParetoWeekInst, chZoneDayInst, chZoneWeekInst, chNatureDayInst, chNatureWeekInst, chPseDetailInst].forEach(c => { if (c && c.destroy) { try { c.destroy(); } catch (e) {} } });
+  chUepTotalInst = chDayUepInst = chWeekTrendInst = chParetoDayInst = chParetoWeekInst = chZoneDayInst = chZoneWeekInst = chNatureDayInst = chNatureWeekInst = chPseDetailInst = null;
 }
 
 function renderDashboard() {
@@ -2748,7 +2850,7 @@ function renderDashboard() {
   });
   // Stack each defect bar by UEP (fixed color per UEP + white count INSIDE each colored block!)
   if (hasChart && $("chNatureWeek")) {
-    const natLabels = natureWeekArr.map(x => natWeekUepMap[x[0]] ? [x[0], natWeekUepMap[x[0]]] : x[0]);
+    const natLabels = natureWeekArr.map(x => x[0]);
     const natKeys = natureWeekArr.map(x => x[0]);
     const natUeps = dashState.uep ? [dashState.uep] : [...new Set([...UEP_LIST, ...weekRecs.map(r => r.uep)])];
     const natDatasets = natUeps.map(u => ({
@@ -2806,15 +2908,99 @@ function renderDashboard() {
               `<span style="display:inline-block;margin:1px 4px 1px 0;padding:2px 7px;border-radius:8px;background:${getNatureColor(n)};color:#fff;font-size:11px;font-weight:800">${pc[n]} ${esc(n)}</span>`
             ).join("");
             const natTxt = (r.nature && r.nature.trim()) ? esc(r.nature.trim()) : "Non précisé";
+            const natCell = badges
+              ? `${badges}${r.nature && !NATURE_LIST.includes(r.nature.trim().toUpperCase()) ? `<div style="font-size:10.5px;color:var(--mut);margin-top:2px">${esc(r.nature.trim())}</div>` : ""}`
+              : natTxt;
             return `<tr>
               <td style="white-space:nowrap">${fmtShort(r.date)}</td>
               <td><b>${esc(r.uep)}</b>${r.zone ? `<br><span style="font-size:10px;color:var(--mut)">📍 ${esc(r.zone)}</span>` : ""}</td>
-              <td>${natTxt}</td>
+              <td>${natCell}</td>
               <td style="text-align:center;font-weight:800">${r.count}</td>
-              <td>${badges || '<span style="color:var(--mut);font-size:11px">Non renseigné</span>'}</td>
             </tr>`;
           }).join("")
-        : `<tr><td colspan="5" style="text-align:center;color:var(--mut);padding:12px">Aucune entrée pour cette période.</td></tr>`;
+        : `<tr><td colspan="4" style="text-align:center;color:var(--mut);padding:12px">Aucune entrée pour cette période.</td></tr>`;
+
+      // Render companion horizontal stacked bar chart for Détail par entrée — Nature & quantité PSE
+      const pseEntriesWithVals = sortedEnt.filter(r => {
+        const pc = getRecordPseCounts(r);
+        return NATURE_LIST.some(n => pc[n] > 0);
+      }).slice(0, 14);
+      const emptyPse = $("chPseDetailEmpty");
+      const cvPse = $("chPseDetail");
+      if (emptyPse) emptyPse.hidden = pseEntriesWithVals.length > 0;
+      if (hasChart && cvPse && pseEntriesWithVals.length) {
+        const eLabels = pseEntriesWithVals.map(r => `${fmtShort(r.date)} · ${r.uep}${r.zone ? " (" + r.zone + ")" : ""}`);
+        const eDatasets = NATURE_LIST.map(nat => ({
+          label: nat,
+          data: pseEntriesWithVals.map(r => getRecordPseCounts(r)[nat] || 0),
+          backgroundColor: getNatureColor(nat),
+          borderRadius: 4,
+          maxBarThickness: 32
+        }));
+        const segLbl = {
+          id: "pseDetailLbl",
+          afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            ctx.save();
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillStyle = "#ffffff";
+            ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
+            chart.data.datasets.forEach((ds, di) => {
+              const meta = chart.getDatasetMeta(di);
+              if (meta.hidden) return;
+              meta.data.forEach((bar, i) => {
+                const v = Number(ds.data[i]) || 0;
+                if (!v) return;
+                const segW = Math.abs(bar.x - bar.base);
+                if (segW >= 20) ctx.fillText(String(v), (bar.x + bar.base) / 2, bar.y);
+              });
+            });
+            ctx.textAlign = "left";
+            ctx.fillStyle = pal.tx;
+            ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
+            pseEntriesWithVals.forEach((r, i) => {
+              let sum = 0, maxX = chart.chartArea.left, yPos = null;
+              chart.data.datasets.forEach((ds, di) => {
+                const meta = chart.getDatasetMeta(di);
+                if (!meta.hidden && meta.data[i]) {
+                  sum += Number(ds.data[i]) || 0;
+                  if (meta.data[i].x > maxX) maxX = meta.data[i].x;
+                  yPos = meta.data[i].y;
+                }
+              });
+              if (yPos !== null) {
+                ctx.fillText(`${sum} PSE · ${r.count} cas`, Math.min(maxX + 6, chart.chartArea.right - 4), yPos);
+              }
+            });
+            ctx.restore();
+          }
+        };
+        chPseDetailInst = new Chart(cvPse.getContext("2d"), {
+          type: "bar",
+          data: { labels: eLabels, datasets: eDatasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: "y",
+            layout: { padding: { right: 96 } },
+            plugins: {
+              legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 10, font: { weight: "bold", size: 10.5 } } },
+              tooltip: {
+                mode: "index",
+                intersect: false,
+                filter: item => (item.parsed.x || 0) > 0,
+                callbacks: { label: ctx => ` ${ctx.parsed.x} ${ctx.dataset.label}` }
+              }
+            },
+            scales: {
+              x: { stacked: true, beginAtZero: true, ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } },
+              y: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold", size: EXPORT_CRISP_MODE ? 12 : 11 } }, grid: { display: false } }
+            }
+          },
+          plugins: [segLbl]
+        });
+      }
     }
   }
 
@@ -3224,6 +3410,7 @@ function captureDashboardCharts(mode = "week", targetWeekStart = null, usePng = 
   const snap = usePng ? canvasToWhitePng : canvasToWhiteJpeg;
   const defs = [
     { title: "Défauts par UEP", img: snap($("chUepTotal")) },
+    { title: "Détail par entrée — Nature & quantité PSE", img: snap($("chPseDetail")) },
     { title: "Nature des défauts — Semaine", img: snap($("chNatureWeek")) },
     { title: "Évolution de la semaine par UEP", img: snap($("chWeekTrend")) }
   ];
@@ -3523,8 +3710,9 @@ function downloadAllChartsHD() {
 
   const items = [
     { id: "chUepTotal", title: "Défauts par UEP" },
+    { id: "chPseDetail", title: "Détail par entrée — Nature & quantité PSE" },
     { id: "chNatureWeek", title: "Nature des défauts — Semaine" },
-    { id: "chWeekTrend", title: "Évolution de la semaine par UEP", full: true }
+    { id: "chWeekTrend", title: "Évolution de la semaine par UEP" }
   ];
 
   // Create ultra-HD 2-column poster canvas (2400px wide) — clean executive layout (3 essential charts)
@@ -3532,7 +3720,7 @@ function downloadAllChartsHD() {
   const colW = (W - PAD * 2 - GAP) / 2;
   const rows = [
     [items[0], items[1]],
-    [items[2]]
+    [items[2], items[3]]
   ];
   const totalH = HDR + PAD + rows.reduce((a, r) => a + (r.length === 1 ? FULL_H : CARD_H) + GAP, 0) + PAD;
   const board = document.createElement("canvas");
@@ -3600,7 +3788,8 @@ function attachChartHdButtons() {
   const map = [
     ["chUepTotal", "Défauts par UEP"],
     ["chNatureWeek", "Nature des défauts — Semaine"],
-    ["chWeekTrend", "Évolution de la semaine par UEP"]
+    ["chWeekTrend", "Évolution de la semaine par UEP"],
+    ["chPseDetail", "Détail par entrée — Nature & quantité PSE"]
   ];
   map.forEach(([cid, ttl]) => {
     const cv = $(cid);
@@ -3640,6 +3829,162 @@ function attachChartHdButtons() {
 }
 $("dashHdBtn").onclick = downloadAllChartsHD;
 attachChartHdButtons();
+
+/* ===== Week / Day Card Navigator ===== */
+const _wkDaysFr = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+const _wkFetchedKeys = new Set();
+
+function wkIsoToDate(iso) {
+  const parts = String(iso || today()).split("-").map(Number);
+  return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+}
+function wkDateToIso(dt) {
+  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+}
+function wkStartIso(iso) {
+  const d = wkIsoToDate(iso);
+  const dow = d.getDay();
+  const diff = dow === 0 ? -6 : 1 - dow;
+  d.setDate(d.getDate() + diff);
+  return wkDateToIso(d);
+}
+function wkDates(ws) {
+  const s = wkIsoToDate(ws);
+  const out = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
+    out.push(wkDateToIso(d));
+  }
+  return out;
+}
+function wkShiftIso(iso, deltaDays) {
+  const d = wkIsoToDate(iso);
+  d.setDate(d.getDate() + deltaDays);
+  return wkDateToIso(d);
+}
+
+function buildWeekNavHTML(selectedIso, getCountFn) {
+  const ws = wkStartIso(selectedIso || today());
+  const dates = wkDates(ws);
+  const td = today();
+  const daysHtml = dates.map((iso, i) => {
+    const cnt = Number(getCountFn(iso) || 0);
+    const cls = ["wk-day"];
+    if (iso === selectedIso) cls.push("active");
+    if (iso === td) cls.push("today");
+    if (cnt > 0) cls.push("has-data");
+    return `<button type="button" class="${cls.join(" ")}" data-iso="${iso}" aria-pressed="${iso === selectedIso ? "true" : "false"}" aria-label="${_wkDaysFr[i]} ${iso}">
+      <span class="wk-d-name">${_wkDaysFr[i]}</span>
+      <span class="wk-d-num">${Number(iso.slice(8, 10))}</span>
+      <span class="wk-d-cnt">${cnt > 0 ? cnt : "-"}</span>
+    </button>`;
+  }).join("");
+  return `<div class="wk-nav-top">
+    <button type="button" class="wk-nav-btn" data-wk-step="-7" aria-label="Semaine précédente">◀ Sem. préc.</button>
+    <div class="wk-nav-range"><span>${dates[0]}</span><span>→ ${dates[6]}</span></div>
+    <button type="button" class="wk-nav-btn" data-wk-step="7" aria-label="Semaine suivante">Sem. suiv. ▶</button>
+  </div>
+  <div class="wk-nav-days">${daysHtml}</div>`;
+}
+
+function bindWeekNavEvents(containerId, onSelectIso, onShiftWeek) {
+  const el = $(containerId);
+  if (!el || el.dataset.wkBound) return;
+  el.dataset.wkBound = "1";
+  el.addEventListener("click", e => {
+    const stepBtn = e.target.closest("[data-wk-step]");
+    if (stepBtn) {
+      onShiftWeek(Number(stepBtn.dataset.wkStep));
+      return;
+    }
+    const dayBtn = e.target.closest(".wk-day[data-iso]");
+    if (dayBtn) {
+      onSelectIso(dayBtn.dataset.iso);
+    }
+  });
+  let sx = 0, sy = 0;
+  el.addEventListener("touchstart", e => {
+    if (!e.touches || !e.touches.length) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  el.addEventListener("touchend", e => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      onShiftWeek(dx < 0 ? 7 : -7);
+    }
+  }, { passive: true });
+}
+
+function renderEcartsWeekNav() {
+  const el = $("ecartsWkNav");
+  if (!el) return;
+  const curIso = S.cur || today();
+  const ws = wkStartIso(curIso);
+  const fetchKey = slug(S.title) + "|" + ws;
+  if (cleanFbBase(S.fbUrl) && !_wkFetchedKeys.has(fetchKey)) {
+    _wkFetchedKeys.add(fetchKey);
+    fetchCloudDaysBatch(wkDates(ws), S.title).catch(() => {});
+  }
+  el.innerHTML = buildWeekNavHTML(curIso, iso => {
+    const arr = (D() && D()[iso]) ? D()[iso] : [];
+    return arr.length;
+  });
+}
+
+function renderDashWeekNav() {
+  const el = $("dashWkNav");
+  if (!el) return;
+  const curIso = dashState.day || today();
+  const recs = getDashRecords(dashState.src).filter(r => !dashState.uep || r.uep === dashState.uep);
+  const countByDate = {};
+  recs.forEach(r => { countByDate[r.date] = (countByDate[r.date] || 0) + r.count; });
+  el.innerHTML = buildWeekNavHTML(curIso, iso => countByDate[iso] || 0);
+}
+
+bindWeekNavEvents("ecartsWkNav",
+  iso => {
+    S.cur = iso;
+    connectCloudStream();
+    render();
+  },
+  delta => {
+    S.cur = wkShiftIso(S.cur || today(), delta);
+    connectCloudStream();
+    render();
+  }
+);
+
+bindWeekNavEvents("dashWkNav",
+  iso => {
+    dashState.day = iso;
+    dashState.week = wkStartIso(iso);
+    syncDashCloud();
+    renderDashboard();
+  },
+  delta => {
+    const nextIso = wkShiftIso(dashState.day || today(), delta);
+    dashState.day = nextIso;
+    dashState.week = wkStartIso(nextIso);
+    syncDashCloud();
+    renderDashboard();
+  }
+);
+
+const _renderForWkNav = render;
+render = function () {
+  _renderForWkNav.apply(this, arguments);
+  renderEcartsWeekNav();
+};
+const _renderDashForWkNav = renderDashboard;
+renderDashboard = function () {
+  _renderDashForWkNav.apply(this, arguments);
+  renderDashWeekNav();
+};
+renderEcartsWeekNav();
+renderDashWeekNav();
 
 paintTheme();
 </script>
