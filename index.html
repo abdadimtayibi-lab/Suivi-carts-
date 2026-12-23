@@ -2401,7 +2401,7 @@ function renderDashboard() {
         : [{
             label: "Défauts / Cas",
             data: uepTotals.map(x => x[1]),
-            backgroundColor: useNatureColors ? labels.map(l => getNatureColor(l)) : "#1F77B4",
+            backgroundColor: "#1F77B4",
             borderRadius: 8,
             maxBarThickness: 34
           }];
@@ -2681,7 +2681,13 @@ function renderDashboard() {
     NATURE_LIST.forEach(n => { m[n] = 0; });
     recs.forEach(r => {
       const pc = getRecordPseCounts(r);
-      NATURE_LIST.forEach(n => { m[n] += (pc[n] || 0); });
+      const pcSum = NATURE_LIST.reduce((a, n) => a + (pc[n] || 0), 0);
+      if (pcSum > 0) {
+        NATURE_LIST.forEach(n => { m[n] += (pc[n] || 0); });
+      } else {
+        const k = normalizeNatureKey(r.nature);
+        if (m.hasOwnProperty(k)) m[k] += r.count;
+      }
     });
     return Object.entries(m).sort((a, b) => b[1] - a[1]);
   };
