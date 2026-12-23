@@ -600,16 +600,23 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
           <tbody id="dashPseTblBody"></tbody>
         </table>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="dash-chart-hd">
-        <div>
-          <h3>🏭 Détail des défauts classés par UEP</h3>
-          <span id="dashUepDetailSub">Cliquez sur une UEP pour voir ses emplacements et défauts</span>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
+        <div style="font-size:12px;font-weight:800;color:var(--mut);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px">📝 Détail par entrée (ex : 5 PSE MANQUE, 4 PSE COLLÉ, 3 PSE PERCÉ)</div>
+        <div class="arch-tbl-wrap">
+          <table class="arch-tbl" id="dashPseEntriesTbl">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>UEP</th>
+                <th>Nature du défaut</th>
+                <th style="text-align:center">Nb cas</th>
+                <th>Quantité PSE détectée</th>
+              </tr>
+            </thead>
+            <tbody id="dashPseEntriesBody"></tbody>
+          </table>
         </div>
       </div>
-      <div id="dashUepAccordion" class="uep-acc-list"></div>
     </div>
 
     <div class="card">
@@ -2680,14 +2687,8 @@ function renderDashboard() {
     const m = {};
     NATURE_LIST.forEach(n => { m[n] = 0; });
     recs.forEach(r => {
-      const pc = getRecordPseCounts(r);
-      const pcSum = NATURE_LIST.reduce((a, n) => a + (pc[n] || 0), 0);
-      if (pcSum > 0) {
-        NATURE_LIST.forEach(n => { m[n] += (pc[n] || 0); });
-      } else {
-        const k = normalizeNatureKey(r.nature);
-        if (m.hasOwnProperty(k)) m[k] += r.count;
-      }
+      const k = normalizeNatureKey(r.nature);
+      if (m.hasOwnProperty(k)) m[k] += r.count;
     });
     return Object.entries(m).sort((a, b) => b[1] - a[1]);
   };
@@ -2750,6 +2751,27 @@ function renderDashboard() {
       <td style="text-align:center">${grandPse}</td>
     </tr>`;
     tblBody.innerHTML = bodyHtml + totalRow;
+
+    const entBody = $("dashPseEntriesBody");
+    if (entBody) {
+      const sortedEnt = pRecs.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.uep || "").localeCompare(b.uep || ""));
+      entBody.innerHTML = sortedEnt.length
+        ? sortedEnt.map(r => {
+            const pc = getRecordPseCounts(r);
+            const badges = NATURE_LIST.filter(n => pc[n] > 0).map(n =>
+              `<span style="display:inline-block;margin:1px 4px 1px 0;padding:2px 7px;border-radius:8px;background:${getNatureColor(n)};color:#fff;font-size:11px;font-weight:800">${pc[n]} ${esc(n)}</span>`
+            ).join("");
+            const natTxt = (r.nature && r.nature.trim()) ? esc(r.nature.trim()) : "Non précisé";
+            return `<tr>
+              <td style="white-space:nowrap">${fmtShort(r.date)}</td>
+              <td><b>${esc(r.uep)}</b>${r.zone ? `<br><span style="font-size:10px;color:var(--mut)">📍 ${esc(r.zone)}</span>` : ""}</td>
+              <td>${natTxt}</td>
+              <td style="text-align:center;font-weight:800">${r.count}</td>
+              <td>${badges || '<span style="color:var(--mut);font-size:11px">Non renseigné</span>'}</td>
+            </tr>`;
+          }).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--mut);padding:12px">Aucune entrée pour cette période.</td></tr>`;
+    }
   }
 
   // Expandable per-UEP accordion showing defects nested INSIDE their UEP (grouped by zone)
