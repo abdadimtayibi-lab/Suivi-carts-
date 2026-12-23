@@ -674,7 +674,7 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
         <span>Feuille du jour sélectionné avec photos intégrées</span>
       </button>
       <button id="xSynth" class="exp-card" type="button">
-        <b>📊 Excel Synthèse + Mبيانات</b>
+        <b>📊 Excel Synthèse + Graphiques</b>
         <span>Feuille Synthèse avec graphiques Pareto + données de la semaine</span>
       </button>
       <button id="xAll" class="exp-card" type="button">
@@ -1181,7 +1181,7 @@ function render(syncLocal = true) {
   if (uepBar) {
     const uepChoices = ["ALL", ...UEP_LIST];
     uepBar.innerHTML = uepChoices.map(u => {
-      const lbl = u === "ALL" ? (LANG === "ar" ? "الكل" : "Toutes") : u;
+      const lbl = u === "ALL" ? "Toutes" : u;
       const cnt = u === "ALL" ? all.length : (uepCounts[u] || 0);
       return `<button type="button" class="uep-pill${S.uepView === u ? " active" : ""}" data-uep="${esc(u)}">${esc(lbl)}<span class="uc">${cnt}</span></button>`;
     }).join("");
@@ -1870,61 +1870,12 @@ $("afFile").onchange = async () => {
 
 /* ===== Réglages : à propos + langue ===== */
 const APP_VERSION = "1.0.0", APP_DATE = "07/12/2026";
-const AR = {
-"Branche / Zone (dans l'UEP)":"الفرع / مكان العيب (داخل UEP)","Ex : Ouvrant, PARG, ARD, Plancher...":"مثال: Ouvrant، PARG، ARD، Plancher...","Veuillez choisir une UEP.":"المرجو اختيار وحدة UEP.","Branches / Emplacements — Jour":"الفروع / أماكن العيوب — اليوم","Branches / Emplacements — Semaine":"الفروع / أماكن العيوب — الأسبوع",
-"Emplacements des défauts — Jour":"مبيان مكان العيب — اليوم","Emplacements des défauts — Semaine":"مبيان مكان العيب — الأسبوع","Détail des défauts classés par UEP":"تفاصيل العيوب داخل كل UEP","Cliquez sur une UEP pour voir ses emplacements et défauts":"اضغط على أي UEP لعرض أماكن العيوب وتفاصيلها بداخلها","Aucun emplacement enregistré pour ce jour.":"لا يوجد أي مكان مسجّل في هذا اليوم.","Aucun emplacement enregistré pour cette semaine.":"لا يوجد أي مكان مسجّل في هذا الأسبوع.",
-"TOP UEP DU JOUR":"أعلى UEP اليوم","PARETO — TOP UEP DE LA SEMAINE":"باريتو — أعلى UEP في الأسبوع",
-"Zone / Emplacement du défaut":"مكان / موقع العيب","Ex : Poste 4, PAVG, P21...":"مثال: Poste 4، PAVG، P21...","-- Choisir UEP --":"-- اختر UEP --","UEP non définie":"UEP غير محددة","Toutes":"الكل",
-"Excel + Mبيانات + Photos":"Excel + مبيانات + صور","PDF + Mبيانات + Photos":"PDF + مبيانات + صور","Excel Synthèse + Mبيانات":"Excel + مبيانات + صور",
-"Installer l'application":"تثبيت التطبيق","Installer sur votre appareil":"تثبيت التطبيق على جهازك","Application installée":"التطبيق مثبّت","Android (Chrome / Edge)":"أندرويد (Chrome / Edge)","iPhone / iPad (Safari)":"آيفون / آيباد (Safari)","PC (Chrome / Edge)":"الكمبيوتر (Chrome / Edge)","Appuyez sur ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».":"اضغط على ⋮ ثم « تثبيت التطبيق » أو « الإضافة إلى الشاشة الرئيسية ».","Appuyez sur le bouton Partager ⬆️ puis « Sur l'écran d'accueil ».":"اضغط على زر المشاركة ⬆️ ثم « إضافة إلى الشاشة الرئيسية ».","Cliquez sur l'icône d'installation dans la barre d'adresse du navigateur.":"انقر على أيقونة التثبيت في شريط عنوان المتصفح.","Application prête à être installée en un clic.":"التطبيق جاهز للتثبيت بنقرة واحدة.","Installation lancée ✔":"تم بدء التثبيت ✔","Déjà installé sur cet appareil ✔":"مثبّت بالفعل على هذا الجهاز ✔",
-"Dashboard":"لوحة القيادة","Tableau de bord":"لوحة القيادة","Défauts par UEP":"العيوب حسب UEP","Défauts du jour par UEP":"العيوب اليومية حسب UEP","Évolution de la semaine par UEP":"تطور الأسبوع حسب UEP","Archive hebdomadaire":"الأرشيف الأسبوعي","Archiver la semaine":"أرشفة الأسبوع","Semaine (Archive)":"الأسبوع (الأرشيف)","Jour sélectionné":"اليوم المختار","Filtrer par UEP":"تصفية حسب UEP","Toutes les UEP":"جميع UEP","Semaine":"الأسبوع","Tout":"الكل","Défauts du jour":"عيوب اليوم","Défauts de la semaine":"عيوب الأسبوع","UEP la plus touchée":"UEP الأكثر تسجيلاً","Taux traité":"نسبة المعالجة","Défauts par UEP · Suivi hebdomadaire & journalier":"العيوب حسب UEP · متابعة أسبوعية ويومية","Total détecté pour la semaine":"المجموع المرصود خلال الأسبوع","Total détecté sur toute la période":"المجموع المرصود في كل الفترات","Historique automatique & instantanés sauvegardés":"أرشيف تلقائي ونسخ محفوظة","Aucun défaut enregistré pour cette période.":"لا توجد عيوب مسجلة في هذه الفترة.","Aucun défaut enregistré pour ce jour.":"لا توجد عيوب مسجلة في هذا اليوم.","Aucun défaut enregistré pour cette semaine.":"لا توجد عيوب مسجلة في هذا الأسبوع.","Aucune semaine archivée pour le moment.":"لا يوجد أرشيف أسبوعي حالياً.","Semaine archivée ✔":"تمت أرشفة الأسبوع ✔","Période":"الفترة","Total":"المجموع","UEP principale":"أعلى UEP","Détail par UEP":"التفاصيل حسب UEP","Statut":"الحالة","Archivé":"مؤرشف","Auto":"تلقائي","Lundi à Dimanche":"من الإثنين إلى الأحد","Actions ✅":"إجراءات ✅","Lun":"إثن","Mar":"ثلث","Mer":"أرب","Jeu":"خم","Ven":"جم","Sam":"سبت","Dim":"أحد",
-"Passer en mode jour":"التبديل إلى الوضع النهاري","Passer en mode nuit":"التبديل إلى الوضع الليلي",
-"Suivi Qualité":"متابعة الجودة","Temps Réel · Cloud Sync":"وقت حقيقي · مزامنة سحابية","Écarts":"الأعمدة","Défauts CND":"عيوب CND","Export":"تصدير",
-"Tous":"الكل","Détectés":"مكتشفة","Traités":"معالجة","Détecté":"مكتشف","Traité":"معالج","Résolu":"المحلول","Clôturés":"مغلقة","En cours":"قيد المعالجة","cas":"حالة",
-"Nom de l'opérateur / Contrôleur":"اسم العامل / المراقب","Ajouter un écart":"إضافة عمود","Nouvel écart":"عمود جديد","Aujourd'hui":"اليوم","Nouveau suivi":"متابعة جديدة",
-"Zone / UEP":"المنطقة / UEP","Nature du défaut":"طبيعة العيب","Décrire le défaut...":"صِف العيب...","Nombre de cas":"عدد الحالات","Statut de traitement":"حالة المعالجة",
-"Actions rapides":"إجراءات سريعة","Les actions":"الإجراءات","Ajouter une action":"إضافة إجراء","Responsable action":"مسؤول الإجراء","Échéance":"الموعد النهائي",
-"Photo après correction":"صورة بعد التصحيح","Ajouter / Changer photo":"إضافة / تغيير الصورة","Retirer la photo":"حذف الصورة","Entourer le défaut":"تحديد العيب","Annuler":"إلغاء",
-"Enregistrer":"حفظ","Supprimer":"حذف","Vider ce jour":"إفراغ هذا اليوم","Fermer":"إغلاق","Valider":"تأكيد","Confirmation":"تأكيد","Renommer":"إعادة تسمية","Effacer":"مسح",
-"Connecter":"اتصال","Copier":"نسخ","Restaurer":"استعادة","Retirer":"إزالة","Exporter / Partager":"تصدير / مشاركة","Exporter ou partager":"تصدير أو مشاركة",
-"Télécharger Excel":"تنزيل Excel","Envoyer en image":"إرسال كصورة","Partager Image":"مشاركة الصورة","Enregistrer Image PNG":"حفظ الصورة PNG","Ouvrir WhatsApp":"فتح واتساب","Copier WhatsApp":"نسخ لواتساب",
-"Télécharger Excel (.xlsx)":"تنزيل Excel (.xlsx)","Excel Multi-Jours":"Excel متعدد الأيام","Exporter Archive (Excel / CSV)":"تصدير الأرشيف (Excel / CSV)",
-"Statistiques — tous les jours":"إحصائيات — كل الأيام","Sauvegarde des données":"نسخ احتياطي للبيانات","Sauvegarder (.json)":"حفظ نسخة (.json)","Rapport hebdomadaire (PDF)":"التقرير الأسبوعي (PDF)","Code superviseur":"رمز المشرف",
-"Synchronisation Temps Réel":"المزامنة الفورية","Mode Local":"الوضع المحلي","En ligne":"متصل","Hors ligne":"غير متصل",
-"Aperçu du tableau du jour":"معاينة جدول اليوم","Jours enregistrés":"الأيام المسجلة","Liste / Archive":"القائمة / الأرشيف","Nouvelle fiche":"فيش جديد","Enregistrer la fiche":"حفظ الفيش",
-"Contrôleur":"المراقب","Nature défaut":"طبيعة العيب","Pilote d'action":"مسؤول الإجراء","Pilote":"المسؤول","Date":"التاريخ","Titre du suivi":"عنوان المتابعة",
-"Stockage local indisponible : exportez avant de fermer.":"التخزين المحلي غير متاح: صدّر بياناتك قبل الإغلاق.",
-"Réglages":"الإعدادات","Langue":"اللغة","À propos":"حول التطبيق","Application":"التطبيق","Version":"الإصدار","Fondateur":"المؤسس","Nom du fondateur":"اسم المؤسس","Mise à jour":"التحديث","Vérifier la mise à jour":"التحقق من التحديث",
-"Suivi des écarts et défauts qualité, photos, export Excel et synchronisation en ligne.":"متابعة أعمدة وعيوب الجودة مع الصور والتصدير إلى Excel والمزامنة عبر الإنترنت.",
-"Écart enregistré ✔":"تم حفظ العمود ✔","Supprimé ✔":"تم الحذف ✔","Aucun écart enregistré.":"لا توجد أعمدة مسجلة.","Aucun écart à exporter.":"لا توجد أعمدة للتصدير.","Aucune fiche à exporter.":"لا يوجد فيش للتصدير.",
-"Excel téléchargé !":"تم تنزيل Excel!","Excel multi-jours téléchargé !":"تم تنزيل Excel متعدد الأيام!","Export CSV téléchargé !":"تم تنزيل ملف CSV!","Lien copié !":"تم نسخ الرابط!","Journée vidée.":"تم إفراغ اليوم.",
-"Sauvegarde téléchargée ✔":"تم تنزيل النسخة الاحتياطية ✔","Sauvegarde restaurée ✔":"تمت استعادة النسخة ✔","Fichier de sauvegarde invalide.":"ملف النسخة الاحتياطية غير صالح.",
-"Données synchronisées ✔":"تمت مزامنة البيانات ✔","Connecté !":"تم الاتصال!","Mode local.":"الوضع المحلي.","Fiche CND enregistrée ✔":"تم حفظ فيش CND ✔","Code activé 🔒":"تم تفعيل الرمز 🔒","Code désactivé.":"تم تعطيل الرمز.","Code incorrect.":"الرمز غير صحيح.","Code incorrect !":"الرمز غير صحيح!",
-"Une erreur est survenue. Réessayez.":"حدث خطأ. أعد المحاولة.","Aucun écart sur les 7 derniers jours.":"لا توجد أعمدة في آخر 7 أيام."};
-const AR_RE = [[/^Aucun écart pour le (.+)$/, "لا توجد أعمدة بتاريخ $1"], [/^Appuyez sur le bouton .* pour enregistrer un écart en temps réel\.$/, "اضغط على الزر ＋ لتسجيل عمود فوراً."]];
-let LANG = "fr"; try { LANG = localStorage.getItem("suivi_lang") || "fr"; } catch (e) {}
-function trAr(t) {
-  const m = t.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2]; if (!core) return t;
-  let r = AR[core];
-  if (!r) { const p = core.match(/^([^A-Za-zÀ-ÿ0-9]*)([\s\S]*)$/); if (AR[p[2]]) r = p[1] + AR[p[2]]; }
-  if (!r) for (const [re, to] of AR_RE) if (re.test(core)) { r = core.replace(re, to); break; }
-  return r ? m[1] + r + m[3] : t;
-}
-const tOrig = new WeakMap(), ATTRS = ["placeholder", "title", "aria-label"];
-function applyLang(root) {
-  const ar = LANG === "ar", w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let n; while ((n = w.nextNode())) {
-    const pn = n.parentNode && n.parentNode.nodeName; if (pn === "SCRIPT" || pn === "STYLE" || pn === "TEXTAREA") continue;
-    const o = tOrig.get(n), cur = n.nodeValue, src = o && cur === o.t ? o.s : cur;
-    const t = ar ? trAr(src) : src; if (t !== cur) { n.nodeValue = t; ar ? tOrig.set(n, { s: src, t }) : tOrig.delete(n); }
-  }
-  root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el => ATTRS.forEach(a => {
-    if (!el.hasAttribute(a)) return; const k = "_o" + a, cur = el.getAttribute(a), o = el[k], src = o && cur === o.t ? o.s : cur;
-    const t = ar ? trAr(src) : src; if (t !== cur) { el.setAttribute(a, t); ar ? (el[k] = { s: src, t }) : (el[k] = null); }
-  }));
-}
-function setLang(l) { LANG = l; try { localStorage.setItem("suivi_lang", l); } catch (e) {} document.documentElement.lang = l; document.documentElement.dir = l === "ar" ? "rtl" : "ltr"; applyLang(document.body); }
-let langT = 0; new MutationObserver(() => { cancelAnimationFrame(langT); langT = requestAnimationFrame(() => applyLang(document.body)); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+let LANG = "fr";
+try { localStorage.setItem("suivi_lang", "fr"); } catch (e) {}
+document.documentElement.lang = "fr";
+document.documentElement.dir = "ltr";
+function applyLang() {}
+function setLang() { LANG = "fr"; document.documentElement.lang = "fr"; document.documentElement.dir = "ltr"; }
 
 const setBtn = document.createElement("button");
 setBtn.id = "setBtn"; setBtn.type = "button"; setBtn.textContent = "⚙️"; setBtn.setAttribute("aria-label", "Réglages"); setBtn.title = "Réglages";
@@ -1936,7 +1887,7 @@ setBtn.onclick = () => {
   ov.innerHTML = `<div style="background:var(--surface);color:var(--tx);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:17px">⚙️ Réglages</b><button id="stX" type="button" aria-label="Fermer" style="border:0;background:var(--surface2);color:var(--tx);width:34px;height:34px;border-radius:10px;font-size:16px">✖</button></div>
   <div style="font-weight:800;margin:8px 0 6px">🌐 Langue</div>
-  <div style="display:flex;gap:8px"><button type="button" data-l="fr" class="stL">Français</button><button type="button" data-l="ar" class="stL">العربية</button></div>
+  <div style="display:flex;gap:8px"><button type="button" data-l="fr" class="stL on" disabled>Français</button></div>
   <div style="font-weight:800;margin:16px 0 6px">ℹ️ À propos</div>
   <div style="background:var(--surface2);border:1px solid var(--bd);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.9">
   <div><span style="color:var(--mut)">Application</span> : <b>Suivi Qualité &amp; Écarts</b></div>
@@ -1954,7 +1905,6 @@ setBtn.onclick = () => {
   const close = () => ov.remove(); $("stX").onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
   applyLang(ov);
 };
-if (LANG === "ar") setLang("ar");
 
 /* ===== Thème jour / nuit ===== */
 const themeBtn = document.createElement("button");
@@ -1978,7 +1928,6 @@ const DASH_COLORS = [
   "#5254A3", "#843C39"
 ];
 const WEEK_DAYS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
-const WEEK_DAYS_AR = ["إثن", "ثلث", "أرب", "خم", "جم", "سبت", "أحد"];
 
 const dashState = {
   src: "ecarts",
@@ -2111,12 +2060,22 @@ function buildWeekSummaries(records) {
   return Object.values(weeksMap).sort((a, b) => b.weekStart.localeCompare(a.weekStart));
 }
 
+let EXPORT_CRISP_MODE = false;
 function dashChartColors() {
+  if (EXPORT_CRISP_MODE) {
+    return {
+      tx: "#0f172a",
+      mut: "#1e293b",
+      grid: "rgba(15,23,42,0.14)",
+      pctTx: "#b45309"
+    };
+  }
   const dk = isDark();
   return {
-    tx: dk ? "#e2e8f0" : "#1e293b",
-    mut: dk ? "#94a3b8" : "#64748b",
-    grid: dk ? "rgba(255,255,255,0.08)" : "rgba(15,23,42,0.07)"
+    tx: dk ? "#e2e8f0" : "#0f172a",
+    mut: dk ? "#cbd5e1" : "#334155",
+    grid: dk ? "rgba(255,255,255,0.09)" : "rgba(15,23,42,0.09)",
+    pctTx: dk ? "#fb923c" : "#c2410c"
   };
 }
 
@@ -2137,7 +2096,7 @@ function renderDashboard() {
 
   const uepSel = $("dashUep");
   const prevUep = dashState.uep;
-  uepSel.innerHTML = `<option value="">${LANG === "ar" ? "جميع UEP" : "Toutes les UEP"}</option>` +
+  uepSel.innerHTML = `<option value="">Toutes les UEP</option>` +
     allUeps.map(u => `<option value="${esc(u)}"${u === prevUep ? " selected" : ""}>${esc(u)}</option>`).join("");
   if (prevUep && !allUeps.includes(prevUep)) { dashState.uep = ""; uepSel.value = ""; }
 
@@ -2178,15 +2137,15 @@ function renderDashboard() {
   }
 
   $("dashKpis").innerHTML = `
-    <div class="hm"><div class="hm-l">${LANG === "ar" ? "عيوب اليوم" : "Défauts du jour"}</div><div class="hm-v">${dayTotal}</div><div class="hm-s">${fmt(dashState.day)}</div></div>
-    <div class="hm"><div class="hm-l">${LANG === "ar" ? "عيوب الأسبوع" : "Défauts de la semaine"}</div><div class="hm-v">${weekTotal}</div><div class="hm-s">${curWeek ? curWeek.info.label : ""}</div></div>
-    <div class="hm"><div class="hm-l">${LANG === "ar" ? "UEP الأكثر تسجيلاً" : "UEP la plus touchée"}</div><div class="hm-v" style="font-size:14px;line-height:1.3;margin-top:6px;word-break:break-word">${esc(topUep)}</div><div class="hm-s">${uepWeekArr.length} UEP</div></div>
-    <div class="hm"><div class="hm-l">${LANG === "ar" ? "نسبة المعالجة" : "Taux traité"}</div><div class="hm-v" style="color:#34d399">${rateVal}</div><div class="hm-s">${esc(rateSub)}</div></div>
+    <div class="hm"><div class="hm-l">Défauts du jour</div><div class="hm-v">${dayTotal}</div><div class="hm-s">${fmt(dashState.day)}</div></div>
+    <div class="hm"><div class="hm-l">Défauts de la semaine</div><div class="hm-v">${weekTotal}</div><div class="hm-s">${curWeek ? curWeek.info.label : ""}</div></div>
+    <div class="hm"><div class="hm-l">UEP la plus touchée</div><div class="hm-v" style="font-size:14px;line-height:1.3;margin-top:6px;word-break:break-word">${esc(topUep)}</div><div class="hm-s">${uepWeekArr.length} UEP</div></div>
+    <div class="hm"><div class="hm-l">Taux traité</div><div class="hm-v" style="color:#34d399">${rateVal}</div><div class="hm-s">${esc(rateSub)}</div></div>
   `;
 
   $("dashUepSub").textContent = dashState.scope === "all"
-    ? (LANG === "ar" ? "المجموع المرصود في كل الفترات" : "Total détecté sur toute la période")
-    : (LANG === "ar" ? `المجموع المرصود خلال ${curWeek ? curWeek.info.label : ""}` : `Total détecté pour la semaine ${curWeek ? curWeek.info.label : ""}`);
+    ? "Total détecté sur toute la période"
+    : `Total détecté pour la semaine ${curWeek ? curWeek.info.label : ""}`;
   $("dashDaySub").textContent = fmt(dashState.day);
   $("dashWeekSub").textContent = curWeek ? `${curWeek.info.label} · ${fmt(curWeek.dates[0])} → ${fmt(curWeek.dates[6])}` : "";
 
@@ -2202,7 +2161,7 @@ function renderDashboard() {
   };
   const uepTotals = buildAllUepPairs(scopeRecs);
   const dayUepArr = buildAllUepPairs(dayRecs);
-  const weekLabels = curWeek ? curWeek.dates.map((d, i) => `${(LANG === "ar" ? WEEK_DAYS_AR : WEEK_DAYS_FR)[i]} ${fmtShort(d)}`) : [];
+  const weekLabels = curWeek ? curWeek.dates.map((d, i) => `${WEEK_DAYS_FR[i]} ${fmtShort(d)}`) : [];
   const weekUeps = dashState.uep ? [dashState.uep] : [...new Set([...UEP_LIST, ...weekRecs.map(r => r.uep)])];
 
   destroyDashCharts();
@@ -2219,7 +2178,7 @@ function renderDashboard() {
     afterDatasetsDraw(chart) {
       const { ctx } = chart;
       ctx.save();
-      ctx.font = "bold 11px Inter, Arial, sans-serif";
+      ctx.font = EXPORT_CRISP_MODE ? "bold 12.5px Arial, sans-serif" : "bold 11.5px Inter, Arial, sans-serif";
       ctx.fillStyle = pal.tx;
 
       if (mode === "hpareto") {
@@ -2274,10 +2233,7 @@ function renderDashboard() {
     const topName = esc(uepTotals[0][0]);
     const topVal = uepTotals[0][1];
     const topPct = Math.round((topVal / uepScopeTotal) * 100);
-    setInsight("chUepInsight", LANG === "ar"
-      ? `💡 <span>أعلى نقطة ضعف: <b>${topName}</b> بـ <b>${topVal}</b> عيب (<b>${topPct}%</b> من المجموع <b>${uepScopeTotal}</b>).</span>`
-      : `💡 <span>Priorité #1 : <b>${topName}</b> avec <b>${topVal}</b> défauts (<b>${topPct}%</b> sur un total de <b>${uepScopeTotal}</b>).</span>`
-    );
+    setInsight("chUepInsight", `💡 <span>Priorité #1 : <b>${topName}</b> avec <b>${topVal}</b> défauts (<b>${topPct}%</b> sur un total de <b>${uepScopeTotal}</b>).</span>`);
   } else {
     setInsight("chUepInsight", "");
   }
@@ -2287,12 +2243,8 @@ function renderDashboard() {
   if (dayUepArr.length && dayTotal > 0) {
     const dayPct = Math.round((dayTr / dayTotal) * 100);
     setInsight("chDayInsight", dashState.src === "cnd"
-      ? (LANG === "ar"
-        ? `💡 <span>إجمالي اليوم: <b>${dayTotal}</b> فيش CND موزّع على <b>${dayUepArr.length}</b> UEP.</span>`
-        : `💡 <span>Total du jour : <b>${dayTotal}</b> fiches CND réparties sur <b>${dayUepArr.length}</b> UEP.</span>`)
-      : (LANG === "ar"
-        ? `💡 <span>إجمالي اليوم: <b>${dayTotal}</b> — معالج: <b>${dayTr}</b> (<b>${dayPct}%</b>) · مكتشف: <b>${dayDet}</b>.</span>`
-        : `💡 <span>Total du jour : <b>${dayTotal}</b> — traités : <b>${dayTr}</b> (<b>${dayPct}%</b>) · en cours : <b>${dayDet}</b>.</span>`)
+      ? `💡 <span>Total du jour : <b>${dayTotal}</b> fiches CND réparties sur <b>${dayUepArr.length}</b> UEP.</span>`
+      : `💡 <span>Total du jour : <b>${dayTotal}</b> — traités : <b>${dayTr}</b> (<b>${dayPct}%</b>) · en cours : <b>${dayDet}</b>.</span>`
     );
   } else {
     setInsight("chDayInsight", "");
@@ -2305,10 +2257,7 @@ function renderDashboard() {
     const activeDays = dayTotals.filter(v => v > 0).length || 1;
     const avgDay = (dayTotals.reduce((a, b) => a + b, 0) / activeDays).toFixed(1);
     const peakLbl = maxIdx >= 0 ? weekLabels[maxIdx] : "—";
-    setInsight("chWeekInsight", LANG === "ar"
-      ? `💡 <span>ذروة الأسبوع: <b>${esc(peakLbl)}</b> بـ <b>${maxVal}</b> عيب · المعدل: <b>${avgDay}</b>/يوم.</span>`
-      : `💡 <span>Pic de la semaine : <b>${esc(peakLbl)}</b> avec <b>${maxVal}</b> défauts · Moyenne : <b>${avgDay}</b>/jour actif.</span>`
-    );
+    setInsight("chWeekInsight", `💡 <span>Pic de la semaine : <b>${esc(peakLbl)}</b> avec <b>${maxVal}</b> défauts · Moyenne : <b>${avgDay}</b>/jour actif.</span>`);
   } else {
     setInsight("chWeekInsight", "");
   }
@@ -2347,7 +2296,7 @@ function renderDashboard() {
           },
           scales: {
             x: { beginAtZero: true, ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } },
-            y: { ticks: { color: pal.tx, font: { weight: "bold", size: 11.5 } }, grid: { display: false } }
+            y: { ticks: { color: pal.tx, font: { weight: "bold", size: EXPORT_CRISP_MODE ? 13 : 12 } }, grid: { display: false } }
           }
         },
         plugins: [makeBarLabelsPlugin("hpareto", uepScopeTotal)]
@@ -2359,7 +2308,7 @@ function renderDashboard() {
       const dLabels = dayUepArr.map(x => x[0]);
       const dayDatasets = dashState.src === "cnd"
         ? [{
-            label: LANG === "ar" ? "فيش CND" : "Fiches CND",
+            label: "Fiches CND",
             data: dayUepArr.map(x => x[1]),
             backgroundColor: "#1F77B4",
             borderRadius: 8,
@@ -2367,14 +2316,14 @@ function renderDashboard() {
           }]
         : [
             {
-              label: LANG === "ar" ? "معالج" : "Traité",
+              label: "Traité",
               data: dLabels.map(u => dayRecs.filter(r => r.uep === u && r.treated).reduce((s, r) => s + r.count, 0)),
               backgroundColor: "#2CA02C",
               borderRadius: 6,
               maxBarThickness: 46
             },
             {
-              label: LANG === "ar" ? "مكتشف" : "Détecté",
+              label: "Détecté",
               data: dLabels.map(u => dayRecs.filter(r => r.uep === u && !r.treated).reduce((s, r) => s + r.count, 0)),
               backgroundColor: "#FF7F0E",
               borderRadius: 6,
@@ -2421,7 +2370,7 @@ function renderDashboard() {
         const totalsLine = curWeek.dates.map(dt => weekRecs.filter(r => r.date === dt).reduce((s, r) => s + r.count, 0));
         datasets.push({
           type: "line",
-          label: LANG === "ar" ? "المجموع" : "Total",
+          label: "Total",
           data: totalsLine,
           borderColor: "#FF7F0E",
           backgroundColor: "#FF7F0E",
@@ -2458,7 +2407,7 @@ function renderDashboard() {
     const m = {};
     UEP_LIST.forEach(u => { m[u] = 0; });
     recs.forEach(r => {
-      const k = String(r.uep || "").trim() || (LANG === "ar" ? "غير محدد" : "Non défini");
+      const k = String(r.uep || "").trim() || "Non défini";
       m[k] = (m[k] || 0) + r.count;
     });
     return Object.entries(m).sort((a, b) => b[1] - a[1]);
@@ -2481,10 +2430,7 @@ function renderDashboard() {
     // Insight: 80/20 summary
     const idx80 = cumPct.findIndex(p => p >= 80);
     const k80 = idx80 >= 0 ? idx80 + 1 : arr.length;
-    setInsight(insightId, LANG === "ar"
-      ? `💡 <span>أعلى UEP: <b>${esc(arr[0][0])}</b> (<b>${arr[0][1]}</b> عيب). أول <b>${k80}</b> UEP تمثل <b>${cumPct[Math.min(k80 - 1, cumPct.length - 1)]}%</b> من المجموع.</span>`
-      : `💡 <span>Top UEP : <b>${esc(arr[0][0])}</b> (<b>${arr[0][1]}</b>). Les <b>${k80}</b> premières UEP représentent <b>${cumPct[Math.min(k80 - 1, cumPct.length - 1)]}%</b> du total.</span>`
-    );
+    setInsight(insightId, `💡 <span>Top UEP : <b>${esc(arr[0][0])}</b> (<b>${arr[0][1]}</b>). Les <b>${k80}</b> premières UEP représentent <b>${cumPct[Math.min(k80 - 1, cumPct.length - 1)]}%</b> du total.</span>`);
 
     const paretoLblPlugin = {
       id: "paretoLbl_" + canvasId,
@@ -2495,9 +2441,9 @@ function renderDashboard() {
         ctx.textAlign = "center";
         // Bar values (placed cleanly inside top of tall bars or right above short bars)
         const bMeta = chart.getDatasetMeta(0);
+        ctx.font = EXPORT_CRISP_MODE ? "bold 12px Arial, sans-serif" : "bold 11px Inter, Arial, sans-serif";
         bMeta.data.forEach((bar, i) => {
           const v = counts[i];
-          if (!v) return;
           const barH = chart.chartArea.bottom - bar.y;
           if (barH >= 24) {
             ctx.fillStyle = "#ffffff";
@@ -2509,12 +2455,20 @@ function renderDashboard() {
             ctx.fillText(String(v), bar.x, Math.max(bar.y - 4, chart.chartArea.top + 11));
           }
         });
-        // Line % values (offset cleanly above orange point)
+        // Line % values (high-contrast with subtle white halo in export mode)
         const lMeta = chart.getDatasetMeta(1);
-        ctx.fillStyle = "#FF7F0E";
+        ctx.fillStyle = pal.pctTx || "#c2410c";
         ctx.textBaseline = "bottom";
+        ctx.font = EXPORT_CRISP_MODE ? "bold 12px Arial, sans-serif" : "bold 11px Inter, Arial, sans-serif";
         lMeta.data.forEach((pt, i) => {
-          ctx.fillText(cumPct[i] + "%", pt.x, Math.max(pt.y - 10, chart.chartArea.top + 11));
+          const tx = cumPct[i] + "%";
+          const ty = Math.max(pt.y - 10, chart.chartArea.top + 12);
+          if (EXPORT_CRISP_MODE) {
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = "#ffffff";
+            ctx.strokeText(tx, pt.x, ty);
+          }
+          ctx.fillText(tx, pt.x, ty);
         });
         ctx.restore();
       }
@@ -2527,7 +2481,7 @@ function renderDashboard() {
         datasets: [
           {
             type: "bar",
-            label: LANG === "ar" ? "عدد الحالات" : "Nombre de cas",
+            label: "Nombre de cas",
             data: counts,
             backgroundColor: "#1F77B4",
             borderRadius: 6,
@@ -2537,7 +2491,7 @@ function renderDashboard() {
           },
           {
             type: "line",
-            label: LANG === "ar" ? "النسبة التراكمية %" : "% cumulé",
+            label: "% cumulé",
             data: cumPct,
             borderColor: "#FF7F0E",
             backgroundColor: "#FF7F0E",
@@ -2559,9 +2513,9 @@ function renderDashboard() {
           tooltip: { mode: "index", intersect: false }
         },
         scales: {
-          x: { ticks: { color: pal.tx, font: { size: 10.5, weight: "bold" } }, grid: { display: false } },
+          x: { ticks: { color: pal.tx, font: { size: EXPORT_CRISP_MODE ? 12 : 11, weight: "bold" }, autoSkip: false, maxRotation: 40, minRotation: 0 }, grid: { display: false } },
           y: { beginAtZero: true, grace: "18%", position: "left", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } },
-          y1: { beginAtZero: true, max: 100, position: "right", ticks: { color: "#FF7F0E", callback: v => v + "%" }, grid: { display: false } }
+          y1: { beginAtZero: true, max: 100, position: "right", ticks: { color: pal.pctTx || "#c2410c", font: { weight: "bold" }, callback: v => v + "%" }, grid: { display: false } }
         }
       },
       plugins: [paretoLblPlugin]
@@ -2575,7 +2529,7 @@ function renderDashboard() {
   const groupByZone = recs => {
     const m = {};
     recs.forEach(r => {
-      const loc = (r.zone && r.zone.trim()) ? r.zone.trim() : (LANG === "ar" ? "غير محدد" : "Non précisé");
+      const loc = (r.zone && r.zone.trim()) ? r.zone.trim() : "Non précisé";
       const k = dashState.uep ? loc : `${r.uep} · ${loc}`;
       m[k] = (m[k] || 0) + r.count;
     });
@@ -2583,7 +2537,7 @@ function renderDashboard() {
   };
   const zoneDayArr = groupByZone(dayRecs);
   const zoneWeekArr = groupByZone(weekRecs);
-  const uepLblScope = dashState.uep || (LANG === "ar" ? "جميع UEP" : "Toutes les UEP");
+  const uepLblScope = dashState.uep || "Toutes les UEP";
   $("dashZoneDaySub").textContent = `${fmt(dashState.day)} · ${uepLblScope}`;
   $("dashZoneWeekSub").textContent = `${curWeek ? curWeek.info.label : ""} · ${uepLblScope}`;
   $("chZoneDayEmpty").hidden = zoneDayArr.length > 0;
@@ -2604,7 +2558,7 @@ function renderDashboard() {
       const uTra = uRecs.filter(r => r.treated).reduce((a, r) => a + r.count, 0);
       const byLoc = {};
       uRecs.forEach(r => {
-        const loc = (r.zone && r.zone.trim()) ? r.zone.trim() : (LANG === "ar" ? "موقع غير محدد" : "Emplacement non précisé");
+        const loc = (r.zone && r.zone.trim()) ? r.zone.trim() : "Emplacement non précisé";
         if (!byLoc[loc]) byLoc[loc] = { count: 0, treated: 0, items: [] };
         byLoc[loc].count += r.count;
         if (r.treated) byLoc[loc].treated += r.count;
@@ -2618,7 +2572,7 @@ function renderDashboard() {
             ${nats ? `<div class="uep-zone-meta">${esc(nats)}</div>` : ""}
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex:none">
-            <span class="pill cas">${info.count} ${LANG === "ar" ? "حالة" : "cas"}</span>
+            <span class="pill cas">${info.count} cas</span>
             ${dashState.src !== "cnd" ? `<span class="pill ${info.treated === info.count ? "tra" : "det"}">${info.treated}/${info.count}</span>` : ""}
           </div>
         </div>`;
@@ -2627,11 +2581,11 @@ function renderDashboard() {
         <summary>
           <span>🏭 ${esc(u)}</span>
           <span class="uep-acc-badges">
-            <span class="pill ${uTot > 0 ? "det" : "cas"}">${uTot} ${LANG === "ar" ? "عيب" : "défauts"}</span>
+            <span class="pill ${uTot > 0 ? "det" : "cas"}">${uTot} défauts</span>
             ${uTot > 0 && dashState.src !== "cnd" ? `<span class="pill tra">${Math.round((uTra / uTot) * 100)}%</span>` : ""}
           </span>
         </summary>
-        <div class="uep-acc-body">${locRows || `<div class="dash-note" style="padding:10px">${LANG === "ar" ? "لا توجد عيوب مسجلة في هذه UEP خلال الأسبوع." : "Aucun défaut enregistré dans cette UEP cette semaine."}</div>`}</div>
+        <div class="uep-acc-body">${locRows || `<div class="dash-note" style="padding:10px">Aucun défaut enregistré dans cette UEP cette semaine.</div>`}</div>
       </details>`;
     }).join("");
   }
@@ -2661,7 +2615,7 @@ function renderDashboard() {
       <td><b>${tot}</b></td>
       <td>${esc(top)}</td>
       <td><div class="uep-tags">${entries.length ? entries.map(([u, n]) => `<span class="uep-tag">${esc(u)}: <b>${n}</b></span>`).join("") : "—"}</div></td>
-      <td><span class="${w.archived ? "badge-arch" : "badge-auto"}">${w.archived ? (LANG === "ar" ? "مؤرشف" : "Archivé") : (LANG === "ar" ? "تلقائي" : "Auto")}</span></td>
+      <td><span class="${w.archived ? "badge-arch" : "badge-auto"}">${w.archived ? "Archivé" : "Auto"}</span></td>
       <td>${w.archived ? `<button type="button" class="dash-btn" data-del-arch="${esc(w.archId || "")}" title="Supprimer" style="padding:4px 8px">🗑</button>` : ""}</td>
     `;
     tr.onclick = e => {
@@ -2872,7 +2826,19 @@ function canvasToWhiteJpeg(cv) {
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, out.width, out.height);
   ctx.drawImage(cv, 0, 0);
-  return { d: out.toDataURL("image/jpeg", 0.90), w: out.width, h: out.height };
+  return { d: out.toDataURL("image/jpeg", 0.96), w: out.width, h: out.height };
+}
+function canvasToWhitePng(cv) {
+  if (!cv || !cv.width || !cv.height) return null;
+  const scale = Math.max(2, Math.min(3, Math.round(1400 / Math.max(cv.width, 1))));
+  const out = document.createElement("canvas");
+  out.width = Math.round(cv.width * scale);
+  out.height = Math.round(cv.height * scale);
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(cv, 0, 0, out.width, out.height);
+  return { d: out.toDataURL("image/png"), w: out.width, h: out.height };
 }
 
 function buildSyntheseXlsx(mode = "week") {
@@ -2971,29 +2937,37 @@ function buildSyntheseXlsx(mode = "week") {
   showToast("Excel Synthèse téléchargé ✔");
 }
 
-function captureDashboardCharts(mode = "week", targetWeekStart = null) {
+function captureDashboardCharts(mode = "week", targetWeekStart = null, usePng = false) {
   const prevAnim = (typeof Chart === "function" && Chart.defaults) ? Chart.defaults.animation : undefined;
   const prevWeek = dashState.week;
+  const prevTheme = document.documentElement.getAttribute("data-theme");
+  const prevCrisp = EXPORT_CRISP_MODE;
   if (targetWeekStart) dashState.week = targetWeekStart;
   const wasHidden = $("viewDashboard").classList.contains("hide");
   if (wasHidden) $("viewDashboard").classList.remove("hide");
+  document.documentElement.setAttribute("data-theme", "light");
+  EXPORT_CRISP_MODE = true;
   if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
   renderDashboard();
+  const snap = usePng ? canvasToWhitePng : canvasToWhiteJpeg;
   const defs = mode === "day"
     ? [
-        { title: "Défauts du jour par UEP", img: canvasToWhiteJpeg($("chDayUep")) },
-        { title: "TOP UEP DU JOUR (Pareto)", img: canvasToWhiteJpeg($("chParetoDay")) },
-        { title: "Branches / Emplacements — Jour", img: canvasToWhiteJpeg($("chZoneDay")) }
+        { title: "Défauts du jour par UEP", img: snap($("chDayUep")) },
+        { title: "TOP UEP DU JOUR (Pareto)", img: snap($("chParetoDay")) },
+        { title: "Branches / Emplacements — Jour", img: snap($("chZoneDay")) }
       ]
     : [
-        { title: "Défauts par UEP", img: canvasToWhiteJpeg($("chUepTotal")) },
-        { title: "Évolution de la semaine par UEP", img: canvasToWhiteJpeg($("chWeekTrend")) },
-        { title: "PARETO — TOP UEP DE LA SEMAINE", img: canvasToWhiteJpeg($("chParetoWeek")) },
-        { title: "Branches / Emplacements — Semaine", img: canvasToWhiteJpeg($("chZoneWeek")) },
-        { title: "Défauts du jour par UEP", img: canvasToWhiteJpeg($("chDayUep")) },
-        { title: "TOP UEP DU JOUR (Pareto)", img: canvasToWhiteJpeg($("chParetoDay")) }
+        { title: "Défauts par UEP", img: snap($("chUepTotal")) },
+        { title: "Évolution de la semaine par UEP", img: snap($("chWeekTrend")) },
+        { title: "PARETO — TOP UEP DE LA SEMAINE", img: snap($("chParetoWeek")) },
+        { title: "Branches / Emplacements — Semaine", img: snap($("chZoneWeek")) },
+        { title: "Défauts du jour par UEP", img: snap($("chDayUep")) },
+        { title: "TOP UEP DU JOUR (Pareto)", img: snap($("chParetoDay")) }
       ];
   const shots = defs.filter(x => x.img && x.img.d);
+  EXPORT_CRISP_MODE = prevCrisp;
+  if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
+  else document.documentElement.removeAttribute("data-theme");
   if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
   dashState.week = prevWeek;
   if (wasHidden) $("viewDashboard").classList.add("hide");
@@ -3053,7 +3027,7 @@ function buildSynthesePdf(mode = "week") {
   }
   rows.sort((a, b) => (a.d || "").localeCompare(b.d || "") || (a.createdAt || 0) - (b.createdAt || 0));
 
-  const charts = captureDashboardCharts(mode, ws);
+  const charts = captureDashboardCharts(mode, ws, true);
   const hot = buildTopHotspotsSummary(allRecords.filter(r => targetDates.includes(r.date)));
   const totCas = rows.reduce((a, r) => a + (+r.nb || 1), 0);
   const tra = rows.filter(r => r.status === "Traité").length;
@@ -3112,7 +3086,7 @@ function buildSynthesePdf(mode = "week") {
       <div><b>${pct}%</b>Traités</div>
       <div><b>${charts.length}</b>Graphiques</div>
     </div>
-    <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12.5px"><b>🎯 أين تم رصد أكبر عدد من العيوب :</b> UEP الأولى : <b>${esc(hot.topUep)}</b> &nbsp;|&nbsp; الفرع/المكان : <b>${esc(hot.topBranch)}</b> &nbsp;|&nbsp; ذروة الأيام : <b>${esc(hot.topDay)}</b></div>
+    <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12.5px"><b>🎯 Points critiques (où se concentrent le plus de défauts) :</b> UEP principale : <b>${esc(hot.topUep)}</b> &nbsp;|&nbsp; Branche / Emplacement : <b>${esc(hot.topBranch)}</b> &nbsp;|&nbsp; Jour pic : <b>${esc(hot.topDay)}</b></div>
     ${chartsHtml}
     ${daysHtml || '<p style="color:#64748b">Aucune entrée enregistrée pour cette période.</p>'}
     <script>setTimeout(()=>window.print(),450)<\/script>
@@ -3185,6 +3159,7 @@ function downloadAllChartsHD() {
   const prevTheme = document.documentElement.getAttribute("data-theme");
   // Force crisp light background for printable ultra-HD export
   document.documentElement.setAttribute("data-theme", "light");
+  EXPORT_CRISP_MODE = true;
   if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
   renderDashboard();
 
@@ -3259,6 +3234,7 @@ function downloadAllChartsHD() {
   });
 
   // Restore theme & animation
+  EXPORT_CRISP_MODE = false;
   if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
   else document.documentElement.removeAttribute("data-theme");
   if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
@@ -3297,9 +3273,20 @@ function attachChartHdButtons() {
     b.title = "Télécharger PNG HD";
     b.style.cssText = "padding:4px 9px;font-size:11px;flex:none";
     b.onclick = () => {
+      const prevTheme = document.documentElement.getAttribute("data-theme");
+      const prevAnim = (typeof Chart === "function" && Chart.defaults) ? Chart.defaults.animation : undefined;
+      document.documentElement.setAttribute("data-theme", "light");
+      EXPORT_CRISP_MODE = true;
+      if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
+      renderDashboard();
       const selWs = dashState.week || getWeekStartIso(dashState.day || today());
       const sub = `${getIsoWeekInfo(selWs).label} · ${fmt(dashState.day)}`;
       const c = renderChartHiResDataUrl(cid, ttl, sub);
+      EXPORT_CRISP_MODE = false;
+      if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
+      else document.documentElement.removeAttribute("data-theme");
+      if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
+      renderDashboard();
       if (!c) { showToast("Aucun graphique disponible."); return; }
       c.toBlob(blob => {
         if (blob) { dl(blob, `${cid}_HD_${today()}.png`); showToast("Image HD téléchargée ✔"); }
