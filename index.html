@@ -541,99 +541,9 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
             <button type="button" data-sc="all">Tout</button>
           </div>
         </div>
-        <div class="dash-chart-box"><canvas id="chUepTotal"></canvas></div>
+        <div class="dash-chart-box tall"><canvas id="chUepTotal"></canvas></div>
         <div id="chUepEmpty" class="dash-note" hidden>Aucun défaut enregistré pour cette période.</div>
         <div id="chUepInsight" class="dash-insight" hidden></div>
-      </div>
-
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>📅 Défauts du jour par UEP</h3>
-            <span id="dashDaySub">—</span>
-          </div>
-        </div>
-        <div class="dash-chart-box"><canvas id="chDayUep"></canvas></div>
-        <div id="chDayEmpty" class="dash-note" hidden>Aucun défaut enregistré pour ce jour.</div>
-        <div id="chDayInsight" class="dash-insight" hidden></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="dash-chart-hd">
-        <div>
-          <h3>📈 Évolution de la semaine par UEP</h3>
-          <span id="dashWeekSub">Lundi à Dimanche</span>
-        </div>
-      </div>
-      <div class="dash-chart-box tall"><canvas id="chWeekTrend"></canvas></div>
-      <div id="chWeekEmpty" class="dash-note" hidden>Aucun défaut enregistré pour cette semaine.</div>
-      <div id="chWeekInsight" class="dash-insight" hidden></div>
-    </div>
-
-    <div class="dash-grid2">
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>📊 TOP UEP DU JOUR</h3>
-            <span id="dashParetoDaySub">Pareto · Nombre de cas &amp; % cumulé</span>
-          </div>
-        </div>
-        <div class="dash-chart-box tall"><canvas id="chParetoDay"></canvas></div>
-        <div id="chParetoDayEmpty" class="dash-note" hidden>Aucun défaut enregistré pour ce jour.</div>
-        <div id="chParetoDayInsight" class="dash-insight" hidden></div>
-      </div>
-
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>📊 PARETO — TOP UEP DE LA SEMAINE</h3>
-            <span id="dashParetoWeekSub">Pareto · Nombre de cas &amp; % cumulé</span>
-          </div>
-        </div>
-        <div class="dash-chart-box tall"><canvas id="chParetoWeek"></canvas></div>
-        <div id="chParetoWeekEmpty" class="dash-note" hidden>Aucun défaut enregistré pour cette semaine.</div>
-        <div id="chParetoWeekInsight" class="dash-insight" hidden></div>
-      </div>
-    </div>
-
-    <div class="dash-grid2">
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>📍 Branches / Emplacements — Jour</h3>
-            <span id="dashZoneDaySub">Selon le lieu du défaut</span>
-          </div>
-        </div>
-        <div class="dash-chart-box"><canvas id="chZoneDay"></canvas></div>
-        <div id="chZoneDayEmpty" class="dash-note" hidden>Aucun emplacement enregistré pour ce jour.</div>
-        <div id="chZoneDayInsight" class="dash-insight" hidden></div>
-      </div>
-
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>📍 Branches / Emplacements — Semaine</h3>
-            <span id="dashZoneWeekSub">Selon le lieu du défaut</span>
-          </div>
-        </div>
-        <div class="dash-chart-box"><canvas id="chZoneWeek"></canvas></div>
-        <div id="chZoneWeekEmpty" class="dash-note" hidden>Aucun emplacement enregistré pour cette semaine.</div>
-        <div id="chZoneWeekInsight" class="dash-insight" hidden></div>
-      </div>
-    </div>
-
-    <div class="dash-grid2">
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>🛠️ Nature des défauts — Jour</h3>
-            <span id="dashNatureDaySub">PSE MANQUE · PSE COLLÉ · PSE BORD DE TÔLE · PSE MAL POSITIONNÉ · PSE PERCÉ</span>
-          </div>
-        </div>
-        <div class="dash-chart-box tall"><canvas id="chNatureDay"></canvas></div>
-        <div id="chNatureDayEmpty" class="dash-note" hidden>Aucune nature de défaut enregistrée pour ce jour.</div>
-        <div id="chNatureDayInsight" class="dash-insight" hidden></div>
       </div>
 
       <div class="card">
@@ -647,6 +557,18 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
         <div id="chNatureWeekEmpty" class="dash-note" hidden>Aucune nature de défaut enregistrée pour cette semaine.</div>
         <div id="chNatureWeekInsight" class="dash-insight" hidden></div>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="dash-chart-hd">
+        <div>
+          <h3>📈 Évolution de la semaine par UEP</h3>
+          <span id="dashWeekSub">Lundi à Dimanche</span>
+        </div>
+      </div>
+      <div class="dash-chart-box tall"><canvas id="chWeekTrend"></canvas></div>
+      <div id="chWeekEmpty" class="dash-note" hidden>Aucun défaut enregistré pour cette semaine.</div>
+      <div id="chWeekInsight" class="dash-insight" hidden></div>
     </div>
 
     <div class="card">
@@ -2359,7 +2281,7 @@ function renderDashboard() {
   const pal = dashChartColors();
 
   $("chUepEmpty").hidden = uepTotals.length > 0;
-  $("chDayEmpty").hidden = dayUepArr.length > 0;
+  if ($("chDayEmpty")) $("chDayEmpty").hidden = dayUepArr.length > 0;
   $("chWeekEmpty").hidden = weekRecs.length > 0;
 
   // Custom inline plugin to draw exact values / % directly on bars (Synthèse style)
@@ -2512,7 +2434,7 @@ function renderDashboard() {
     }
 
     // 2. Daily defects per UEP: Stacked by defect nature (each defect keeps its fixed color)
-    if (dayUepArr.length) {
+    if ($("chDayUep") && dayUepArr.length) {
       const dLabels = dayUepArr.map(x => x[0]);
       const dayNatures = buildNatureList(dayRecs);
       const dayDatasets = dayNatures.length
@@ -2621,13 +2543,13 @@ function renderDashboard() {
   };
   const paretoDayArr = groupByUepAll(dayRecs);
   const paretoWeekArr = groupByUepAll(weekRecs);
-  $("dashParetoDaySub").textContent = `${fmt(dashState.day)} · #1F77B4 cas / #FF7F0E % cumulé`;
-  $("dashParetoWeekSub").textContent = curWeek ? `${curWeek.info.label} · ${fmtShort(curWeek.dates[0])} → ${fmtShort(curWeek.dates[6])}` : "";
-  $("chParetoDayEmpty").hidden = paretoDayArr.length > 0;
-  $("chParetoWeekEmpty").hidden = paretoWeekArr.length > 0;
+  if ($("dashParetoDaySub")) $("dashParetoDaySub").textContent = `${fmt(dashState.day)} · #1F77B4 cas / #FF7F0E % cumulé`;
+  if ($("dashParetoWeekSub")) $("dashParetoWeekSub").textContent = curWeek ? `${curWeek.info.label} · ${fmtShort(curWeek.dates[0])} → ${fmtShort(curWeek.dates[6])}` : "";
+  if ($("chParetoDayEmpty")) $("chParetoDayEmpty").hidden = paretoDayArr.length > 0;
+  if ($("chParetoWeekEmpty")) $("chParetoWeekEmpty").hidden = paretoWeekArr.length > 0;
 
   const makeParetoChart = (canvasId, insightId, arr, titleLbl, useNatureColors = false) => {
-    if (!arr.length || !hasChart) { setInsight(insightId, ""); return null; }
+    if (!arr.length || !hasChart || !$(canvasId)) { setInsight(insightId, ""); return null; }
     const tot = arr.reduce((a, x) => a + x[1], 0);
     let run = 0;
     const cumPct = arr.map(x => { run += x[1]; return tot > 0 ? Math.round((run / tot) * 100) : 0; });
@@ -2729,8 +2651,8 @@ function renderDashboard() {
     });
   };
 
-  chParetoDayInst = makeParetoChart("chParetoDay", "chParetoDayInsight", paretoDayArr, "TOP DÉFAUTS DU JOUR");
-  chParetoWeekInst = makeParetoChart("chParetoWeek", "chParetoWeekInsight", paretoWeekArr, "PARETO SEMAINE");
+  chParetoDayInst = $("chParetoDay") ? makeParetoChart("chParetoDay", "chParetoDayInsight", paretoDayArr, "TOP DÉFAUTS DU JOUR") : null;
+  chParetoWeekInst = $("chParetoWeek") ? makeParetoChart("chParetoWeek", "chParetoWeekInsight", paretoWeekArr, "PARETO SEMAINE") : null;
 
   // Zone / Emplacement charts (applied to selected UEP or all UEPs)
   const groupByZone = recs => {
@@ -2745,13 +2667,13 @@ function renderDashboard() {
   const zoneDayArr = groupByZone(dayRecs);
   const zoneWeekArr = groupByZone(weekRecs);
   const uepLblScope = dashState.uep || "Toutes les UEP";
-  $("dashZoneDaySub").textContent = `${fmt(dashState.day)} · ${uepLblScope}`;
-  $("dashZoneWeekSub").textContent = `${curWeek ? curWeek.info.label : ""} · ${uepLblScope}`;
-  $("chZoneDayEmpty").hidden = zoneDayArr.length > 0;
-  $("chZoneWeekEmpty").hidden = zoneWeekArr.length > 0;
+  if ($("dashZoneDaySub")) $("dashZoneDaySub").textContent = `${fmt(dashState.day)} · ${uepLblScope}`;
+  if ($("dashZoneWeekSub")) $("dashZoneWeekSub").textContent = `${curWeek ? curWeek.info.label : ""} · ${uepLblScope}`;
+  if ($("chZoneDayEmpty")) $("chZoneDayEmpty").hidden = zoneDayArr.length > 0;
+  if ($("chZoneWeekEmpty")) $("chZoneWeekEmpty").hidden = zoneWeekArr.length > 0;
 
-  chZoneDayInst = makeParetoChart("chZoneDay", "chZoneDayInsight", zoneDayArr, "EMPLACEMENTS JOUR");
-  chZoneWeekInst = makeParetoChart("chZoneWeek", "chZoneWeekInsight", zoneWeekArr, "EMPLACEMENTS SEMAINE");
+  chZoneDayInst = $("chZoneDay") ? makeParetoChart("chZoneDay", "chZoneDayInsight", zoneDayArr, "EMPLACEMENTS JOUR") : null;
+  chZoneWeekInst = $("chZoneWeek") ? makeParetoChart("chZoneWeek", "chZoneWeekInsight", zoneWeekArr, "EMPLACEMENTS SEMAINE") : null;
 
   // Nature du défaut charts (ex : PSE manque, PSE collé, Percé...) — respects UEP filter
   const groupByNature = recs => {
@@ -2765,12 +2687,12 @@ function renderDashboard() {
   };
   const natureDayArr = groupByNature(dayRecs);
   const natureWeekArr = groupByNature(weekRecs);
-  $("dashNatureDaySub").textContent = `${fmt(dashState.day)} · ${uepLblScope}`;
+  if ($("dashNatureDaySub")) $("dashNatureDaySub").textContent = `${fmt(dashState.day)} · ${uepLblScope}`;
   $("dashNatureWeekSub").textContent = `${curWeek ? curWeek.info.label : ""} · ${uepLblScope}`;
-  $("chNatureDayEmpty").hidden = natureDayArr.length > 0;
+  if ($("chNatureDayEmpty")) $("chNatureDayEmpty").hidden = natureDayArr.length > 0;
   $("chNatureWeekEmpty").hidden = natureWeekArr.length > 0;
 
-  chNatureDayInst = makeParetoChart("chNatureDay", "chNatureDayInsight", natureDayArr, "NATURE DES DÉFAUTS — JOUR", true);
+  chNatureDayInst = $("chNatureDay") ? makeParetoChart("chNatureDay", "chNatureDayInsight", natureDayArr, "NATURE DES DÉFAUTS — JOUR", true) : null;
   chNatureWeekInst = makeParetoChart("chNatureWeek", "chNatureWeekInsight", natureWeekArr, "NATURE DES DÉFAUTS — SEMAINE", true);
 
   // Clean summary table: Exact Nb de cas vs quantity of each of the 5 PSE defects per UEP
@@ -3228,23 +3150,11 @@ function captureDashboardCharts(mode = "week", targetWeekStart = null, usePng = 
   if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
   renderDashboard();
   const snap = usePng ? canvasToWhitePng : canvasToWhiteJpeg;
-  const defs = mode === "day"
-    ? [
-        { title: "Défauts du jour par UEP", img: snap($("chDayUep")) },
-        { title: "TOP UEP DU JOUR (Pareto)", img: snap($("chParetoDay")) },
-        { title: "Branches / Emplacements — Jour", img: snap($("chZoneDay")) },
-        { title: "Nature des défauts — Jour", img: snap($("chNatureDay")) }
-      ]
-    : [
-        { title: "Défauts par UEP", img: snap($("chUepTotal")) },
-        { title: "Évolution de la semaine par UEP", img: snap($("chWeekTrend")) },
-        { title: "PARETO — TOP UEP DE LA SEMAINE", img: snap($("chParetoWeek")) },
-        { title: "Branches / Emplacements — Semaine", img: snap($("chZoneWeek")) },
-        { title: "Défauts du jour par UEP", img: snap($("chDayUep")) },
-        { title: "TOP UEP DU JOUR (Pareto)", img: snap($("chParetoDay")) },
-        { title: "Nature des défauts — Jour", img: snap($("chNatureDay")) },
-        { title: "Nature des défauts — Semaine", img: snap($("chNatureWeek")) }
-      ];
+  const defs = [
+    { title: "Défauts par UEP", img: snap($("chUepTotal")) },
+    { title: "Nature des défauts — Semaine", img: snap($("chNatureWeek")) },
+    { title: "Évolution de la semaine par UEP", img: snap($("chWeekTrend")) }
+  ];
   const shots = defs.filter(x => x.img && x.img.d);
   EXPORT_CRISP_MODE = prevCrisp;
   if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
@@ -3541,25 +3451,16 @@ function downloadAllChartsHD() {
 
   const items = [
     { id: "chUepTotal", title: "Défauts par UEP" },
-    { id: "chDayUep", title: "Défauts du jour par UEP" },
-    { id: "chWeekTrend", title: "Évolution de la semaine par UEP", full: true },
-    { id: "chParetoDay", title: "TOP UEP DU JOUR (Pareto)" },
-    { id: "chParetoWeek", title: "PARETO — TOP UEP DE LA SEMAINE" },
-    { id: "chZoneDay", title: "Branches / Emplacements — Jour" },
-    { id: "chZoneWeek", title: "Branches / Emplacements — Semaine" },
-    { id: "chNatureDay", title: "Nature des défauts — Jour" },
-    { id: "chNatureWeek", title: "Nature des défauts — Semaine" }
+    { id: "chNatureWeek", title: "Nature des défauts — Semaine" },
+    { id: "chWeekTrend", title: "Évolution de la semaine par UEP", full: true }
   ];
 
-  // Create ultra-HD 2-column poster canvas (2400px wide)
-  const W = 2400, GAP = 36, PAD = 48, HDR = 128, CARD_H = 620, FULL_H = 680;
+  // Create ultra-HD 2-column poster canvas (2400px wide) — clean executive layout (3 essential charts)
+  const W = 2400, GAP = 36, PAD = 48, HDR = 128, CARD_H = 660, FULL_H = 720;
   const colW = (W - PAD * 2 - GAP) / 2;
   const rows = [
     [items[0], items[1]],
-    [items[2]],
-    [items[3], items[4]],
-    [items[5], items[6]],
-    [items[7], items[8]]
+    [items[2]]
   ];
   const totalH = HDR + PAD + rows.reduce((a, r) => a + (r.length === 1 ? FULL_H : CARD_H) + GAP, 0) + PAD;
   const board = document.createElement("canvas");
@@ -3626,14 +3527,8 @@ function downloadAllChartsHD() {
 function attachChartHdButtons() {
   const map = [
     ["chUepTotal", "Défauts par UEP"],
-    ["chDayUep", "Défauts du jour par UEP"],
-    ["chWeekTrend", "Évolution de la semaine par UEP"],
-    ["chParetoDay", "TOP UEP DU JOUR"],
-    ["chParetoWeek", "PARETO — TOP UEP DE LA SEMAINE"],
-    ["chZoneDay", "Branches / Emplacements — Jour"],
-    ["chZoneWeek", "Branches / Emplacements — Semaine"],
-    ["chNatureDay", "Nature des défauts — Jour"],
-    ["chNatureWeek", "Nature des défauts — Semaine"]
+    ["chNatureWeek", "Nature des défauts — Semaine"],
+    ["chWeekTrend", "Évolution de la semaine par UEP"]
   ];
   map.forEach(([cid, ttl]) => {
     const cv = $(cid);
