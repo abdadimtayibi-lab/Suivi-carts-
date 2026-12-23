@@ -2547,7 +2547,7 @@ function renderDashboard() {
     // Insight: 80/20 summary
     const idx80 = cumPct.findIndex(p => p >= 80);
     const k80 = idx80 >= 0 ? idx80 + 1 : arr.length;
-    setInsight(insightId, `💡 <span>Principal (${esc(scopeLbl || "Top")}) : <b>${esc(arr[0][0])}</b> (<b>${arr[0][1]}</b>). Les <b>${k80}</b> premiers représentent <b>${cumPct[Math.min(k80 - 1, cumPct.length - 1)]}%</b> du total.</span>`);
+    setInsight(insightId, `💡 <span>Principal (${esc(titleLbl || "Top")}) : <b>${esc(arr[0][0])}</b> (<b>${arr[0][1]}</b>). Les <b>${k80}</b> premiers représentent <b>${cumPct[Math.min(k80 - 1, cumPct.length - 1)]}%</b> du total.</span>`);
 
     const paretoLblPlugin = {
       id: "paretoLbl_" + canvasId,
@@ -2600,7 +2600,7 @@ function renderDashboard() {
             type: "bar",
             label: "Nombre de cas",
             data: counts,
-            backgroundColor: "#1F77B4",
+            backgroundColor: useNatureColors ? labels.map(l => getNatureColor(l)) : "#1F77B4",
             borderRadius: 6,
             maxBarThickness: 42,
             yAxisID: "y",
