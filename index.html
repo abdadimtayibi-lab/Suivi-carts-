@@ -2219,28 +2219,38 @@ function renderDashboard() {
     <div class="hm"><div class="hm-l">Taux traité</div><div class="hm-v" style="color:#34d399">${rateVal}</div><div class="hm-s">${esc(rateSub)}</div></div>
   `;
 
-  // Distinction nette : Total détecté vs nombre exact par type de défaut (les 5 PSE)
+  // Distinction nette : Nb de cas (pièces/impact) vs Nb d'occurrences par nature de défaut (ex: 17 cas / 5 PSE MANQUE)
   const natEl = $("dashNatureCounters");
   if (natEl) {
-    const scopeEntries = scopeRecs.length;
-    const scopeTotal = scopeRecs.reduce((a, r) => a + r.count, 0);
-    const dayByNat = {}, wkByNat = {}, scByNat = {};
-    NATURE_LIST.forEach(n => { dayByNat[n] = 0; wkByNat[n] = 0; scByNat[n] = 0; });
-    dayRecs.forEach(r => { const k = normalizeNatureKey(r.nature); dayByNat[k] = (dayByNat[k] || 0) + r.count; });
-    weekRecs.forEach(r => { const k = normalizeNatureKey(r.nature); wkByNat[k] = (wkByNat[k] || 0) + r.count; });
-    scopeRecs.forEach(r => { const k = normalizeNatureKey(r.nature); scByNat[k] = (scByNat[k] || 0) + r.count; });
+    const scopeOcc = scopeRecs.length;
+    const scopeCas = scopeRecs.reduce((a, r) => a + r.count, 0);
+    const dayOcc = dayRecs.length;
+    const dayByNatOcc = {}, dayByNatCas = {}, scByNatOcc = {}, scByNatCas = {};
+    NATURE_LIST.forEach(n => { dayByNatOcc[n] = 0; dayByNatCas[n] = 0; scByNatOcc[n] = 0; scByNatCas[n] = 0; });
+    dayRecs.forEach(r => {
+      const k = normalizeNatureKey(r.nature);
+      dayByNatOcc[k] = (dayByNatOcc[k] || 0) + 1;
+      dayByNatCas[k] = (dayByNatCas[k] || 0) + r.count;
+    });
+    scopeRecs.forEach(r => {
+      const k = normalizeNatureKey(r.nature);
+      scByNatOcc[k] = (scByNatOcc[k] || 0) + 1;
+      scByNatCas[k] = (scByNatCas[k] || 0) + r.count;
+    });
 
     const scopeLabel = dashState.scope === "all" ? "Total global" : (curWeek ? curWeek.info.label : "Semaine");
     const cards = [
-      `<div class="nat-box" style="--c:#0b1f3a"><div class="nb-l">TOTAL DÉTECTÉS</div><div class="nb-v">${scopeTotal}</div><div class="nb-s">${scopeEntries} écart${scopeEntries > 1 ? "s" : ""} · Jour : ${dayTotal}</div></div>`
+      `<div class="nat-box" style="--c:#0b1f3a"><div class="nb-l">TOTAL CAS / DÉFAUTS</div><div class="nb-v">${scopeCas}</div><div class="nb-s"><b>${scopeOcc}</b> défaut${scopeOcc > 1 ? "s" : ""} (entrées) · Jour : ${dayTotal} cas / ${dayOcc} déf.</div></div>`
     ].concat(NATURE_LIST.map(n => {
       const col = getNatureColor(n);
-      const val = scByNat[n] || 0;
-      const pct = scopeTotal > 0 ? Math.round((val / scopeTotal) * 100) : 0;
-      return `<div class="nat-box" style="--c:${col}"><div class="nb-l">${esc(n)}</div><div class="nb-v" style="color:${col}">${val}</div><div class="nb-s">${pct}% · Jour : ${dayByNat[n] || 0}</div></div>`;
+      const occ = scByNatOcc[n] || 0;
+      const cas = scByNatCas[n] || 0;
+      const dOcc = dayByNatOcc[n] || 0;
+      const dCas = dayByNatCas[n] || 0;
+      return `<div class="nat-box" style="--c:${col}"><div class="nb-l">${esc(n)}</div><div class="nb-v" style="color:${col}">${occ}</div><div class="nb-s"><b>${cas} cas</b> · Jour : ${dOcc} déf. (${dCas} cas)</div></div>`;
     }));
 
-    natEl.innerHTML = `<div class="dash-nat-hd"><span>📋 Détail par nature de défaut (${esc(scopeLabel)})</span><span>${esc(dashState.uep || "Toutes les UEP")}</span></div><div class="dash-nat-grid">${cards.join("")}</div>`;
+    natEl.innerHTML = `<div class="dash-nat-hd"><span>📋 Nb de défauts (occurrences) vs Nb de cas (${esc(scopeLabel)})</span><span>${esc(dashState.uep || "Toutes les UEP")}</span></div><div class="dash-nat-grid">${cards.join("")}</div>`;
   }
 
   $("dashUepSub").textContent = dashState.scope === "all"
@@ -3183,25 +3193,35 @@ function buildSynthesePdf(mode = "week") {
   const periodTxt = mode === "day" ? `Journée du ${fmt(dashState.day)}` : selWeeks.map(w => getIsoWeekInfo(w).label).join(" + ") + ` (${fmt(targetDates[0])} → ${fmt(targetDates[targetDates.length - 1])})`;
 
   const periodRecs = allRecords.filter(r => targetDates.includes(r.date));
-  const pdfNatCounts = {};
-  NATURE_LIST.forEach(n => { pdfNatCounts[n] = 0; });
+  const pdfNatOcc = {}, pdfNatCas = {};
+  NATURE_LIST.forEach(n => { pdfNatOcc[n] = 0; pdfNatCas[n] = 0; });
   periodRecs.forEach(r => {
     const k = normalizeNatureKey(r.nature);
-    pdfNatCounts[k] = (pdfNatCounts[k] || 0) + r.count;
+    pdfNatOcc[k] = (pdfNatOcc[k] || 0) + 1;
+    pdfNatCas[k] = (pdfNatCas[k] || 0) + r.count;
   });
-  const pdfNatTot = periodRecs.reduce((a, r) => a + r.count, 0);
+  const pdfNatTotOcc = periodRecs.length;
+  const pdfNatTotCas = periodRecs.reduce((a, r) => a + r.count, 0);
   const pdfNatHtml = `<div style="margin-bottom:14px;page-break-inside:avoid">
-    <div style="font-size:12.5px;font-weight:700;color:#0b1f3a;margin-bottom:6px">📋 Répartition exacte par type de défaut (Total détecté : ${pdfNatTot} cas / ${rows.length} écarts)</div>
+    <div style="font-size:12.5px;font-weight:700;color:#0b1f3a;margin-bottom:6px">📋 Distinction exacte : Nb de cas (${pdfNatTotCas}) vs Nb de défauts enregistrés (${pdfNatTotOcc})</div>
     <table style="margin-bottom:0">
-      <thead><tr><th>TOTAL DÉTECTÉS</th>${NATURE_LIST.map(n => `<th style="background:${getNatureColor(n)};text-align:center;font-size:10.5px">${esc(n)}</th>`).join("")}</tr></thead>
-      <tbody><tr>
-        <td style="text-align:center;font-size:14px"><b>${pdfNatTot}</b><br><span style="color:#475569;font-size:10px">${rows.length} écarts</span></td>
-        ${NATURE_LIST.map(n => {
-          const v = pdfNatCounts[n] || 0;
-          const p = pdfNatTot > 0 ? Math.round((v / pdfNatTot) * 100) : 0;
-          return `<td style="text-align:center;font-size:14px"><b style="color:${getNatureColor(n)}">${v}</b><br><span style="color:#475569;font-size:10px">${p}%</span></td>`;
-        }).join("")}
-      </tr></tbody>
+      <thead><tr><th>INDICATEUR</th><th style="background:#0b1f3a;text-align:center">TOTAL</th>${NATURE_LIST.map(n => `<th style="background:${getNatureColor(n)};text-align:center;font-size:10px">${esc(n)}</th>`).join("")}</tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:700;font-size:11px">Nb défauts (occurrences)</td>
+          <td style="text-align:center;font-size:13px"><b>${pdfNatTotOcc}</b></td>
+          ${NATURE_LIST.map(n => `<td style="text-align:center;font-size:13px"><b style="color:${getNatureColor(n)}">${pdfNatOcc[n] || 0}</b></td>`).join("")}
+        </tr>
+        <tr style="background:#f8fafc">
+          <td style="font-weight:700;font-size:11px">Nb de cas (pièces / nb)</td>
+          <td style="text-align:center;font-size:13px"><b>${pdfNatTotCas}</b></td>
+          ${NATURE_LIST.map(n => {
+            const c = pdfNatCas[n] || 0;
+            const p = pdfNatTotCas > 0 ? Math.round((c / pdfNatTotCas) * 100) : 0;
+            return `<td style="text-align:center;font-size:12.5px"><b>${c}</b> <span style="color:#475569;font-size:10px">(${p}%)</span></td>`;
+          }).join("")}
+        </tr>
+      </tbody>
     </table>
   </div>`;
   const chartsHtml = charts.length ? `<div class="charts-grid">${charts.map(c =>
