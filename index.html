@@ -649,29 +649,34 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
       </div>
     </div>
 
-    <div class="dash-grid2">
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>📊 Quantité par UEP &amp; type de défaut — Jour</h3>
-            <span id="dashOccDaySub">Nombre exact de chaque défaut (ex : 5 PSE MANQUE, 6 PSE COLLÉ...)</span>
-          </div>
+    <div class="card">
+      <div class="dash-chart-hd">
+        <div>
+          <h3>📋 Tableau récapitulatif — Nature &amp; quantité des défauts PSE par UEP</h3>
+          <span id="dashPseTblSub">Nombre de cas et quantité exacte de chaque type de défaut PSE</span>
         </div>
-        <div class="dash-chart-box tall"><canvas id="chUepOccDay"></canvas></div>
-        <div id="chUepOccDayEmpty" class="dash-note" hidden>Aucun défaut enregistré pour ce jour.</div>
-        <div id="chUepOccDayInsight" class="dash-insight" hidden></div>
+        <div class="dash-scope" id="dashPseTblScope">
+          <button type="button" data-pt="day">Jour</button>
+          <button type="button" class="active" data-pt="week">Semaine</button>
+          <button type="button" data-pt="all">Tout</button>
+        </div>
       </div>
-
-      <div class="card">
-        <div class="dash-chart-hd">
-          <div>
-            <h3>📊 Quantité par UEP &amp; type de défaut — Semaine</h3>
-            <span id="dashOccWeekSub">Nombre exact de chaque défaut (ex : 5 PSE MANQUE, 6 PSE COLLÉ...)</span>
-          </div>
-        </div>
-        <div class="dash-chart-box tall"><canvas id="chUepOccWeek"></canvas></div>
-        <div id="chUepOccWeekEmpty" class="dash-note" hidden>Aucun défaut enregistré pour cette semaine.</div>
-        <div id="chUepOccWeekInsight" class="dash-insight" hidden></div>
+      <div class="arch-tbl-wrap">
+        <table class="arch-tbl" id="dashPseTbl">
+          <thead>
+            <tr>
+              <th>UEP</th>
+              <th style="text-align:center">Nb cas</th>
+              <th style="background:#2CA02C;color:#fff;text-align:center">PSE MANQUE</th>
+              <th style="background:#1F77B4;color:#fff;text-align:center">PSE COLLÉ</th>
+              <th style="background:#FF7F0E;color:#fff;text-align:center">PSE BORD DE TÔLE</th>
+              <th style="background:#9467BD;color:#fff;text-align:center">PSE MAL POSITIONNÉ</th>
+              <th style="background:#D62728;color:#fff;text-align:center">PSE PERCÉ</th>
+              <th style="text-align:center">Total PSE</th>
+            </tr>
+          </thead>
+          <tbody id="dashPseTblBody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -2026,9 +2031,10 @@ const dashState = {
   day: today(),
   week: "",
   uep: "",
-  selectedWeeks: new Set()
+  selectedWeeks: new Set(),
+  pseTblScope: "week"
 };
-let chUepTotalInst = null, chDayUepInst = null, chWeekTrendInst = null, chParetoDayInst = null, chParetoWeekInst = null, chZoneDayInst = null, chZoneWeekInst = null, chNatureDayInst = null, chNatureWeekInst = null, chUepOccDayInst = null, chUepOccWeekInst = null;
+let chUepTotalInst = null, chDayUepInst = null, chWeekTrendInst = null, chParetoDayInst = null, chParetoWeekInst = null, chZoneDayInst = null, chZoneWeekInst = null, chNatureDayInst = null, chNatureWeekInst = null;
 
 function isoToLocalDate(iso) {
   const [y, m, d] = String(iso || today()).split("-").map(Number);
@@ -2106,17 +2112,10 @@ function getRecordPseCounts(r) {
   const out = {};
   NATURE_LIST.forEach(n => { out[n] = 0; });
   if (r && r.pseCounts && typeof r.pseCounts === "object") {
-    let sum = 0;
     NATURE_LIST.forEach(n => {
-      const v = Math.max(0, Number(r.pseCounts[n]) || 0);
-      out[n] = v;
-      sum += v;
+      out[n] = Math.max(0, Number(r.pseCounts[n]) || 0);
     });
-    if (sum > 0) return out;
   }
-  // Fallback for older entries saved before the 5 independent inputs existed
-  const k = normalizeNatureKey(r && r.nature);
-  if (out.hasOwnProperty(k)) out[k] = r.count || 1;
   return out;
 }
 function buildNatureList(recs) {
@@ -2229,8 +2228,8 @@ function dashChartColors() {
 }
 
 function destroyDashCharts() {
-  [chUepTotalInst, chDayUepInst, chWeekTrendInst, chParetoDayInst, chParetoWeekInst, chZoneDayInst, chZoneWeekInst, chNatureDayInst, chNatureWeekInst, chUepOccDayInst, chUepOccWeekInst].forEach(c => { if (c && c.destroy) { try { c.destroy(); } catch (e) {} } });
-  chUepTotalInst = chDayUepInst = chWeekTrendInst = chParetoDayInst = chParetoWeekInst = chZoneDayInst = chZoneWeekInst = chNatureDayInst = chNatureWeekInst = chUepOccDayInst = chUepOccWeekInst = null;
+  [chUepTotalInst, chDayUepInst, chWeekTrendInst, chParetoDayInst, chParetoWeekInst, chZoneDayInst, chZoneWeekInst, chNatureDayInst, chNatureWeekInst].forEach(c => { if (c && c.destroy) { try { c.destroy(); } catch (e) {} } });
+  chUepTotalInst = chDayUepInst = chWeekTrendInst = chParetoDayInst = chParetoWeekInst = chZoneDayInst = chZoneWeekInst = chNatureDayInst = chNatureWeekInst = null;
 }
 
 function renderDashboard() {
@@ -2774,117 +2773,56 @@ function renderDashboard() {
   chNatureDayInst = makeParetoChart("chNatureDay", "chNatureDayInsight", natureDayArr, "NATURE DES DÉFAUTS — JOUR", true);
   chNatureWeekInst = makeParetoChart("chNatureWeek", "chNatureWeekInsight", natureWeekArr, "NATURE DES DÉFAUTS — SEMAINE", true);
 
-  // Stacked Occurrence charts: exact count of logged defect entries (+1 per defect, NOT nb) per UEP & per defect nature
-  const makeUepOccChart = (canvasId, insightId, emptyId, recs) => {
-    const elEmpty = $(emptyId);
-    if (elEmpty) elEmpty.hidden = true; // All 9 UEPs always displayed
-    if (!hasChart) { setInsight(insightId, ""); return null; }
+  // Clean summary table: Exact Nb de cas vs quantity of each of the 5 PSE defects per UEP
+  const tblBody = $("dashPseTblBody");
+  if (tblBody) {
+    const pScope = dashState.pseTblScope || "week";
+    const pRecs = pScope === "day" ? dayRecs : (pScope === "all" ? allRecords.filter(r => !dashState.uep || r.uep === dashState.uep) : weekRecs);
+    const pLbl = pScope === "day" ? `Jour : ${fmt(dashState.day)}` : (pScope === "all" ? "Toute la période" : (curWeek ? curWeek.info.label : "Semaine"));
+    if ($("dashPseTblSub")) $("dashPseTblSub").textContent = `${pLbl} · ${uepLblScope}`;
 
-    const uLabels = dashState.uep ? [dashState.uep] : UEP_LIST.slice();
-    const natList = buildNatureList(recs);
-    const datasets = natList.map(nat => ({
-      label: nat,
-      data: uLabels.map(u => recs.filter(r => r.uep === u).reduce((s, r) => s + (getRecordPseCounts(r)[nat] || 0), 0)),
-      backgroundColor: getNatureColor(nat),
-      borderRadius: 3,
-      maxBarThickness: 48
-    }));
+    const uList = dashState.uep ? [dashState.uep] : UEP_LIST.slice();
+    const extraU = [...new Set(pRecs.map(r => r.uep))].filter(u => !uList.includes(u) && !dashState.uep);
+    const rowsU = [...uList, ...extraU];
 
-    // Insight: top (UEP + defect type) by exact occurrence count
-    const pairMap = {};
-    recs.forEach(r => {
-      const pc = getRecordPseCounts(r);
-      NATURE_LIST.forEach(nat => {
-        if (pc[nat] > 0) {
-          const k = `${r.uep} · ${nat}`;
-          pairMap[k] = (pairMap[k] || 0) + pc[nat];
-        }
+    let grandCas = 0, grandPse = 0;
+    const grandByNat = {};
+    NATURE_LIST.forEach(n => { grandByNat[n] = 0; });
+
+    const bodyHtml = rowsU.map(u => {
+      const uR = pRecs.filter(r => r.uep === u);
+      const uCas = uR.reduce((a, r) => a + r.count, 0);
+      const byNat = {};
+      NATURE_LIST.forEach(n => { byNat[n] = 0; });
+      uR.forEach(r => {
+        const pc = getRecordPseCounts(r);
+        NATURE_LIST.forEach(n => { byNat[n] += (pc[n] || 0); });
       });
-    });
-    const topPair = Object.entries(pairMap).sort((a, b) => b[1] - a[1])[0];
-    if (topPair) {
-      setInsight(insightId, `💡 <span>Plus fréquent : <b>${esc(topPair[0])}</b> (<b>${topPair[1]}</b> défaut${topPair[1] > 1 ? "s" : ""} enregistré${topPair[1] > 1 ? "s" : ""} sur <b>${Object.values(pairMap).reduce((a, b) => a + b, 0)}</b> au total).</span>`);
-    } else {
-      setInsight(insightId, "");
-    }
+      const uPseTot = NATURE_LIST.reduce((a, n) => a + (byNat[n] || 0), 0);
+      grandCas += uCas;
+      grandPse += uPseTot;
+      NATURE_LIST.forEach(n => { grandByNat[n] += (byNat[n] || 0); });
 
-    const segLblPlugin = {
-      id: "segOccLbl_" + canvasId,
-      afterDatasetsDraw(chart) {
-        const { ctx } = chart;
-        ctx.save();
-        ctx.textAlign = "center";
-        const xCount = (chart.data.labels || []).length;
-        // Draw exact count inside each colored segment
-        ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#ffffff";
-        chart.data.datasets.forEach((ds, di) => {
-          const meta = chart.getDatasetMeta(di);
-          if (meta.hidden) return;
-          meta.data.forEach((bar, i) => {
-            const v = Number(ds.data[i]) || 0;
-            if (!v) return;
-            const segH = Math.abs(bar.base - bar.y);
-            if (segH >= 15) {
-              ctx.fillText(String(v), bar.x, (bar.base + bar.y) / 2);
-            }
-          });
-        });
-        // Draw total occurrences on top of each stacked UEP bar
-        ctx.font = EXPORT_CRISP_MODE ? "bold 12px Arial, sans-serif" : "bold 11px Inter, Arial, sans-serif";
-        ctx.fillStyle = pal.tx;
-        ctx.textBaseline = "bottom";
-        for (let i = 0; i < xCount; i++) {
-          let sum = 0, topY = chart.chartArea.bottom, xPos = null;
-          chart.data.datasets.forEach((ds, di) => {
-            const meta = chart.getDatasetMeta(di);
-            if (!meta.hidden && meta.data[i]) {
-              const v = Number(ds.data[i]) || 0;
-              sum += v;
-              if (v > 0 && meta.data[i].y < topY) topY = meta.data[i].y;
-              xPos = meta.data[i].x;
-            }
-          });
-          if (xPos !== null) {
-            ctx.fillText(String(sum), xPos, Math.max(topY - 4, chart.chartArea.top + 12));
-          }
-        }
-        ctx.restore();
-      }
-    };
+      return `<tr>
+        <td><b>${esc(u)}</b></td>
+        <td style="text-align:center;font-weight:800">${uCas}</td>
+        ${NATURE_LIST.map(n => {
+          const v = byNat[n] || 0;
+          const col = getNatureColor(n);
+          return `<td style="text-align:center;font-weight:${v > 0 ? "800" : "500"};color:${v > 0 ? col : "var(--mut)"}">${v}</td>`;
+        }).join("")}
+        <td style="text-align:center;font-weight:800">${uPseTot}</td>
+      </tr>`;
+    }).join("");
 
-    return new Chart($(canvasId).getContext("2d"), {
-      type: "bar",
-      data: { labels: uLabels, datasets },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        layout: { padding: { top: 20 } },
-        plugins: {
-          legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 10, font: { weight: "bold", size: 10.5 } } },
-          tooltip: {
-            mode: "index",
-            intersect: false,
-            filter: item => (item.parsed.y || 0) > 0,
-            callbacks: {
-              label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}`
-            }
-          }
-        },
-        scales: {
-          x: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold", size: EXPORT_CRISP_MODE ? 12 : 11 }, autoSkip: false, maxRotation: 35, minRotation: 0 }, grid: { display: false } },
-          y: { stacked: true, beginAtZero: true, grace: "18%", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } }
-        }
-      },
-      plugins: [segLblPlugin]
-    });
-  };
-
-  $("dashOccDaySub").textContent = `${fmt(dashState.day)} · ${uepLblScope}`;
-  $("dashOccWeekSub").textContent = `${curWeek ? curWeek.info.label : ""} · ${uepLblScope}`;
-  chUepOccDayInst = makeUepOccChart("chUepOccDay", "chUepOccDayInsight", "chUepOccDayEmpty", dayRecs);
-  chUepOccWeekInst = makeUepOccChart("chUepOccWeek", "chUepOccWeekInsight", "chUepOccWeekEmpty", weekRecs);
+    const totalRow = `<tr style="background:var(--surface2);font-weight:900">
+      <td>TOTAL</td>
+      <td style="text-align:center">${grandCas}</td>
+      ${NATURE_LIST.map(n => `<td style="text-align:center;color:${getNatureColor(n)}">${grandByNat[n] || 0}</td>`).join("")}
+      <td style="text-align:center">${grandPse}</td>
+    </tr>`;
+    tblBody.innerHTML = bodyHtml + totalRow;
+  }
 
   // Expandable per-UEP accordion showing defects nested INSIDE their UEP (grouped by zone)
   const accEl = $("dashUepAccordion");
@@ -3295,8 +3233,7 @@ function captureDashboardCharts(mode = "week", targetWeekStart = null, usePng = 
         { title: "Défauts du jour par UEP", img: snap($("chDayUep")) },
         { title: "TOP UEP DU JOUR (Pareto)", img: snap($("chParetoDay")) },
         { title: "Branches / Emplacements — Jour", img: snap($("chZoneDay")) },
-        { title: "Nature des défauts — Jour", img: snap($("chNatureDay")) },
-        { title: "Quantité par UEP & type de défaut — Jour", img: snap($("chUepOccDay")) }
+        { title: "Nature des défauts — Jour", img: snap($("chNatureDay")) }
       ]
     : [
         { title: "Défauts par UEP", img: snap($("chUepTotal")) },
@@ -3306,9 +3243,7 @@ function captureDashboardCharts(mode = "week", targetWeekStart = null, usePng = 
         { title: "Défauts du jour par UEP", img: snap($("chDayUep")) },
         { title: "TOP UEP DU JOUR (Pareto)", img: snap($("chParetoDay")) },
         { title: "Nature des défauts — Jour", img: snap($("chNatureDay")) },
-        { title: "Nature des défauts — Semaine", img: snap($("chNatureWeek")) },
-        { title: "Quantité par UEP & type de défaut — Jour", img: snap($("chUepOccDay")) },
-        { title: "Quantité par UEP & type de défaut — Semaine", img: snap($("chUepOccWeek")) }
+        { title: "Nature des défauts — Semaine", img: snap($("chNatureWeek")) }
       ];
   const shots = defs.filter(x => x.img && x.img.d);
   EXPORT_CRISP_MODE = prevCrisp;
@@ -3424,6 +3359,42 @@ function buildSynthesePdf(mode = "week") {
       </tbody>
     </table>
   </div>`;
+  const pdfUepPseRows = UEP_LIST.map(u => {
+    const uR = periodRecs.filter(r => r.uep === u);
+    const uCas = uR.reduce((a, r) => a + r.count, 0);
+    const bN = {};
+    NATURE_LIST.forEach(n => { bN[n] = 0; });
+    uR.forEach(r => {
+      const pc = getRecordPseCounts(r);
+      NATURE_LIST.forEach(n => { bN[n] += (pc[n] || 0); });
+    });
+    const uPseTot = NATURE_LIST.reduce((a, n) => a + bN[n], 0);
+    return { u, uCas, bN, uPseTot };
+  });
+  const pdfUepTblHtml = `<div style="margin-bottom:14px;page-break-inside:avoid">
+    <div style="font-size:12.5px;font-weight:700;color:#0b1f3a;margin-bottom:6px">📋 Tableau récapitulatif PSE par UEP</div>
+    <table style="margin-bottom:0">
+      <thead><tr>
+        <th>UEP</th><th style="text-align:center">Nb cas</th>
+        ${NATURE_LIST.map(n => `<th style="background:${getNatureColor(n)};text-align:center;font-size:9.5px">${esc(n)}</th>`).join("")}
+        <th style="text-align:center">Total PSE</th>
+      </tr></thead>
+      <tbody>
+        ${pdfUepPseRows.map(x => `<tr>
+          <td><b>${esc(x.u)}</b></td>
+          <td style="text-align:center"><b>${x.uCas}</b></td>
+          ${NATURE_LIST.map(n => `<td style="text-align:center;color:${x.bN[n] > 0 ? getNatureColor(n) : "#64748b"};font-weight:${x.bN[n] > 0 ? "700" : "400"}">${x.bN[n]}</td>`).join("")}
+          <td style="text-align:center"><b>${x.uPseTot}</b></td>
+        </tr>`).join("")}
+        <tr style="background:#e2e8f0;font-weight:800">
+          <td>TOTAL</td>
+          <td style="text-align:center">${pdfUepPseRows.reduce((a, x) => a + x.uCas, 0)}</td>
+          ${NATURE_LIST.map(n => `<td style="text-align:center;color:${getNatureColor(n)}">${pdfUepPseRows.reduce((a, x) => a + x.bN[n], 0)}</td>`).join("")}
+          <td style="text-align:center">${pdfUepPseRows.reduce((a, x) => a + x.uPseTot, 0)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>`;
   const chartsHtml = charts.length ? `<div class="charts-grid">${charts.map(c =>
     `<div class="ch-card${c.title.includes("semaine par UEP") ? " full" : ""}"><h3>${esc(c.title)}</h3><img src="${c.img.d}" alt="${esc(c.title)}"></div>`
   ).join("")}</div>` : `<p style="color:#666">Aucun graphique disponible pour cette période.</p>`;
@@ -3477,6 +3448,7 @@ function buildSynthesePdf(mode = "week") {
     </div>
     <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12.5px"><b>🎯 Points critiques (où se concentrent le plus de défauts) :</b> UEP principale : <b>${esc(hot.topUep)}</b> &nbsp;|&nbsp; Branche / Emplacement : <b>${esc(hot.topBranch)}</b> &nbsp;|&nbsp; Jour pic : <b>${esc(hot.topDay)}</b> &nbsp;|&nbsp; Défaut principal : <b>${esc(hot.topNature)}</b></div>
     ${pdfNatHtml}
+    ${pdfUepTblHtml}
     ${chartsHtml}
     ${daysHtml || '<p style="color:#64748b">Aucune entrée enregistrée pour cette période.</p>'}
     <script>setTimeout(()=>window.print(),450)<\/script>
@@ -3498,6 +3470,15 @@ $("dashPdfBtn").onclick = () => buildSynthesePdf("week");
 $("dashXlsxBtn").onclick = () => buildSyntheseXlsx("week");
 $("xSynth").onclick = () => buildSyntheseXlsx("week");
 $("rpBtn").onclick = () => buildSynthesePdf("week");
+if ($("dashPseTblScope")) {
+  $("dashPseTblScope").onclick = e => {
+    const b = e.target.closest("button[data-pt]");
+    if (!b) return;
+    dashState.pseTblScope = b.dataset.pt;
+    $("dashPseTblScope").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    renderDashboard();
+  };
+}
 if ($("dashChkAll")) $("dashChkAll").onchange = e => {
   const on = e.target.checked;
   document.querySelectorAll(".dash-wk-chk").forEach(cb => {
@@ -3567,9 +3548,7 @@ function downloadAllChartsHD() {
     { id: "chZoneDay", title: "Branches / Emplacements — Jour" },
     { id: "chZoneWeek", title: "Branches / Emplacements — Semaine" },
     { id: "chNatureDay", title: "Nature des défauts — Jour" },
-    { id: "chNatureWeek", title: "Nature des défauts — Semaine" },
-    { id: "chUepOccDay", title: "Quantité par UEP & type de défaut — Jour" },
-    { id: "chUepOccWeek", title: "Quantité par UEP & type de défaut — Semaine" }
+    { id: "chNatureWeek", title: "Nature des défauts — Semaine" }
   ];
 
   // Create ultra-HD 2-column poster canvas (2400px wide)
@@ -3580,8 +3559,7 @@ function downloadAllChartsHD() {
     [items[2]],
     [items[3], items[4]],
     [items[5], items[6]],
-    [items[7], items[8]],
-    [items[9], items[10]]
+    [items[7], items[8]]
   ];
   const totalH = HDR + PAD + rows.reduce((a, r) => a + (r.length === 1 ? FULL_H : CARD_H) + GAP, 0) + PAD;
   const board = document.createElement("canvas");
@@ -3655,9 +3633,7 @@ function attachChartHdButtons() {
     ["chZoneDay", "Branches / Emplacements — Jour"],
     ["chZoneWeek", "Branches / Emplacements — Semaine"],
     ["chNatureDay", "Nature des défauts — Jour"],
-    ["chNatureWeek", "Nature des défauts — Semaine"],
-    ["chUepOccDay", "Quantité par UEP & type de défaut — Jour"],
-    ["chUepOccWeek", "Quantité par UEP & type de défaut — Semaine"]
+    ["chNatureWeek", "Nature des défauts — Semaine"]
   ];
   map.forEach(([cid, ttl]) => {
     const cv = $(cid);
