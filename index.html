@@ -307,6 +307,12 @@ button{touch-action:manipulation}
 .dash-nat-bar{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
 .dash-nat-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
 .dash-nat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pse-edit-box{background:var(--surface2);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.pse-edit-ttl{font-size:11.5px;font-weight:800;color:var(--mut);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px}
+.pse-edit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.pse-in{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);border:1px solid var(--bd);border-inline-start:4px solid var(--c,#1F77B4);border-radius:10px;padding:6px 8px}
+.pse-in label{font-size:10.5px;font-weight:800;color:var(--tx);line-height:1.15}
+.pse-in input{width:56px;padding:5px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--surface2);color:var(--tx);font-weight:800;text-align:center;font-size:14px}
 .nat-box{background:var(--surface2);border:1px solid var(--bd);border-top:4px solid var(--c,#1F77B4);border-radius:12px;padding:9px 8px;text-align:center}
 .nat-box .nb-l{font-size:10px;font-weight:800;color:var(--mut);line-height:1.25;min-height:24px;display:flex;align-items:center;justify-content:center}
 .nat-box .nb-v{font-size:20px;font-weight:900;color:var(--tx);margin:2px 0;line-height:1.1}
@@ -647,8 +653,8 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
       <div class="card">
         <div class="dash-chart-hd">
           <div>
-            <h3>📊 Occurrences par UEP &amp; défaut — Jour</h3>
-            <span id="dashOccDaySub">Nombre de défauts enregistrés (hors nb de cas)</span>
+            <h3>📊 Quantité par UEP &amp; type de défaut — Jour</h3>
+            <span id="dashOccDaySub">Nombre exact de chaque défaut (ex : 5 PSE MANQUE, 6 PSE COLLÉ...)</span>
           </div>
         </div>
         <div class="dash-chart-box tall"><canvas id="chUepOccDay"></canvas></div>
@@ -659,8 +665,8 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
       <div class="card">
         <div class="dash-chart-hd">
           <div>
-            <h3>📊 Occurrences par UEP &amp; défaut — Semaine</h3>
-            <span id="dashOccWeekSub">Nombre de défauts enregistrés (hors nb de cas)</span>
+            <h3>📊 Quantité par UEP &amp; type de défaut — Semaine</h3>
+            <span id="dashOccWeekSub">Nombre exact de chaque défaut (ex : 5 PSE MANQUE, 6 PSE COLLÉ...)</span>
           </div>
         </div>
         <div class="dash-chart-box tall"><canvas id="chUepOccWeek"></canvas></div>
@@ -823,6 +829,16 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
           <option value="Détecté">🔴 Détecté</option>
           <option value="Traité">🟢 Traité</option>
         </select>
+      </div>
+    </div>
+    <div class="pse-edit-box">
+      <div class="pse-edit-ttl">📊 Quantité par type de défaut (indépendant de Nombre de cas)</div>
+      <div class="pse-edit-grid">
+        <div class="pse-in" style="--c:#2CA02C"><label for="edPse0">PSE MANQUE</label><input id="edPse0" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#1F77B4"><label for="edPse1">PSE COLLÉ</label><input id="edPse1" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#FF7F0E"><label for="edPse2">PSE BORD DE TÔLE</label><input id="edPse2" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#9467BD"><label for="edPse3">PSE MAL POSITIONNÉ</label><input id="edPse3" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#D62728;grid-column:1 / -1"><label for="edPse4">PSE PERCÉ</label><input id="edPse4" type="number" inputmode="numeric" min="0" value="0"></div>
       </div>
     </div>
     <div class="fld">
@@ -1031,6 +1047,7 @@ function normalizeRow(r) {
   if (!r.id) r.id = uid();
   if (!r.status) r.status = "Détecté";
   if (!Array.isArray(r.actions)) r.actions = [];
+  if (!r.pseCounts || typeof r.pseCounts !== "object") r.pseCounts = {};
   return canonicalizeUepZone(r);
 }
 
@@ -1283,7 +1300,7 @@ function render(syncLocal = true) {
 function preview(vis) {
   $("pv").innerHTML = vis.length ? `<table class="pv">
     <tr><th>N°</th><th>UEP</th><th>Nature</th><th>Cas</th><th>Photo</th><th>Actions</th></tr>
-    ${vis.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(uepFullLabel(r))}</td><td>${esc(r.nature)}</td><td>${esc(r.nb)}</td><td>${r.photo ? `<img src="${r.photo.d}" alt="">` : ""}</td><td>${(r.actions || []).map(a => "- " + esc(a)).join("<br>")}</td></tr>`).join("")}
+    ${vis.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(uepFullLabel(r))}</td><td>${esc(r.nature)}${r.pseCounts ? (() => { const ps = NATURE_LIST.filter(n => (Number(r.pseCounts[n]) || 0) > 0).map(n => `<span style="display:inline-block;margin:2px 3px 0 0;padding:1px 5px;border-radius:6px;background:${getNatureColor(n)};color:#fff;font-size:9.5px;font-weight:700">${esc(n)}: ${Number(r.pseCounts[n])}</span>`).join(""); return ps ? `<br>${ps}` : ""; })() : ""}</td><td>${esc(r.nb)}</td><td>${r.photo ? `<img src="${r.photo.d}" alt="">` : ""}</td><td>${(r.actions || []).map(a => "- " + esc(a)).join("<br>")}</td></tr>`).join("")}
   </table>` : `<p style="color:var(--mut);font-size:13px;margin:0">Aucune donnée à afficher pour ce jour.</p>`;
 }
 
@@ -1295,6 +1312,11 @@ function openEditor(row, isNew = false) {
   fillEdUepSelect(editingRow.uep || (isNew && S.uepView !== "ALL" ? S.uepView : ""));
   if ($("edZone")) $("edZone").value = editingRow.zone || "";
   $("edNat").value = editingRow.nature || "";
+  const _pc = editingRow.pseCounts || {};
+  ["PSE MANQUE", "PSE COLLÉ", "PSE BORD DE TÔLE", "PSE MAL POSITIONNÉ", "PSE PERCÉ"].forEach((k, i) => {
+    const inp = $("edPse" + i);
+    if (inp) inp.value = Math.max(0, Number(_pc[k]) || 0);
+  });
   $("edNb").value = editingRow.nb === "" ? 1 : editingRow.nb;
   $("edSt").value = editingRow.status || "Détecté";
   $("edAct").value = (editingRow.actions || []).join("\n");
@@ -1368,6 +1390,13 @@ $("edSave").onclick = () => {
   canonicalizeUepZone(editingRow);
   editingRow.nature = $("edNat").value.trim();
   editingRow.nb = $("edNb").value === "" ? "" : Math.max(0, +$("edNb").value);
+  editingRow.pseCounts = {
+    "PSE MANQUE": Math.max(0, Number($("edPse0") && $("edPse0").value) || 0),
+    "PSE COLLÉ": Math.max(0, Number($("edPse1") && $("edPse1").value) || 0),
+    "PSE BORD DE TÔLE": Math.max(0, Number($("edPse2") && $("edPse2").value) || 0),
+    "PSE MAL POSITIONNÉ": Math.max(0, Number($("edPse3") && $("edPse3").value) || 0),
+    "PSE PERCÉ": Math.max(0, Number($("edPse4") && $("edPse4").value) || 0)
+  };
   editingRow.status = $("edSt").value;
   editingRow.owner = $("edOwner").value.trim(); editingRow.due = $("edDue").value;
   editingRow.actions = $("edAct").value.split("\n").map(x => x.replace(/^\s*-\s*/, "").trim()).filter(Boolean);
@@ -2073,6 +2102,23 @@ function getNatureColor(raw) {
   if (NATURE_COLOR_MAP[key]) return NATURE_COLOR_MAP[key];
   return "#7F7F7F";
 }
+function getRecordPseCounts(r) {
+  const out = {};
+  NATURE_LIST.forEach(n => { out[n] = 0; });
+  if (r && r.pseCounts && typeof r.pseCounts === "object") {
+    let sum = 0;
+    NATURE_LIST.forEach(n => {
+      const v = Math.max(0, Number(r.pseCounts[n]) || 0);
+      out[n] = v;
+      sum += v;
+    });
+    if (sum > 0) return out;
+  }
+  // Fallback for older entries saved before the 5 independent inputs existed
+  const k = normalizeNatureKey(r && r.nature);
+  if (out.hasOwnProperty(k)) out[k] = r.count || 1;
+  return out;
+}
 function buildNatureList(recs) {
   const list = NATURE_LIST.slice();
   // Include any legacy/other label only if actually present with >0 cases
@@ -2121,7 +2167,8 @@ function getDashRecords(src = dashState.src) {
           count: cnt,
           treated: r.status === "Traité" ? 1 : 0,
           entries: 1,
-          nature: r.nature || ""
+          nature: r.nature || "",
+          pseCounts: (r.pseCounts && typeof r.pseCounts === "object") ? r.pseCounts : null
         });
       });
     });
@@ -2254,14 +2301,22 @@ function renderDashboard() {
     const dayByNatOcc = {}, dayByNatCas = {}, scByNatOcc = {}, scByNatCas = {};
     NATURE_LIST.forEach(n => { dayByNatOcc[n] = 0; dayByNatCas[n] = 0; scByNatOcc[n] = 0; scByNatCas[n] = 0; });
     dayRecs.forEach(r => {
-      const k = normalizeNatureKey(r.nature);
-      dayByNatOcc[k] = (dayByNatOcc[k] || 0) + 1;
-      dayByNatCas[k] = (dayByNatCas[k] || 0) + r.count;
+      const pc = getRecordPseCounts(r);
+      NATURE_LIST.forEach(n => {
+        if (pc[n] > 0) {
+          dayByNatOcc[n] += 1;
+          dayByNatCas[n] += pc[n];
+        }
+      });
     });
     scopeRecs.forEach(r => {
-      const k = normalizeNatureKey(r.nature);
-      scByNatOcc[k] = (scByNatOcc[k] || 0) + 1;
-      scByNatCas[k] = (scByNatCas[k] || 0) + r.count;
+      const pc = getRecordPseCounts(r);
+      NATURE_LIST.forEach(n => {
+        if (pc[n] > 0) {
+          scByNatOcc[n] += 1;
+          scByNatCas[n] += pc[n];
+        }
+      });
     });
 
     const scopeLabel = dashState.scope === "all" ? "Total global" : (curWeek ? curWeek.info.label : "Semaine");
@@ -2273,7 +2328,7 @@ function renderDashboard() {
       const cas = scByNatCas[n] || 0;
       const dOcc = dayByNatOcc[n] || 0;
       const dCas = dayByNatCas[n] || 0;
-      return `<div class="nat-box" style="--c:${col}"><div class="nb-l">${esc(n)}</div><div class="nb-v" style="color:${col}">${occ}</div><div class="nb-s"><b>${cas} cas</b> · Jour : ${dOcc} déf. (${dCas} cas)</div></div>`;
+      return `<div class="nat-box" style="--c:${col}"><div class="nb-l">${esc(n)}</div><div class="nb-v" style="color:${col}">${cas}</div><div class="nb-s"><b>${occ} fiche${occ > 1 ? "s" : ""}</b> · Jour : ${dCas}</div></div>`;
     }));
 
     natEl.innerHTML = `<div class="dash-nat-hd"><span>📋 Nb de défauts (occurrences) vs Nb de cas (${esc(scopeLabel)})</span><span>${esc(dashState.uep || "Toutes les UEP")}</span></div><div class="dash-nat-grid">${cards.join("")}</div>`;
@@ -2704,8 +2759,8 @@ function renderDashboard() {
     const m = {};
     NATURE_LIST.forEach(n => { m[n] = 0; });
     recs.forEach(r => {
-      const key = normalizeNatureKey(r.nature);
-      m[key] = (m[key] || 0) + r.count;
+      const pc = getRecordPseCounts(r);
+      NATURE_LIST.forEach(n => { m[n] += (pc[n] || 0); });
     });
     return Object.entries(m).sort((a, b) => b[1] - a[1]);
   };
@@ -2729,7 +2784,7 @@ function renderDashboard() {
     const natList = buildNatureList(recs);
     const datasets = natList.map(nat => ({
       label: nat,
-      data: uLabels.map(u => recs.filter(r => r.uep === u && normalizeNatureKey(r.nature) === nat).length),
+      data: uLabels.map(u => recs.filter(r => r.uep === u).reduce((s, r) => s + (getRecordPseCounts(r)[nat] || 0), 0)),
       backgroundColor: getNatureColor(nat),
       borderRadius: 3,
       maxBarThickness: 48
@@ -2738,12 +2793,17 @@ function renderDashboard() {
     // Insight: top (UEP + defect type) by exact occurrence count
     const pairMap = {};
     recs.forEach(r => {
-      const k = `${r.uep} · ${normalizeNatureKey(r.nature)}`;
-      pairMap[k] = (pairMap[k] || 0) + 1;
+      const pc = getRecordPseCounts(r);
+      NATURE_LIST.forEach(nat => {
+        if (pc[nat] > 0) {
+          const k = `${r.uep} · ${nat}`;
+          pairMap[k] = (pairMap[k] || 0) + pc[nat];
+        }
+      });
     });
     const topPair = Object.entries(pairMap).sort((a, b) => b[1] - a[1])[0];
     if (topPair) {
-      setInsight(insightId, `💡 <span>Plus fréquent : <b>${esc(topPair[0])}</b> (<b>${topPair[1]}</b> défaut${topPair[1] > 1 ? "s" : ""} enregistré${topPair[1] > 1 ? "s" : ""} sur <b>${recs.length}</b> au total).</span>`);
+      setInsight(insightId, `💡 <span>Plus fréquent : <b>${esc(topPair[0])}</b> (<b>${topPair[1]}</b> défaut${topPair[1] > 1 ? "s" : ""} enregistré${topPair[1] > 1 ? "s" : ""} sur <b>${Object.values(pairMap).reduce((a, b) => a + b, 0)}</b> au total).</span>`);
     } else {
       setInsight(insightId, "");
     }
@@ -2808,7 +2868,7 @@ function renderDashboard() {
             intersect: false,
             filter: item => (item.parsed.y || 0) > 0,
             callbacks: {
-              label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y} défaut(s)`
+              label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}`
             }
           }
         },
@@ -3236,7 +3296,7 @@ function captureDashboardCharts(mode = "week", targetWeekStart = null, usePng = 
         { title: "TOP UEP DU JOUR (Pareto)", img: snap($("chParetoDay")) },
         { title: "Branches / Emplacements — Jour", img: snap($("chZoneDay")) },
         { title: "Nature des défauts — Jour", img: snap($("chNatureDay")) },
-        { title: "Occurrences par UEP & défaut — Jour", img: snap($("chUepOccDay")) }
+        { title: "Quantité par UEP & type de défaut — Jour", img: snap($("chUepOccDay")) }
       ]
     : [
         { title: "Défauts par UEP", img: snap($("chUepTotal")) },
@@ -3247,8 +3307,8 @@ function captureDashboardCharts(mode = "week", targetWeekStart = null, usePng = 
         { title: "TOP UEP DU JOUR (Pareto)", img: snap($("chParetoDay")) },
         { title: "Nature des défauts — Jour", img: snap($("chNatureDay")) },
         { title: "Nature des défauts — Semaine", img: snap($("chNatureWeek")) },
-        { title: "Occurrences par UEP & défaut — Jour", img: snap($("chUepOccDay")) },
-        { title: "Occurrences par UEP & défaut — Semaine", img: snap($("chUepOccWeek")) }
+        { title: "Quantité par UEP & type de défaut — Jour", img: snap($("chUepOccDay")) },
+        { title: "Quantité par UEP & type de défaut — Semaine", img: snap($("chUepOccWeek")) }
       ];
   const shots = defs.filter(x => x.img && x.img.d);
   EXPORT_CRISP_MODE = prevCrisp;
@@ -3332,9 +3392,13 @@ function buildSynthesePdf(mode = "week") {
   const pdfNatOcc = {}, pdfNatCas = {};
   NATURE_LIST.forEach(n => { pdfNatOcc[n] = 0; pdfNatCas[n] = 0; });
   periodRecs.forEach(r => {
-    const k = normalizeNatureKey(r.nature);
-    pdfNatOcc[k] = (pdfNatOcc[k] || 0) + 1;
-    pdfNatCas[k] = (pdfNatCas[k] || 0) + r.count;
+    const pc = getRecordPseCounts(r);
+    NATURE_LIST.forEach(n => {
+      if (pc[n] > 0) {
+        pdfNatOcc[n] += 1;
+        pdfNatCas[n] += pc[n];
+      }
+    });
   });
   const pdfNatTotOcc = periodRecs.length;
   const pdfNatTotCas = periodRecs.reduce((a, r) => a + r.count, 0);
@@ -3504,8 +3568,8 @@ function downloadAllChartsHD() {
     { id: "chZoneWeek", title: "Branches / Emplacements — Semaine" },
     { id: "chNatureDay", title: "Nature des défauts — Jour" },
     { id: "chNatureWeek", title: "Nature des défauts — Semaine" },
-    { id: "chUepOccDay", title: "Occurrences par UEP & défaut — Jour" },
-    { id: "chUepOccWeek", title: "Occurrences par UEP & défaut — Semaine" }
+    { id: "chUepOccDay", title: "Quantité par UEP & type de défaut — Jour" },
+    { id: "chUepOccWeek", title: "Quantité par UEP & type de défaut — Semaine" }
   ];
 
   // Create ultra-HD 2-column poster canvas (2400px wide)
@@ -3592,8 +3656,8 @@ function attachChartHdButtons() {
     ["chZoneWeek", "Branches / Emplacements — Semaine"],
     ["chNatureDay", "Nature des défauts — Jour"],
     ["chNatureWeek", "Nature des défauts — Semaine"],
-    ["chUepOccDay", "Occurrences par UEP & défaut — Jour"],
-    ["chUepOccWeek", "Occurrences par UEP & défaut — Semaine"]
+    ["chUepOccDay", "Quantité par UEP & type de défaut — Jour"],
+    ["chUepOccWeek", "Quantité par UEP & type de défaut — Semaine"]
   ];
   map.forEach(([cid, ttl]) => {
     const cv = $(cid);
