@@ -574,8 +574,8 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
     <div class="card">
       <div class="dash-chart-hd">
         <div>
-          <h3>📋 Tableau récapitulatif — Nature &amp; quantité des défauts PSE par UEP</h3>
-          <span id="dashPseTblSub">Nombre de cas et quantité exacte de chaque type de défaut PSE</span>
+          <h3>📝 Détail par entrée — Nature &amp; quantité PSE</h3>
+          <span id="dashPseTblSub">Ex : 5 PSE MANQUE, 4 PSE COLLÉ, 3 PSE PERCÉ</span>
         </div>
         <div class="dash-scope" id="dashPseTblScope">
           <button type="button" data-pt="day">Jour</button>
@@ -584,38 +584,18 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
         </div>
       </div>
       <div class="arch-tbl-wrap">
-        <table class="arch-tbl" id="dashPseTbl">
+        <table class="arch-tbl" id="dashPseEntriesTbl">
           <thead>
             <tr>
+              <th>Date</th>
               <th>UEP</th>
+              <th>Nature du défaut</th>
               <th style="text-align:center">Nb cas</th>
-              <th style="background:#2CA02C;color:#fff;text-align:center">PSE MANQUE</th>
-              <th style="background:#1F77B4;color:#fff;text-align:center">PSE COLLÉ</th>
-              <th style="background:#FF7F0E;color:#fff;text-align:center">PSE BORD DE TÔLE</th>
-              <th style="background:#9467BD;color:#fff;text-align:center">PSE MAL POSITIONNÉ</th>
-              <th style="background:#D62728;color:#fff;text-align:center">PSE PERCÉ</th>
-              <th style="text-align:center">Total PSE</th>
+              <th>Quantité PSE détectée</th>
             </tr>
           </thead>
-          <tbody id="dashPseTblBody"></tbody>
+          <tbody id="dashPseEntriesBody"></tbody>
         </table>
-      </div>
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd)">
-        <div style="font-size:12px;font-weight:800;color:var(--mut);margin-bottom:8px;text-transform:uppercase;letter-spacing:.3px">📝 Détail par entrée (ex : 5 PSE MANQUE, 4 PSE COLLÉ, 3 PSE PERCÉ)</div>
-        <div class="arch-tbl-wrap">
-          <table class="arch-tbl" id="dashPseEntriesTbl">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>UEP</th>
-                <th>Nature du défaut</th>
-                <th style="text-align:center">Nb cas</th>
-                <th>Quantité PSE détectée</th>
-              </tr>
-            </thead>
-            <tbody id="dashPseEntriesBody"></tbody>
-          </table>
-        </div>
       </div>
     </div>
 
@@ -732,13 +712,20 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
       </div>
       <div class="fld">
         <span class="fld-l">📍 Branche / Zone (dans l'UEP)</span>
-        <input id="edZone" list="dlZone" autocomplete="off" placeholder="Ex : Ouvrant, PARG, ARD, Plancher..."><datalist id="dlZone"></datalist>
+        <input id="edZone" autocomplete="off" placeholder="Ex : Ouvrant, PARG, ARD, Plancher...">
       </div>
     </div>
     <div class="chips" id="edZoneChips" style="margin-top:-4px;margin-bottom:10px"></div>
-    <div class="fld">
-      <span class="fld-l">⚠️ Nature du défaut</span>
-      <input id="edNat" list="dlNat" autocomplete="off" placeholder="Décrire le défaut..."><datalist id="dlNat"><option value="PSE MANQUE"><option value="PSE COLLÉ"><option value="PSE BORD DE TÔLE"><option value="PSE MAL POSITIONNÉ"><option value="PSE PERCÉ"></datalist>
+    <div class="pse-edit-box" style="margin-bottom:12px">
+      <div class="pse-edit-ttl">⚠️ Nature du défaut — Choisir le défaut et saisir sa quantité (PSE)</div>
+      <div class="pse-edit-grid">
+        <div class="pse-in" style="--c:#2CA02C"><label for="edPse0">PSE MANQUE</label><input id="edPse0" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#1F77B4"><label for="edPse1">PSE COLLÉ</label><input id="edPse1" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#FF7F0E"><label for="edPse2">PSE BORD DE TÔLE</label><input id="edPse2" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#9467BD"><label for="edPse3">PSE MAL POSITIONNÉ</label><input id="edPse3" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#D62728;grid-column:1 / -1"><label for="edPse4">PSE PERCÉ</label><input id="edPse4" type="number" inputmode="numeric" min="0" value="0"></div>
+      </div>
+      <input id="edNat" autocomplete="off" placeholder="Précision / note (rempli auto si vide)..." style="margin-top:8px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);font-size:13px">
     </div>
     <div class="ph-hero">
       <div id="edPhPreview" class="ph-none">📷</div>
@@ -763,16 +750,6 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
           <option value="Détecté">🔴 Détecté</option>
           <option value="Traité">🟢 Traité</option>
         </select>
-      </div>
-    </div>
-    <div class="pse-edit-box">
-      <div class="pse-edit-ttl">📊 Quantité par type de défaut (indépendant de Nombre de cas)</div>
-      <div class="pse-edit-grid">
-        <div class="pse-in" style="--c:#2CA02C"><label for="edPse0">PSE MANQUE</label><input id="edPse0" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#1F77B4"><label for="edPse1">PSE COLLÉ</label><input id="edPse1" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#FF7F0E"><label for="edPse2">PSE BORD DE TÔLE</label><input id="edPse2" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#9467BD"><label for="edPse3">PSE MAL POSITIONNÉ</label><input id="edPse3" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#D62728;grid-column:1 / -1"><label for="edPse4">PSE PERCÉ</label><input id="edPse4" type="number" inputmode="numeric" min="0" value="0"></div>
       </div>
     </div>
     <div class="fld">
@@ -1331,6 +1308,9 @@ $("edSave").onclick = () => {
     "PSE MAL POSITIONNÉ": Math.max(0, Number($("edPse3") && $("edPse3").value) || 0),
     "PSE PERCÉ": Math.max(0, Number($("edPse4") && $("edPse4").value) || 0)
   };
+  if (!editingRow.nature) {
+    editingRow.nature = Object.entries(editingRow.pseCounts).filter(([, v]) => v > 0).map(([k]) => k).join(" · ");
+  }
   editingRow.status = $("edSt").value;
   editingRow.owner = $("edOwner").value.trim(); editingRow.due = $("edDue").value;
   editingRow.actions = $("edAct").value.split("\n").map(x => x.replace(/^\s*-\s*/, "").trim()).filter(Boolean);
@@ -1764,7 +1744,7 @@ function renderExtras() {
     const rows = []; const byUep = {}; const natSet = new Set(); const zoneSet = new Set();
     Object.keys(S.data).forEach(t => Object.values(S.data[t] || {}).forEach(a => (a || []).forEach(r => { if (t === S.title) rows.push(r); if (r.uep) byUep[r.uep] = (byUep[r.uep] || 0) + 1; if (r.nature) natSet.add(r.nature); if (r.zone) zoneSet.add(r.zone); })));
     $("dlUep").innerHTML = Object.keys(byUep).sort().map(u => `<option value="${esc(u)}">`).join("");
-    $("dlNat").innerHTML = [...natSet].sort().slice(0, 80).map(n => `<option value="${esc(n)}">`).join("");
+    if ($("dlNat")) $("dlNat").innerHTML = [...natSet].sort().slice(0, 80).map(n => `<option value="${esc(n)}">`).join("");
     if ($("dlZone")) $("dlZone").innerHTML = [...new Set([...ZONE_PRESETS, ...zoneSet])].sort().slice(0, 80).map(z => `<option value="${esc(z)}">`).join("");
     const cnt = {}; rows.forEach(r => { if (r.uep) cnt[r.uep] = (cnt[r.uep] || 0) + (+r.nb || 1); });
     const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 6), mx = top.length ? top[0][1] : 1;
@@ -2702,56 +2682,13 @@ function renderDashboard() {
   chNatureDayInst = $("chNatureDay") ? makeParetoChart("chNatureDay", "chNatureDayInsight", natureDayArr, "NATURE DES DÉFAUTS — JOUR", true) : null;
   chNatureWeekInst = makeParetoChart("chNatureWeek", "chNatureWeekInsight", natureWeekArr, "NATURE DES DÉFAUTS — SEMAINE", true);
 
-  // Clean summary table: Exact Nb de cas vs quantity of each of the 5 PSE defects per UEP
-  const tblBody = $("dashPseTblBody");
-  if (tblBody) {
+  // Populate case-by-case PSE detail table
+  const entBodyCheck = $("dashPseEntriesBody");
+  if (entBodyCheck) {
     const pScope = dashState.pseTblScope || "week";
     const pRecs = pScope === "day" ? dayRecs : (pScope === "all" ? allRecords.filter(r => !dashState.uep || r.uep === dashState.uep) : weekRecs);
     const pLbl = pScope === "day" ? `Jour : ${fmt(dashState.day)}` : (pScope === "all" ? "Toute la période" : (curWeek ? curWeek.info.label : "Semaine"));
     if ($("dashPseTblSub")) $("dashPseTblSub").textContent = `${pLbl} · ${uepLblScope}`;
-
-    const uList = dashState.uep ? [dashState.uep] : UEP_LIST.slice();
-    const extraU = [...new Set(pRecs.map(r => r.uep))].filter(u => !uList.includes(u) && !dashState.uep);
-    const rowsU = [...uList, ...extraU];
-
-    let grandCas = 0, grandPse = 0;
-    const grandByNat = {};
-    NATURE_LIST.forEach(n => { grandByNat[n] = 0; });
-
-    const bodyHtml = rowsU.map(u => {
-      const uR = pRecs.filter(r => r.uep === u);
-      const uCas = uR.reduce((a, r) => a + r.count, 0);
-      const byNat = {};
-      NATURE_LIST.forEach(n => { byNat[n] = 0; });
-      uR.forEach(r => {
-        const pc = getRecordPseCounts(r);
-        NATURE_LIST.forEach(n => { byNat[n] += (pc[n] || 0); });
-      });
-      const uPseTot = NATURE_LIST.reduce((a, n) => a + (byNat[n] || 0), 0);
-      grandCas += uCas;
-      grandPse += uPseTot;
-      NATURE_LIST.forEach(n => { grandByNat[n] += (byNat[n] || 0); });
-
-      return `<tr>
-        <td><b>${esc(u)}</b></td>
-        <td style="text-align:center;font-weight:800">${uCas}</td>
-        ${NATURE_LIST.map(n => {
-          const v = byNat[n] || 0;
-          const col = getNatureColor(n);
-          return `<td style="text-align:center;font-weight:${v > 0 ? "800" : "500"};color:${v > 0 ? col : "var(--mut)"}">${v}</td>`;
-        }).join("")}
-        <td style="text-align:center;font-weight:800">${uPseTot}</td>
-      </tr>`;
-    }).join("");
-
-    const totalRow = `<tr style="background:var(--surface2);font-weight:900">
-      <td>TOTAL</td>
-      <td style="text-align:center">${grandCas}</td>
-      ${NATURE_LIST.map(n => `<td style="text-align:center;color:${getNatureColor(n)}">${grandByNat[n] || 0}</td>`).join("")}
-      <td style="text-align:center">${grandPse}</td>
-    </tr>`;
-    tblBody.innerHTML = bodyHtml + totalRow;
-
     const entBody = $("dashPseEntriesBody");
     if (entBody) {
       const sortedEnt = pRecs.slice().sort((a, b) => (b.date || "").localeCompare(a.date || "") || (a.uep || "").localeCompare(b.uep || ""));
