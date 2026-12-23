@@ -949,6 +949,10 @@ const DEFAULT_GS_URL = "https://script.google.com/macros/s/AKfycby7XYqFcK7y1m9yv
 const PRESETS = ["Sécurisation de flux","Retouche les cas non ok","RF","Sécurisation au poste de travail","Anime défaut avec TL concerné","Intervention de géométrie","Retouche cas non conforme"];
 const DEF_TITLES = ["Suivi écart CND P21"];
 const UEP_LIST = ["ARMA", "OUV", "CDC G", "CDC D", "ATL6", "UAV", "TABCO", "UAR", "PFS"];
+const isRemovedUep = u => {
+  const n = String(u || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
+  return /^CDC\s*F2U\b/.test(n) || n === "F2U";
+};
 const UEP_BRANCHES = {
   "ARMA": ["PANNEAU AR"],
   "OUV": ["Ouvrant", "PARG", "ARD"],
@@ -1081,7 +1085,7 @@ function fillEdUepSelect(selectedVal) {
   const sel = $("edUep");
   if (!sel) return;
   const opts = UEP_LIST.slice();
-  if (selectedVal && !opts.includes(selectedVal)) opts.push(selectedVal);
+  if (selectedVal && !isRemovedUep(selectedVal) && !opts.includes(selectedVal)) opts.push(selectedVal);
   sel.innerHTML = `<option value="">-- Choisir UEP --</option>` + opts.map(u => `<option value="${esc(u)}"${u === selectedVal ? " selected" : ""}>${esc(u)}</option>`).join("");
 }
 
@@ -1273,7 +1277,7 @@ $("tabbar").addEventListener("click", e => {
 });
 
 function getVisibleRows() {
-  return dayRows().map(normalizeRow).filter(r => (S.statusView === "ALL" || r.status === S.statusView) && (S.uepView === "ALL" || r.uep === S.uepView));
+  return dayRows().map(normalizeRow).filter(r => !isRemovedUep(r.uep) && (S.statusView === "ALL" || r.status === S.statusView) && (S.uepView === "ALL" || r.uep === S.uepView));
 }
 function render(syncLocal = true) {
   $("dt").value = S.cur;
@@ -1780,11 +1784,11 @@ function cndFill(sel, vals, all) {
 function cndActTxt(d) { return (d.actions || []).filter(a => a.l && a.inc !== false).map(a => "• " + a.l + (a.v ? " " + a.v : "")).join("\n"); }
 function cndView() { const m = $("cnd_fm").value, u = $("cnd_fu").value; return cndDocs.filter(d => (!m || d.month === m) && (!u || d.uep === u)).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.ts || 0) - (a.ts || 0)); }
 function renderCnd() {
-  [["cnd_l_uep", "uep"], ["cnd_l_ctrl", "ctrl"], ["cnd_l_pil", "pilote"]].forEach(([l, k]) => { const dl = $(l); dl.textContent = ""; const vals = k === "uep" ? [...new Set([...UEP_LIST, ...cndUniq(k)])] : cndUniq(k); vals.forEach(x => { const o = document.createElement("option"); o.value = x; dl.appendChild(o); }); });
+  [["cnd_l_uep", "uep"], ["cnd_l_ctrl", "ctrl"], ["cnd_l_pil", "pilote"]].forEach(([l, k]) => { const dl = $(l); dl.textContent = ""; const vals = k === "uep" ? [...new Set([...UEP_LIST, ...cndUniq(k).filter(u => !isRemovedUep(u))])] : cndUniq(k); vals.forEach(x => { const o = document.createElement("option"); o.value = x; dl.appendChild(o); }); });
   const dl2 = $("cnd_l_act"); dl2.textContent = ""; [...new Set(cndDocs.flatMap(d => (d.actions || []).map(a => a.l)))].sort().forEach(x => { const o = document.createElement("option"); o.value = x; dl2.appendChild(o); });
   const ms = cndUniq("month").reverse(); cndFill($("cnd_fm"), ms.map(m => [m, m.split("-").reverse().join("/")]), "Tous les mois");
   if (!$("cnd_fm").value && ms.length && !$("cnd_fm").dataset.touched) $("cnd_fm").value = ms[0];
-  cndFill($("cnd_fu"), cndUniq("uep").map(x => [x, x]), "Toutes les UEP");
+  cndFill($("cnd_fu"), cndUniq("uep").filter(x => !isRemovedUep(x)).map(x => [x, x]), "Toutes les UEP");
   const L = cndView(), tb = $("cnd_tb"); tb.textContent = "";
   L.forEach(d => {
     const tr = document.createElement("tr");
@@ -1873,7 +1877,7 @@ $("cnd_csv").onclick = () => {
 function renderExtras() {
   try {
     const rows = []; const byUep = {}; const natSet = new Set(); const zoneSet = new Set();
-    Object.keys(S.data).forEach(t => Object.values(S.data[t] || {}).forEach(a => (a || []).forEach(r => { if (t === S.title) rows.push(r); if (r.uep) byUep[r.uep] = (byUep[r.uep] || 0) + 1; if (r.nature) natSet.add(r.nature); if (r.zone) zoneSet.add(r.zone); })));
+    Object.keys(S.data).forEach(t => Object.values(S.data[t] || {}).forEach(a => (a || []).forEach(r => { if (t === S.title && !isRemovedUep(r.uep)) rows.push(r); if (r.uep && !isRemovedUep(r.uep)) byUep[r.uep] = (byUep[r.uep] || 0) + 1; if (r.nature) natSet.add(r.nature); if (r.zone) zoneSet.add(r.zone); })));
     $("dlUep").innerHTML = Object.keys(byUep).sort().map(u => `<option value="${esc(u)}">`).join("");
     if ($("dlNat")) $("dlNat").innerHTML = [...natSet].sort().slice(0, 80).map(n => `<option value="${esc(n)}">`).join("");
     if ($("dlZone")) $("dlZone").innerHTML = [...new Set([...ZONE_PRESETS, ...zoneSet])].sort().slice(0, 80).map(z => `<option value="${esc(z)}">`).join("");
@@ -2276,7 +2280,7 @@ function getDashRecords(src = dashState.src) {
       });
     });
   }
-  return list;
+  return list.filter(r => !isRemovedUep(r.uep));
 }
 
 function groupByUep(records) {
@@ -2344,7 +2348,7 @@ function renderDashboard() {
   $("dashDay").value = dashState.day;
 
   const allRecords = getDashRecords(dashState.src);
-  const allUeps = [...new Set([...UEP_LIST, ...allRecords.map(r => r.uep)])];
+  const allUeps = [...new Set([...UEP_LIST, ...allRecords.map(r => r.uep).filter(u => !isRemovedUep(u))])];
 
   const uepSel = $("dashUep");
   const prevUep = dashState.uep;
