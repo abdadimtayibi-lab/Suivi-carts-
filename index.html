@@ -2166,13 +2166,59 @@ function getNatureColor(raw) {
   if (NATURE_COLOR_MAP[key]) return NATURE_COLOR_MAP[key];
   return "#7F7F7F";
 }
+function parseNatureTextToPseCounts(natureText, fallbackCount) {
+  const out = {};
+  NATURE_LIST.forEach(n => { out[n] = 0; });
+  const raw = String(natureText || "").trim();
+  if (!raw) return out;
+  const wordNum = {
+    un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5,
+    six: 6, sept: 7, huit: 8, neuf: 9, dix: 10
+  };
+  const norm = raw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const parts = norm.split(/\s*(?:,|;|\+|\/|·|\bet\b)\s*/).filter(Boolean);
+  const detectKey = seg => {
+    if (/manqu/.test(seg)) return "PSE MANQUE";
+    if (/coll/.test(seg)) return "PSE COLLÉ";
+    if (/bord|tole/.test(seg)) return "PSE BORD DE TÔLE";
+    if (/mal\s*pos|position/.test(seg)) return "PSE MAL POSITIONNÉ";
+    if (/perc/.test(seg)) return "PSE PERCÉ";
+    return null;
+  };
+  const extractQty = seg => {
+    const dm = seg.match(/(\d+)/);
+    if (dm) return Math.max(1, parseInt(dm[1], 10));
+    const wm = seg.match(/\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)\b/);
+    if (wm) return wordNum[wm[1]] || 1;
+    return null;
+  };
+  const matched = [];
+  parts.forEach(seg => {
+    const key = detectKey(seg);
+    if (!key) return;
+    matched.push({ key, qty: extractQty(seg) });
+  });
+  matched.forEach(m => {
+    const q = m.qty != null ? m.qty : (matched.length === 1 ? Math.max(1, Number(fallbackCount) || 1) : 1);
+    out[m.key] = (out[m.key] || 0) + q;
+  });
+  return out;
+}
+
 function getRecordPseCounts(r) {
   const out = {};
   NATURE_LIST.forEach(n => { out[n] = 0; });
+  let hasStructured = false;
   if (r && r.pseCounts && typeof r.pseCounts === "object") {
     NATURE_LIST.forEach(n => {
-      out[n] = Math.max(0, Number(r.pseCounts[n]) || 0);
+      const v = Math.max(0, Number(r.pseCounts[n]) || 0);
+      out[n] = v;
+      if (v > 0) hasStructured = true;
     });
+  }
+  if (!hasStructured && r && r.nature) {
+    const parsed = parseNatureTextToPseCounts(r.nature, r.count != null ? r.count : r.nb);
+    NATURE_LIST.forEach(n => { out[n] = parsed[n] || 0; });
   }
   return out;
 }
@@ -2957,6 +3003,7 @@ function renderDashboard() {
       const emptyPse = $("chPseDetailEmpty");
       const cvPse = $("chPseDetail");
       if (emptyPse) emptyPse.hidden = pseEntriesWithVals.length > 0;
+      if (cvPse && cvPse.parentElement) cvPse.parentElement.style.display = pseEntriesWithVals.length > 0 ? "" : "none";
       if (hasChart && cvPse && pseEntriesWithVals.length) {
         const eLabels = pseEntriesWithVals.map(r => `${fmtShort(r.date)} · ${r.uep}${r.zone ? " (" + r.zone + ")" : ""}`);
         const eDatasets = NATURE_LIST.map(nat => ({
@@ -3856,13 +3903,14 @@ function attachChartHdButtons() {
       renderDashboard();
       const selWs = dashState.week || getWeekStartIso(dashState.day || today());
       const sub = `${getIsoWeekInfo(selWs).label} · ${fmt(dashState.day)}`;
-      const c = renderChartHiResDataUrl(cid, ttl, sub);
+      const instMap = { chUepTotal: chUepTotalInst, chNatureWeek: chNatureWeekInst, chWeekTrend: chWeekTrendInst, chPseDetail: chPseDetailInst };
+      const c = instMap[cid] ? renderChartHiResDataUrl(cid, ttl, sub) : null;
       EXPORT_CRISP_MODE = false;
       if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
       else document.documentElement.removeAttribute("data-theme");
       if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
       renderDashboard();
-      if (!c) { showToast("Aucun graphique disponible."); return; }
+      if (!c) { showToast("Aucune donnée à exporter pour ce graphique."); return; }
       c.toBlob(blob => {
         if (blob) { dl(blob, `${cid}_HD_${today()}.png`); showToast("Image HD téléchargée ✔"); }
       }, "image/png");
