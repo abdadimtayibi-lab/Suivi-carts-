@@ -2258,7 +2258,7 @@ function renderDashboard() {
   $("dashUepSub").textContent = dashState.scope === "all"
     ? "Total détecté sur toute la période"
     : `Total détecté pour la semaine ${curWeek ? curWeek.info.label : ""}`;
-  $("dashDaySub").textContent = fmt(dashState.day);
+  if ($("dashDaySub")) $("dashDaySub").textContent = fmt(dashState.day);
   $("dashWeekSub").textContent = curWeek ? `${curWeek.info.label} · ${fmt(curWeek.dates[0])} → ${fmt(curWeek.dates[6])}` : "";
 
   document.querySelectorAll("#dashSrc button").forEach(b => b.classList.toggle("active", b.dataset.src === dashState.src));
