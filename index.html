@@ -719,11 +719,11 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
     <div class="pse-edit-box" style="margin-bottom:12px">
       <div class="pse-edit-ttl">⚠️ Nature du défaut — Choisir le défaut et saisir sa quantité (PSE)</div>
       <div class="pse-edit-grid">
-        <div class="pse-in" style="--c:#2CA02C"><label for="edPse0">PSE MANQUE</label><input id="edPse0" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#1F77B4"><label for="edPse1">PSE COLLÉ</label><input id="edPse1" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#FF7F0E"><label for="edPse2">PSE BORD DE TÔLE</label><input id="edPse2" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#9467BD"><label for="edPse3">PSE MAL POSITIONNÉ</label><input id="edPse3" type="number" inputmode="numeric" min="0" value="0"></div>
-        <div class="pse-in" style="--c:#D62728;grid-column:1 / -1"><label for="edPse4">PSE PERCÉ</label><input id="edPse4" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#16A34A"><label for="edPse0">PSE MANQUE</label><input id="edPse0" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#2563EB"><label for="edPse1">PSE COLLÉ</label><input id="edPse1" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#EA580C"><label for="edPse2">PSE BORD DE TÔLE</label><input id="edPse2" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#9333EA"><label for="edPse3">PSE MAL POSITIONNÉ</label><input id="edPse3" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="pse-in" style="--c:#DC2626;grid-column:1 / -1"><label for="edPse4">PSE PERCÉ</label><input id="edPse4" type="number" inputmode="numeric" min="0" value="0"></div>
       </div>
       <input id="edNat" autocomplete="off" placeholder="Précision / note (rempli auto si vide)..." style="margin-top:8px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);font-size:13px">
     </div>
@@ -1988,6 +1988,24 @@ function saveWeeklyArchive(arr) {
   try { localStorage.setItem(DASH_ARCH_KEY, JSON.stringify(arr)); } catch (e) {}
 }
 
+const UEP_COLOR_MAP = {
+  "ARMA": "#0F3D5E",   // Bleu marine profond
+  "OUV": "#0D9488",    // Sarcelle (Teal)
+  "CDC G": "#65A30D",  // Olive citron
+  "CDC D": "#BE123C",  // Bordeaux / Framboise
+  "ATL6": "#4F46E5",   // Indigo
+  "UAV": "#78350F",    // Marron espresso
+  "TABCO": "#0891B2",  // Cyan profond
+  "UAR": "#CA8A04",    // Or moutarde
+  "PFS": "#DB2777"     // Rose magenta
+};
+function getUepColor(u) {
+  const k = String(u || "").trim().toUpperCase();
+  if (UEP_COLOR_MAP[k]) return UEP_COLOR_MAP[k];
+  let h = 0;
+  for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+  return DASH_COLORS[h % DASH_COLORS.length];
+}
 const NATURE_LIST = [
   "PSE MANQUE",
   "PSE COLLÉ",
@@ -1996,11 +2014,11 @@ const NATURE_LIST = [
   "PSE PERCÉ"
 ];
 const NATURE_COLOR_MAP = {
-  "PSE MANQUE": "#2CA02C",          // Vert
-  "PSE COLLÉ": "#1F77B4",           // Bleu
-  "PSE BORD DE TÔLE": "#FF7F0E",    // Orange
-  "PSE MAL POSITIONNÉ": "#9467BD",  // Violet
-  "PSE PERCÉ": "#D62728"            // Rouge
+  "PSE MANQUE": "#16A34A",          // Vert émeraude
+  "PSE COLLÉ": "#2563EB",           // Bleu vif
+  "PSE BORD DE TÔLE": "#EA580C",    // Orange vif
+  "PSE MAL POSITIONNÉ": "#9333EA",  // Violet vif
+  "PSE PERCÉ": "#DC2626"            // Rouge vif
 };
 function normalizeNatureKey(raw) {
   const s = String(raw || "").trim().replace(/\s+/g, " ").toUpperCase();
@@ -2282,6 +2300,25 @@ function renderDashboard() {
 
       if (mode === "hpareto") {
         const rowCount = (chart.data.labels || []).length;
+        // Draw exact white count INSIDE each colored defect segment
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
+        chart.data.datasets.forEach((ds, di) => {
+          const meta = chart.getDatasetMeta(di);
+          if (meta.hidden) return;
+          meta.data.forEach((bar, i) => {
+            const v = Number(ds.data[i]) || 0;
+            if (!v) return;
+            const segW = Math.abs(bar.x - bar.base);
+            if (segW >= 18) {
+              ctx.fillText(String(v), (bar.x + bar.base) / 2, bar.y);
+            }
+          });
+        });
+        ctx.fillStyle = pal.tx;
+        ctx.font = EXPORT_CRISP_MODE ? "bold 12.5px Arial, sans-serif" : "bold 11.5px Inter, Arial, sans-serif";
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         for (let i = 0; i < rowCount; i++) {
@@ -2305,6 +2342,26 @@ function renderDashboard() {
         }
       } else if (mode === "stackedTop") {
         const xCount = (chart.data.labels || []).length;
+        // Draw exact white count INSIDE each colored UEP segment
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
+        chart.data.datasets.forEach((ds, di) => {
+          if (ds.type === "line") return;
+          const meta = chart.getDatasetMeta(di);
+          if (meta.hidden) return;
+          meta.data.forEach((bar, i) => {
+            const v = Number(ds.data[i]) || 0;
+            if (!v) return;
+            const segH = Math.abs(bar.base - bar.y);
+            if (segH >= 15) {
+              ctx.fillText(String(v), bar.x, (bar.base + bar.y) / 2);
+            }
+          });
+        });
+        ctx.fillStyle = pal.tx;
+        ctx.font = EXPORT_CRISP_MODE ? "bold 12.5px Arial, sans-serif" : "bold 11.5px Inter, Arial, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
         for (let i = 0; i < xCount; i++) {
@@ -2471,7 +2528,7 @@ function renderDashboard() {
       const datasets = weekUeps.map((u, i) => ({
         label: u,
         data: curWeek.dates.map(dt => weekRecs.filter(r => r.date === dt && r.uep === u).reduce((s, r) => s + r.count, 0)),
-        backgroundColor: DASH_COLORS[i % DASH_COLORS.length],
+        backgroundColor: getUepColor(u),
         borderRadius: 6,
         maxBarThickness: 50
       }));
@@ -2535,12 +2592,16 @@ function renderDashboard() {
   if ($("chParetoDayEmpty")) $("chParetoDayEmpty").hidden = paretoDayArr.length > 0;
   if ($("chParetoWeekEmpty")) $("chParetoWeekEmpty").hidden = paretoWeekArr.length > 0;
 
-  const makeParetoChart = (canvasId, insightId, arr, titleLbl, useNatureColors = false) => {
+  const makeParetoChart = (canvasId, insightId, arr, titleLbl, useNatureColors = false, subLabelMap = null) => {
     if (!arr.length || !hasChart || !$(canvasId)) { setInsight(insightId, ""); return null; }
     const tot = arr.reduce((a, x) => a + x[1], 0);
     let run = 0;
     const cumPct = arr.map(x => { run += x[1]; return tot > 0 ? Math.round((run / tot) * 100) : 0; });
-    const labels = arr.map(x => x[0].length > 22 ? x[0].slice(0, 20) + "…" : x[0]);
+    const labels = arr.map(x => {
+      const base = x[0].length > 22 ? x[0].slice(0, 20) + "…" : x[0];
+      const sub = subLabelMap && subLabelMap[x[0]] ? subLabelMap[x[0]] : "";
+      return sub ? [base, sub] : base;
+    });
     const counts = arr.map(x => x[1]);
 
     // Insight: 80/20 summary
@@ -2599,7 +2660,7 @@ function renderDashboard() {
             type: "bar",
             label: "Nombre de cas",
             data: counts,
-            backgroundColor: useNatureColors ? labels.map(l => getNatureColor(l)) : "#1F77B4",
+            backgroundColor: useNatureColors ? arr.map(x => getNatureColor(x[0])) : "#1F77B4",
             borderRadius: 6,
             maxBarThickness: 42,
             yAxisID: "y",
@@ -2680,7 +2741,53 @@ function renderDashboard() {
   $("chNatureWeekEmpty").hidden = natureWeekArr.length > 0;
 
   chNatureDayInst = $("chNatureDay") ? makeParetoChart("chNatureDay", "chNatureDayInsight", natureDayArr, "NATURE DES DÉFAUTS — JOUR", true) : null;
-  chNatureWeekInst = makeParetoChart("chNatureWeek", "chNatureWeekInsight", natureWeekArr, "NATURE DES DÉFAUTS — SEMAINE", true);
+  const natWeekUepMap = {};
+  NATURE_LIST.forEach(n => {
+    const ueps = [...new Set(weekRecs.filter(r => normalizeNatureKey(r.nature) === n && r.count > 0).map(r => r.uep).filter(Boolean))];
+    if (ueps.length) natWeekUepMap[n] = "(" + ueps.join(" · ") + ")";
+  });
+  // Stack each defect bar by UEP (fixed color per UEP + white count INSIDE each colored block!)
+  if (hasChart && $("chNatureWeek")) {
+    const natLabels = natureWeekArr.map(x => natWeekUepMap[x[0]] ? [x[0], natWeekUepMap[x[0]]] : x[0]);
+    const natKeys = natureWeekArr.map(x => x[0]);
+    const natUeps = dashState.uep ? [dashState.uep] : [...new Set([...UEP_LIST, ...weekRecs.map(r => r.uep)])];
+    const natDatasets = natUeps.map(u => ({
+      label: u,
+      data: natKeys.map(nk => weekRecs.filter(r => r.uep === u && normalizeNatureKey(r.nature) === nk).reduce((s, r) => s + r.count, 0)),
+      backgroundColor: getUepColor(u),
+      borderRadius: 4,
+      maxBarThickness: 52
+    }));
+    const natTotSum = natureWeekArr.reduce((a, x) => a + x[1], 0);
+    if (natureWeekArr.length && natTotSum > 0) {
+      setInsight("chNatureWeekInsight", `💡 <span>Principal : <b>${esc(natureWeekArr[0][0])}</b> (<b>${natureWeekArr[0][1]}</b> cas sur <b>${natTotSum}</b>) ${natWeekUepMap[natureWeekArr[0][0]] || ""}.</span>`);
+    } else {
+      setInsight("chNatureWeekInsight", "");
+    }
+    chNatureWeekInst = new Chart($("chNatureWeek").getContext("2d"), {
+      type: "bar",
+      data: { labels: natLabels, datasets: natDatasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { top: 22 } },
+        plugins: {
+          legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 10, font: { weight: "bold", size: 10.5 } } },
+          tooltip: {
+            mode: "index",
+            intersect: false,
+            filter: item => (item.parsed.y || 0) > 0,
+            callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}` }
+          }
+        },
+        scales: {
+          x: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold", size: EXPORT_CRISP_MODE ? 11.5 : 10.5 }, autoSkip: false, maxRotation: 35, minRotation: 0 }, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, grace: "18%", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } }
+        }
+      },
+      plugins: [makeBarLabelsPlugin("stackedTop", natTotSum)]
+    });
+  }
 
   // Populate case-by-case PSE detail table
   const entBodyCheck = $("dashPseEntriesBody");
