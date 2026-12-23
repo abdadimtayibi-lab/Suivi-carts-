@@ -304,6 +304,15 @@ button{touch-action:manipulation}
 .dash-filters input,.dash-filters select{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:11px;padding:8px 10px;font-size:13px;font-weight:700}
 .dash-filters select option{color:#0f172a;background:#fff}
 .dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dash-nat-bar{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
+.dash-nat-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.3px}
+.dash-nat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.nat-box{background:var(--surface2);border:1px solid var(--bd);border-top:4px solid var(--c,#1F77B4);border-radius:12px;padding:9px 8px;text-align:center}
+.nat-box .nb-l{font-size:10px;font-weight:800;color:var(--mut);line-height:1.25;min-height:24px;display:flex;align-items:center;justify-content:center}
+.nat-box .nb-v{font-size:20px;font-weight:900;color:var(--tx);margin:2px 0;line-height:1.1}
+.nat-box .nb-s{font-size:10px;color:var(--mut);font-weight:700}
+@media(max-width:780px){.dash-nat-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:440px){.dash-nat-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.dash-kpis{grid-template-columns:repeat(2,1fr)}}
 .dash-chart-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .dash-chart-hd h3{margin:0;font-size:15px;font-weight:800}
@@ -511,6 +520,7 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
         </label>
       </div>
       <div class="dash-kpis" id="dashKpis"></div>
+      <div class="dash-nat-bar" id="dashNatureCounters"></div>
     </div>
 
     <div class="dash-grid2">
@@ -2209,6 +2219,30 @@ function renderDashboard() {
     <div class="hm"><div class="hm-l">Taux traité</div><div class="hm-v" style="color:#34d399">${rateVal}</div><div class="hm-s">${esc(rateSub)}</div></div>
   `;
 
+  // Distinction nette : Total détecté vs nombre exact par type de défaut (les 5 PSE)
+  const natEl = $("dashNatureCounters");
+  if (natEl) {
+    const scopeEntries = scopeRecs.length;
+    const scopeTotal = scopeRecs.reduce((a, r) => a + r.count, 0);
+    const dayByNat = {}, wkByNat = {}, scByNat = {};
+    NATURE_LIST.forEach(n => { dayByNat[n] = 0; wkByNat[n] = 0; scByNat[n] = 0; });
+    dayRecs.forEach(r => { const k = normalizeNatureKey(r.nature); dayByNat[k] = (dayByNat[k] || 0) + r.count; });
+    weekRecs.forEach(r => { const k = normalizeNatureKey(r.nature); wkByNat[k] = (wkByNat[k] || 0) + r.count; });
+    scopeRecs.forEach(r => { const k = normalizeNatureKey(r.nature); scByNat[k] = (scByNat[k] || 0) + r.count; });
+
+    const scopeLabel = dashState.scope === "all" ? "Total global" : (curWeek ? curWeek.info.label : "Semaine");
+    const cards = [
+      `<div class="nat-box" style="--c:#0b1f3a"><div class="nb-l">TOTAL DÉTECTÉS</div><div class="nb-v">${scopeTotal}</div><div class="nb-s">${scopeEntries} écart${scopeEntries > 1 ? "s" : ""} · Jour : ${dayTotal}</div></div>`
+    ].concat(NATURE_LIST.map(n => {
+      const col = getNatureColor(n);
+      const val = scByNat[n] || 0;
+      const pct = scopeTotal > 0 ? Math.round((val / scopeTotal) * 100) : 0;
+      return `<div class="nat-box" style="--c:${col}"><div class="nb-l">${esc(n)}</div><div class="nb-v" style="color:${col}">${val}</div><div class="nb-s">${pct}% · Jour : ${dayByNat[n] || 0}</div></div>`;
+    }));
+
+    natEl.innerHTML = `<div class="dash-nat-hd"><span>📋 Détail par nature de défaut (${esc(scopeLabel)})</span><span>${esc(dashState.uep || "Toutes les UEP")}</span></div><div class="dash-nat-grid">${cards.join("")}</div>`;
+  }
+
   $("dashUepSub").textContent = dashState.scope === "all"
     ? "Total détecté sur toute la période"
     : `Total détecté pour la semaine ${curWeek ? curWeek.info.label : ""}`;
@@ -3148,6 +3182,28 @@ function buildSynthesePdf(mode = "week") {
   const titleTxt = (dashState.src === "cnd" ? "DÉFAUTS CND" : S.title).toUpperCase();
   const periodTxt = mode === "day" ? `Journée du ${fmt(dashState.day)}` : selWeeks.map(w => getIsoWeekInfo(w).label).join(" + ") + ` (${fmt(targetDates[0])} → ${fmt(targetDates[targetDates.length - 1])})`;
 
+  const periodRecs = allRecords.filter(r => targetDates.includes(r.date));
+  const pdfNatCounts = {};
+  NATURE_LIST.forEach(n => { pdfNatCounts[n] = 0; });
+  periodRecs.forEach(r => {
+    const k = normalizeNatureKey(r.nature);
+    pdfNatCounts[k] = (pdfNatCounts[k] || 0) + r.count;
+  });
+  const pdfNatTot = periodRecs.reduce((a, r) => a + r.count, 0);
+  const pdfNatHtml = `<div style="margin-bottom:14px;page-break-inside:avoid">
+    <div style="font-size:12.5px;font-weight:700;color:#0b1f3a;margin-bottom:6px">📋 Répartition exacte par type de défaut (Total détecté : ${pdfNatTot} cas / ${rows.length} écarts)</div>
+    <table style="margin-bottom:0">
+      <thead><tr><th>TOTAL DÉTECTÉS</th>${NATURE_LIST.map(n => `<th style="background:${getNatureColor(n)};text-align:center;font-size:10.5px">${esc(n)}</th>`).join("")}</tr></thead>
+      <tbody><tr>
+        <td style="text-align:center;font-size:14px"><b>${pdfNatTot}</b><br><span style="color:#475569;font-size:10px">${rows.length} écarts</span></td>
+        ${NATURE_LIST.map(n => {
+          const v = pdfNatCounts[n] || 0;
+          const p = pdfNatTot > 0 ? Math.round((v / pdfNatTot) * 100) : 0;
+          return `<td style="text-align:center;font-size:14px"><b style="color:${getNatureColor(n)}">${v}</b><br><span style="color:#475569;font-size:10px">${p}%</span></td>`;
+        }).join("")}
+      </tr></tbody>
+    </table>
+  </div>`;
   const chartsHtml = charts.length ? `<div class="charts-grid">${charts.map(c =>
     `<div class="ch-card${c.title.includes("semaine par UEP") ? " full" : ""}"><h3>${esc(c.title)}</h3><img src="${c.img.d}" alt="${esc(c.title)}"></div>`
   ).join("")}</div>` : `<p style="color:#666">Aucun graphique disponible pour cette période.</p>`;
@@ -3200,6 +3256,7 @@ function buildSynthesePdf(mode = "week") {
       <div><b>${charts.length}</b>Graphiques</div>
     </div>
     <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12.5px"><b>🎯 Points critiques (où se concentrent le plus de défauts) :</b> UEP principale : <b>${esc(hot.topUep)}</b> &nbsp;|&nbsp; Branche / Emplacement : <b>${esc(hot.topBranch)}</b> &nbsp;|&nbsp; Jour pic : <b>${esc(hot.topDay)}</b> &nbsp;|&nbsp; Défaut principal : <b>${esc(hot.topNature)}</b></div>
+    ${pdfNatHtml}
     ${chartsHtml}
     ${daysHtml || '<p style="color:#64748b">Aucune entrée enregistrée pour cette période.</p>'}
     <script>setTimeout(()=>window.print(),450)<\/script>
