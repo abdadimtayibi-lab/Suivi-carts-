@@ -459,6 +459,7 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
           <button type="button" class="active" data-src="ecarts">Écarts</button>
           <button type="button" data-src="cnd">Défauts CND</button>
         </div>
+        <button type="button" id="dashSyncBtn" class="ico-btn" title="Actualiser">🔄</button>
       </div>
       <div class="dash-filters">
         <label>
@@ -849,14 +850,89 @@ async function fetchDayOnce() {
     setSyncUI("live", "En ligne");
   } catch (e) { setSyncUI("err", "Hors ligne"); }
 }
+let cloudTitlesFetching = false;
+async function saveCloudTitleMeta(t) {
+  const base = cleanFbBase(S.fbUrl);
+  if (!base || !t) return;
+  try {
+    await fetch(`${base}/suivi_meta/titles/${slug(t)}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(t)
+    });
+  } catch (e) {}
+}
+async function fetchCloudTitles() {
+  const base = cleanFbBase(S.fbUrl);
+  if (!base || cloudTitlesFetching) return;
+  cloudTitlesFetching = true;
+  try {
+    let meta = {};
+    try {
+      const mr = await fetch(`${base}/suivi_meta/titles.json`);
+      if (mr.ok) { const mj = await mr.json(); if (mj && typeof mj === "object") meta = mj; }
+    } catch (e) {}
+    const r = await fetch(`${base}/suivi_ecarts.json?shallow=true`);
+    if (r.ok) {
+      const keys = await r.json();
+      const existingSlugs = new Set(S.titles.map(slug));
+      let changed = false;
+      const addSlug = k => {
+        if (!k || existingSlugs.has(k)) return;
+        const nice = (typeof meta[k] === "string" && meta[k].trim()) ? meta[k].trim() : k.replace(/_/g, " ");
+        S.titles.push(nice);
+        existingSlugs.add(k);
+        existingSlugs.add(slug(nice));
+        changed = true;
+      };
+      if (keys && typeof keys === "object") Object.keys(keys).forEach(addSlug);
+      Object.keys(meta).forEach(addSlug);
+      if (changed) { saveLocal(); render(false); }
+    }
+  } catch (e) {}
+  cloudTitlesFetching = false;
+}
+async function fetchCloudDaysBatch(isos, title = S.title) {
+  const base = cleanFbBase(S.fbUrl);
+  if (!base || !Array.isArray(isos) || !isos.length) return;
+  if (!S.data[title]) S.data[title] = {};
+  let anyChanged = false;
+  await Promise.all(isos.map(async iso => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+    try {
+      const r = await fetch(`${base}/suivi_ecarts/${slug(title)}/${iso}.json`);
+      if (!r.ok) return;
+      const obj = await r.json();
+      const rows = (obj && typeof obj === "object")
+        ? Object.values(obj).filter(x => x && typeof x === "object" && x.id).map(normalizeRow).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+        : [];
+      S.data[title][iso] = rows;
+      anyChanged = true;
+    } catch (e) {}
+  }));
+  if (anyChanged) {
+    render(false);
+    if (typeof currentTab !== "undefined" && currentTab === "dashboard" && typeof renderDashboard === "function") renderDashboard();
+  }
+}
 function connectCloudStream() {
   if (sse) { try { sse.close(); } catch (e) {} sse = null; }
   clearInterval(pollTimer);
   const url = fbEndpoint(S.title, S.cur);
   if (!url) { setSyncUI("local", "Mode Local"); return; }
   setSyncUI("live", "Connexion...");
+  fetchCloudTitles();
   fetchCloudDates();
   fetchDayOnce();
+  const startPoll = () => {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (document.visibilityState === "visible" && S.fbUrl) {
+        fetchCloudTitles();
+        fetchDayOnce();
+      }
+    }, 12000);
+  };
   try {
     sse = new EventSource(url);
     sse.addEventListener("put", ev => {
@@ -865,11 +941,12 @@ function connectCloudStream() {
         if (msg.path === "/") applyCloudSnapshot(msg.data, S.cur, S.title);
         else fetchDayOnce();
         setSyncUI("live", "En ligne");
+        clearInterval(pollTimer);
       } catch (e) {}
     });
     sse.addEventListener("patch", () => fetchDayOnce());
-    sse.onerror = () => setSyncUI("err", "Reconnexion...");
-  } catch (e) { pollTimer = setInterval(fetchDayOnce, 4500); }
+    sse.onerror = () => { setSyncUI("err", "Reconnexion..."); startPoll(); };
+  } catch (e) { startPoll(); }
 }
 
 let currentTab = "ecarts";
@@ -881,7 +958,7 @@ function setTab(t) {
   $("viewCnd").classList.toggle("hide", t !== "cnd");
   $("viewExport").classList.toggle("hide", t !== "export");
   $("add").classList.toggle("hide", t !== "ecarts");
-  if (t === "dashboard") { if (typeof loadCnd === "function" && dashState.src === "cnd") loadCnd(); renderDashboard(); }
+  if (t === "dashboard") { if (typeof loadCnd === "function" && dashState.src === "cnd") loadCnd(); syncDashCloud(); renderDashboard(); }
   if (t === "cnd") loadCnd();
   if (t === "export") preview(getVisibleRows());
 }
@@ -1061,6 +1138,7 @@ $("ttlNew").onclick = async () => {
   const t = await askDialog({ title: "Nouveau suivi", msg: "Titre du suivi :", hasInput: true, defaultVal: "Suivi Écarts " });
   if (!t) return;
   if (!S.titles.includes(t)) S.titles.push(t);
+  saveCloudTitleMeta(t);
   S.title = t; connectCloudStream(); render();
 };
 $("ttlEdit").onclick = async () => {
@@ -1069,6 +1147,7 @@ $("ttlEdit").onclick = async () => {
   if (S.titles.includes(t)) { showToast("Ce titre existe déjà."); return; }
   S.titles[S.titles.indexOf(S.title)] = t;
   if (S.data[S.title]) { S.data[t] = S.data[S.title]; delete S.data[S.title]; }
+  saveCloudTitleMeta(t);
   S.title = t; connectCloudStream(); render();
 };
 $("dt").onchange = () => { if ($("dt").value) { S.cur = $("dt").value; connectCloudStream(); render(); } };
@@ -2085,6 +2164,25 @@ $("dashCsvBtn").onclick = () => {
   dl(new Blob(["\ufeff" + H.map(q).join(";") + "\n" + rows.join("\n")], { type: "text/csv;charset=utf-8" }), `archive_hebdo_${dashState.src}_${today()}.csv`);
   showToast("Export CSV téléchargé !");
 };
+
+function syncDashCloud() {
+  if (!cleanFbBase(S.fbUrl)) return;
+  fetchCloudTitles();
+  if (dashState.src === "cnd") {
+    if (typeof loadCnd === "function") loadCnd();
+  } else {
+    const ws = dashState.week || getWeekStartIso(dashState.day || today());
+    const wd = getWeekDates(ws);
+    fetchCloudDaysBatch(wd, S.title);
+  }
+}
+$("dashSyncBtn").onclick = () => {
+  showToast("Actualisation...");
+  syncDashCloud();
+  renderDashboard();
+};
+$("dashWeek").addEventListener("change", () => syncDashCloud());
+$("dashDay").addEventListener("change", () => syncDashCloud());
 
 const _renderDashHook = render;
 render = function () { _renderDashHook.apply(this, arguments); if (currentTab === "dashboard") renderDashboard(); };
