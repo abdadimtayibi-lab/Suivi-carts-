@@ -624,9 +624,12 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
           <span>Historique automatique &amp; instantanés sauvegardés</span>
         </div>
         <div class="dash-actions">
-          <button id="dashXlsxBtn" class="dash-btn prim" type="button">📊 Excel + Mبيانات + Photos</button>
-          <button id="dashPdfBtn" class="dash-btn" type="button">📄 PDF + Mبيانات + Photos</button>
-          <button id="dashArchiveBtn" class="dash-btn" type="button">💾 Archiver la semaine</button>
+          <button id="dashXlsxDayBtn" class="dash-btn" type="button">📊 Excel Jour</button>
+          <button id="dashPdfDayBtn" class="dash-btn" type="button">📄 PDF Jour</button>
+          <button id="dashXlsxBtn" class="dash-btn prim" type="button">📊 Excel Semaine(s)</button>
+          <button id="dashPdfBtn" class="dash-btn prim" type="button">📄 PDF Semaine(s)</button>
+          <button id="dashArchiveBtn" class="dash-btn" type="button">💾 Archiver</button>
+          <button id="dashHdBtn" class="dash-btn" type="button">🖼 Images HD (PNG)</button>
           <button id="dashCsvBtn" class="dash-btn" type="button">📥 CSV</button>
         </div>
       </div>
@@ -634,6 +637,7 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
         <table class="dash-tbl">
           <thead>
             <tr>
+              <th style="width:32px;text-align:center"><input type="checkbox" id="dashChkAll" aria-label="Tout sélectionner" style="width:16px;height:16px;margin:0;accent-color:#2563eb"></th>
               <th>Semaine</th>
               <th>Période</th>
               <th>Total</th>
@@ -834,19 +838,49 @@ const ZONE_PRESETS = ["PANNEAU AR", "Ouvrant", "PARG", "ARD", "Plancher", "TABLI
 function canonicalizeUepZone(r) {
   if (!r) return r;
   const uRaw = String(r.uep || "").trim();
-  const uLow = uRaw.toLowerCase();
-  if (uLow === "amra" || uLow === "arma") r.uep = "ARMA";
-  else if (uLow === "at6") r.uep = "ATL6";
-  else if (uLow === "panneau ar" || uLow === "panneau_ar" || uLow === "panneauar") {
-    if (!r.zone) r.zone = "PANNEAU AR";
-    r.uep = "ARMA";
-  } else if (uLow === "ouvrant" || uLow === "parg" || uLow === "ard") {
-    if (!r.zone) r.zone = uRaw;
-    r.uep = "OUV";
-  } else if (uLow === "plancher" || uLow === "tablier colocateure" || uLow === "tablier colocateur" || uLow === "tablier") {
-    if (!r.zone) r.zone = uLow === "plancher" ? "Plancher" : "TABLIER COLOCATEURE";
-    r.uep = "UAV";
+  if (!uRaw) return r;
+  const uNorm = uRaw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").trim();
+
+  // Exact top-level UEPs
+  if (UEP_LIST.includes(uNorm)) {
+    r.uep = uNorm;
+    return r;
   }
+
+  // Keep original compound string as zone if zone wasn't already set
+  const setZoneIfEmpty = (fallback) => {
+    if (!r.zone || !String(r.zone).trim()) r.zone = uRaw || fallback;
+  };
+
+  // ARMA family: ARMA F2X, AMRA, PANNEAU AR, etc.
+  if (/\b(ARMA|AMRA|PANNEAU\s*AR)\b/.test(uNorm)) {
+    setZoneIfEmpty(uRaw);
+    r.uep = "ARMA";
+    return r;
+  }
+
+  // OUV family: OUVR PARD, Ouvrants PARG, OUV, PARD, PARG, PAVG, PAVD, ARD, ARG, etc.
+  if (/\b(OUVRANTS?|OUVR?|PARD|PARG|PAVG|PAVD|ARD|ARG)\b/.test(uNorm)) {
+    setZoneIfEmpty(uRaw);
+    r.uep = "OUV";
+    return r;
+  }
+
+  // UAV family: PLANCHER, TABLIER COLOCATEURE, TABLIER, UAV, etc.
+  if (/\b(UAV|PLANCHER|TABLIER)\b/.test(uNorm)) {
+    setZoneIfEmpty(uRaw);
+    r.uep = "UAV";
+    return r;
+  }
+
+  // Other canonical UEPs if followed by extra branch/line text
+  if (/\bCDC\s*G\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "CDC G"; return r; }
+  if (/\bCDC\s*D\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "CDC D"; return r; }
+  if (/\b(ATL\s*6|AT\s*6)\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "ATL6"; return r; }
+  if (/\bTABCO\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "TABCO"; return r; }
+  if (/\bUAR\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "UAR"; return r; }
+  if (/\bPFS\b/.test(uNorm)) { setZoneIfEmpty(uRaw); r.uep = "PFS"; return r; }
+
   return r;
 }
 const REMOVED_TITLES = new Set(["suivi ecart", "suivi ecarts", "suivi ecarts pds f2", "suivi ecart pds f2", "suivi ecarts pds p21", "suivi ecart pds p21", "p21", "suivi des ecarts cnd", "suivi ecart cnd"]);
@@ -1951,7 +1985,8 @@ const dashState = {
   scope: "week",
   day: today(),
   week: "",
-  uep: ""
+  uep: "",
+  selectedWeeks: new Set()
 };
 let chUepTotalInst = null, chDayUepInst = null, chWeekTrendInst = null, chParetoDayInst = null, chParetoWeekInst = null, chZoneDayInst = null, chZoneWeekInst = null;
 
@@ -2024,13 +2059,14 @@ function getDashRecords(src = dashState.src) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
       (map[iso] || []).forEach(r => {
         if (!r) return;
-        const uep = String(r.uep || "Non défini").trim() || "Non défini";
+        const normR = canonicalizeUepZone({ uep: r.uep, zone: r.zone });
+        const uep = String(normR.uep || "Non défini").trim() || "Non défini";
         const val = r.nb === "" || r.nb == null ? 1 : Math.max(0, Number(r.nb) || 0);
         const cnt = val > 0 ? val : 1;
         list.push({
           date: iso,
           uep,
-          zone: String(r.zone || "").trim(),
+          zone: String(normR.zone || "").trim(),
           count: cnt,
           treated: r.status === "Traité" ? 1 : 0,
           entries: 1,
@@ -2157,10 +2193,17 @@ function renderDashboard() {
   document.querySelectorAll("#dashSrc button").forEach(b => b.classList.toggle("active", b.dataset.src === dashState.src));
   document.querySelectorAll("#dashUepScope button").forEach(b => b.classList.toggle("active", b.dataset.sc === dashState.scope));
 
-  const uepTotals = scopeRecs.length ? groupByUep(scopeRecs) : (dashState.scope === "week" && curWeek && curWeek.snapshot && !dashState.uep ? Object.entries(curWeek.snapshot.byUep || {}).sort((a, b) => b[1] - a[1]) : []);
-  const dayUepArr = groupByUep(dayRecs);
+  const buildAllUepPairs = recs => {
+    const m = {};
+    const baseList = dashState.uep ? [dashState.uep] : UEP_LIST;
+    baseList.forEach(u => { m[u] = 0; });
+    recs.forEach(r => { m[r.uep] = (m[r.uep] || 0) + r.count; });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  };
+  const uepTotals = buildAllUepPairs(scopeRecs);
+  const dayUepArr = buildAllUepPairs(dayRecs);
   const weekLabels = curWeek ? curWeek.dates.map((d, i) => `${(LANG === "ar" ? WEEK_DAYS_AR : WEEK_DAYS_FR)[i]} ${fmtShort(d)}`) : [];
-  const weekUeps = [...new Set(weekRecs.map(r => r.uep))].sort();
+  const weekUeps = dashState.uep ? [dashState.uep] : [...new Set([...UEP_LIST, ...weekRecs.map(r => r.uep)])];
 
   destroyDashCharts();
   const hasChart = typeof Chart === "function";
@@ -2186,7 +2229,6 @@ function renderDashboard() {
         ctx.textBaseline = "middle";
         meta.data.forEach((bar, i) => {
           const val = Number(data[i]) || 0;
-          if (!val) return;
           const pct = totalSum > 0 ? Math.round((val / totalSum) * 100) : 0;
           const lbl = `${val} (${pct}%)`;
           const x = Math.min(bar.x + 6, chart.chartArea.right - 4);
@@ -2421,8 +2463,8 @@ function renderDashboard() {
     });
     return Object.entries(m).sort((a, b) => b[1] - a[1]);
   };
-  const paretoDayArr = dayRecs.length ? groupByUepAll(dayRecs).filter(x => x[1] > 0) : [];
-  const paretoWeekArr = weekRecs.length ? groupByUepAll(weekRecs).filter(x => x[1] > 0) : [];
+  const paretoDayArr = groupByUepAll(dayRecs);
+  const paretoWeekArr = groupByUepAll(weekRecs);
   $("dashParetoDaySub").textContent = `${fmt(dashState.day)} · #1F77B4 cas / #FF7F0E % cumulé`;
   $("dashParetoWeekSub").textContent = curWeek ? `${curWeek.info.label} · ${fmtShort(curWeek.dates[0])} → ${fmtShort(curWeek.dates[6])}` : "";
   $("chParetoDayEmpty").hidden = paretoDayArr.length > 0;
@@ -2430,9 +2472,9 @@ function renderDashboard() {
 
   const makeParetoChart = (canvasId, insightId, arr, titleLbl) => {
     if (!arr.length || !hasChart) { setInsight(insightId, ""); return null; }
-    const tot = arr.reduce((a, x) => a + x[1], 0) || 1;
+    const tot = arr.reduce((a, x) => a + x[1], 0);
     let run = 0;
-    const cumPct = arr.map(x => { run += x[1]; return Math.round((run / tot) * 100); });
+    const cumPct = arr.map(x => { run += x[1]; return tot > 0 ? Math.round((run / tot) * 100) : 0; });
     const labels = arr.map(x => x[0].length > 22 ? x[0].slice(0, 20) + "…" : x[0]);
     const counts = arr.map(x => x[1]);
 
@@ -2451,19 +2493,28 @@ function renderDashboard() {
         ctx.save();
         ctx.font = "bold 10.5px Inter, Arial, sans-serif";
         ctx.textAlign = "center";
-        // Bar values
+        // Bar values (placed cleanly inside top of tall bars or right above short bars)
         const bMeta = chart.getDatasetMeta(0);
-        ctx.fillStyle = pal.tx;
-        ctx.textBaseline = "bottom";
         bMeta.data.forEach((bar, i) => {
           const v = counts[i];
-          if (v > 0) ctx.fillText(String(v), bar.x, Math.max(bar.y - 4, chart.chartArea.top + 11));
+          if (!v) return;
+          const barH = chart.chartArea.bottom - bar.y;
+          if (barH >= 24) {
+            ctx.fillStyle = "#ffffff";
+            ctx.textBaseline = "top";
+            ctx.fillText(String(v), bar.x, bar.y + 5);
+          } else {
+            ctx.fillStyle = pal.tx;
+            ctx.textBaseline = "bottom";
+            ctx.fillText(String(v), bar.x, Math.max(bar.y - 4, chart.chartArea.top + 11));
+          }
         });
-        // Line % values
+        // Line % values (offset cleanly above orange point)
         const lMeta = chart.getDatasetMeta(1);
         ctx.fillStyle = "#FF7F0E";
+        ctx.textBaseline = "bottom";
         lMeta.data.forEach((pt, i) => {
-          ctx.fillText(cumPct[i] + "%", pt.x, Math.max(pt.y - 8, chart.chartArea.top + 11));
+          ctx.fillText(cumPct[i] + "%", pt.x, Math.max(pt.y - 10, chart.chartArea.top + 11));
         });
         ctx.restore();
       }
@@ -2602,7 +2653,9 @@ function renderDashboard() {
     const top = entries.length ? `${entries[0][0]} (${entries[0][1]})` : "—";
     const tr = document.createElement("tr");
     tr.className = "dash-row" + (w.weekStart === dashState.week ? " sel" : "");
+    const isChk = dashState.selectedWeeks.has(w.weekStart);
     tr.innerHTML = `
+      <td style="text-align:center"><input type="checkbox" class="dash-wk-chk" data-ws="${esc(w.weekStart)}"${isChk ? " checked" : ""} style="width:16px;height:16px;margin:0;accent-color:#2563eb"></td>
       <td><b>${esc(w.info.label)}</b></td>
       <td>${fmtShort(w.dates[0])} → ${fmtShort(w.dates[6])}</td>
       <td><b>${tot}</b></td>
@@ -2612,6 +2665,13 @@ function renderDashboard() {
       <td>${w.archived ? `<button type="button" class="dash-btn" data-del-arch="${esc(w.archId || "")}" title="Supprimer" style="padding:4px 8px">🗑</button>` : ""}</td>
     `;
     tr.onclick = e => {
+      const chk = e.target.closest(".dash-wk-chk");
+      if (chk) {
+        e.stopPropagation();
+        if (chk.checked) dashState.selectedWeeks.add(w.weekStart);
+        else dashState.selectedWeeks.delete(w.weekStart);
+        return;
+      }
       const delBtn = e.target.closest("[data-del-arch]");
       if (delBtn) {
         e.stopPropagation();
@@ -2815,79 +2875,62 @@ function canvasToWhiteJpeg(cv) {
   return { d: out.toDataURL("image/jpeg", 0.90), w: out.width, h: out.height };
 }
 
-function buildSyntheseXlsx() {
+function buildSyntheseXlsx(mode = "week") {
   const allRecords = getDashRecords(dashState.src);
-  const ws = dashState.week || getWeekStartIso(dashState.day || today());
-  const wd = getWeekDates(ws);
-  const info = getIsoWeekInfo(ws);
-  const wkRecs = allRecords.filter(r => r.date >= wd[0] && r.date <= wd[6]);
-  const dayRecs = allRecords.filter(r => r.date === dashState.day);
+  const selWeeks = mode === "day" ? [getWeekStartIso(dashState.day || today())] : getSelectedWeekStarts();
+  const targetDates = mode === "day"
+    ? [dashState.day || today()]
+    : [...new Set(selWeeks.flatMap(ws => getWeekDates(ws)))].sort();
+  const periodRecs = allRecords.filter(r => targetDates.includes(r.date));
+  const hot = buildTopHotspotsSummary(periodRecs);
+  const periodLbl = mode === "day"
+    ? `Jour ${fmt(dashState.day)}`
+    : selWeeks.map(ws => getIsoWeekInfo(ws).label).join(" + ");
+  const fileTag = mode === "day" ? dashState.day : (selWeeks.length === 1 ? getIsoWeekInfo(selWeeks[0]).label.replace(/[^A-Za-z0-9]/g, "") : `${selWeeks.length}_semaines`);
 
-  // Temporarily render dashboard charts so canvases are populated & fresh
-  const wasHidden = $("viewDashboard").classList.contains("hide");
-  if (wasHidden) {
-    $("viewDashboard").classList.remove("hide");
-    renderDashboard();
-  }
-
-  // Capture all 5 chart images
-  const chartShots = [
-    { title: "Défauts par UEP (Pareto)", img: canvasToWhiteJpeg($("chUepTotal")), col: 0, row: 14, wPx: 540, hPx: 300 },
-    { title: "Défauts du jour par UEP", img: canvasToWhiteJpeg($("chDayUep")), col: 5, row: 14, wPx: 540, hPx: 300 },
-    { title: "Évolution de la semaine par UEP", img: canvasToWhiteJpeg($("chWeekTrend")), col: 0, row: 31, wPx: 1080, hPx: 330 },
-    { title: "TOP UEP DU JOUR (Pareto)", img: canvasToWhiteJpeg($("chParetoDay")), col: 0, row: 49, wPx: 540, hPx: 320 },
-    { title: "PARETO — TOP UEP DE LA SEMAINE", img: canvasToWhiteJpeg($("chParetoWeek")), col: 5, row: 49, wPx: 540, hPx: 320 },
-    { title: "EMPLACEMENTS JOUR", img: canvasToWhiteJpeg($("chZoneDay")), col: 0, row: 67, wPx: 540, hPx: 300 },
-    { title: "EMPLACEMENTS SEMAINE", img: canvasToWhiteJpeg($("chZoneWeek")), col: 5, row: 67, wPx: 540, hPx: 300 }
-  ].filter(x => x.img && x.img.d);
-
-  if (wasHidden) $("viewDashboard").classList.add("hide");
+  const chartShots = captureDashboardCharts(mode, selWeeks[selWeeks.length - 1]).map((cs, i) => ({
+    title: cs.title,
+    img: cs.img,
+    col: i % 2 === 0 ? 0 : 5,
+    row: 15 + Math.floor(i / 2) * 17,
+    wPx: 540,
+    hPx: 300
+  }));
 
   const cell = (ref, st, v, t) => v === undefined ? `<c r="${ref}" s="${st}"/>` : t === "n" ? `<c r="${ref}" s="${st}"><v>${v}</v></c>` : `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
 
-  // Summary data rows on Synthèse sheet
-  const wkTotal = wkRecs.reduce((a, r) => a + r.count, 0);
-  const dyTotal = dayRecs.reduce((a, r) => a + r.count, 0);
-  const uepList = groupByUep(wkRecs);
-  const dayNatList = groupByUep(dayRecs).slice(0, 10);
-
   let sd = "";
   sd += `<row r="1" ht="42" customHeight="1">${cell("A1", 1, ("SYNTHÈSE — " + (dashState.src === "cnd" ? "DÉFAUTS CND" : S.title)).toUpperCase())}${"BCDEFGHIJ".split("").map(c => cell(c + "1", 1)).join("")}</row>`;
-  sd += `<row r="2" ht="24" customHeight="1">${cell("A2", 2, `Semaine ${info.label} (${fmt(wd[0])} → ${fmt(wd[6])})  |  Jour : ${fmt(dashState.day)}  |  Total semaine : ${wkTotal}  |  Total jour : ${dyTotal}`)}${"BCDEFGHIJ".split("").map(c => cell(c + "2", 2)).join("")}</row>`;
-  sd += `<row r="4" ht="22" customHeight="1">${cell("A4", 3, "UEP")}${cell("B4", 3, "Défauts Semaine")}${cell("C4", 3, "%")}${cell("E4", 3, "Top UEP du Jour")}${cell("F4", 3, "Cas")}${cell("G4", 3, "% Cumulé")}</row>`;
+  sd += `<row r="2" ht="24" customHeight="1">${cell("A2", 2, `${periodLbl}  |  Total : ${hot.tot}  |  Top UEP : ${hot.topUep}  |  Top Branche : ${hot.topBranch}  |  Pic : ${hot.topDay}`)}${"BCDEFGHIJ".split("").map(c => cell(c + "2", 2)).join("")}</row>`;
+  sd += `<row r="4" ht="22" customHeight="1">${cell("A4", 3, "UEP")}${cell("B4", 3, "Défauts")}${cell("C4", 3, "%")}${cell("E4", 3, "Branche / Emplacement")}${cell("F4", 3, "Défauts")}${cell("G4", 3, "% Cumulé")}</row>`;
 
-  let runDay = 0;
-  const maxRows = Math.max(uepList.length, dayNatList.length, 1);
-  for (let i = 0; i < Math.min(maxRows, 8); i++) {
-    const rn = 5 + i;
-    const z = i % 2;
-    const u = uepList[i];
-    const d = dayNatList[i];
-    let dPct = "";
-    if (d) { runDay += d[1]; dPct = Math.round((runDay / (dyTotal || 1)) * 100) + "%"; }
+  const brMap = {};
+  periodRecs.forEach(r => { const k = r.zone ? `${r.uep} · ${r.zone}` : r.uep; brMap[k] = (brMap[k] || 0) + r.count; });
+  const brList = Object.entries(brMap).sort((a, b) => b[1] - a[1]).slice(0, 9);
+  let runBr = 0;
+  const maxRows = Math.max(hot.byUep.length, brList.length, 1);
+  for (let i = 0; i < Math.min(maxRows, 9); i++) {
+    const rn = 5 + i, z = i % 2;
+    const u = hot.byUep[i], b = brList[i];
+    let bPct = "";
+    if (b) { runBr += b[1]; bPct = Math.round((runBr / (hot.tot || 1)) * 100) + "%"; }
     sd += `<row r="${rn}" ht="20" customHeight="1">`
-      + (u ? `${cell("A" + rn, 6 + z, u[0])}${cell("B" + rn, 4 + z, u[1], "n")}${cell("C" + rn, 4 + z, (wkTotal ? Math.round((u[1] / wkTotal) * 100) : 0) + "%")}` : `${cell("A" + rn, 8 + z)}${cell("B" + rn, 8 + z)}${cell("C" + rn, 8 + z)}`)
-      + (d ? `${cell("E" + rn, 6 + z, d[0])}${cell("F" + rn, 4 + z, d[1], "n")}${cell("G" + rn, 4 + z, dPct)}` : `${cell("E" + rn, 8 + z)}${cell("F" + rn, 8 + z)}${cell("G" + rn, 8 + z)}`)
+      + (u ? `${cell("A" + rn, 6 + z, u[0])}${cell("B" + rn, 4 + z, u[1], "n")}${cell("C" + rn, 4 + z, (hot.tot ? Math.round((u[1] / hot.tot) * 100) : 0) + "%")}` : `${cell("A" + rn, 8 + z)}${cell("B" + rn, 8 + z)}${cell("C" + rn, 8 + z)}`)
+      + (b ? `${cell("E" + rn, 6 + z, b[0])}${cell("F" + rn, 4 + z, b[1], "n")}${cell("G" + rn, 4 + z, bPct)}` : `${cell("E" + rn, 8 + z)}${cell("F" + rn, 8 + z)}${cell("G" + rn, 8 + z)}`)
       + `</row>`;
   }
 
-  // Drawing XML for embedded charts on Synthèse sheet
   let media = 1;
-  const files = [];
-  const sheets = [];
-  const anchors = [];
-  const imgs = [];
+  const files = [], sheets = [], anchors = [], imgs = [];
   chartShots.forEach((cs, idx) => {
-    const n = media++;
-    const rid = "rId" + (idx + 1);
+    const n = media++, rid = "rId" + (idx + 1);
     imgs.push({ n, d: cs.img.d });
     anchors.push({ n, rid, col: cs.col, row: cs.row, cx: cs.wPx * EMU, cy: cs.hPx * EMU, idx: idx + 1 });
   });
 
   const synthDrawing = anchors.length ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors.map(a => `<xdr:oneCellAnchor><xdr:from><xdr:col>${a.col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${a.row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${a.cx}" cy="${a.cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${a.idx + 1}" name="Chart ${a.n}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="${a.rid}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${a.cx}" cy="${a.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join("")}</xdr:wsDr>` : "";
   const synthDRels = anchors.length ? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${anchors.map(a => `<Relationship Id="${a.rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image${a.n}.jpg"/>`).join("")}</Relationships>` : "";
-
-  const synthSheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:J85"/><sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="2" width="16" customWidth="1"/><col min="3" max="3" width="10" customWidth="1"/><col min="4" max="4" width="4" customWidth="1"/><col min="5" max="5" width="28" customWidth="1"/><col min="6" max="6" width="12" customWidth="1"/><col min="7" max="7" width="12" customWidth="1"/><col min="8" max="10" width="16" customWidth="1"/></cols><sheetData>${sd}</sheetData><mergeCells count="2"><mergeCell ref="A1:J1"/><mergeCell ref="A2:J2"/></mergeCells><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>${anchors.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
+  const synthSheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:J80"/><sheetViews><sheetView showGridLines="0" tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="2" width="14" customWidth="1"/><col min="3" max="3" width="10" customWidth="1"/><col min="4" max="4" width="4" customWidth="1"/><col min="5" max="5" width="32" customWidth="1"/><col min="6" max="6" width="12" customWidth="1"/><col min="7" max="7" width="12" customWidth="1"/><col min="8" max="10" width="15" customWidth="1"/></cols><sheetData>${sd}</sheetData><mergeCells count="2"><mergeCell ref="A1:J1"/><mergeCell ref="A2:J2"/></mergeCells><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>${anchors.length ? '<drawing r:id="rId1"/>' : ""}</worksheet>`;
 
   sheets.push({ name: "Synthèse", has: !!synthDrawing, si: 0 });
   files.push({ name: "xl/worksheets/sheet1.xml", data: U8(synthSheet) });
@@ -2898,10 +2941,9 @@ function buildSyntheseXlsx() {
     imgs.forEach(im => { const b = atob(im.d.split(",")[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); files.push({ name: `xl/media/image${im.n}.jpg`, data: u }); });
   }
 
-  // Add data sheets for each non-empty day of the selected week
   if (dashState.src !== "cnd") {
-    const weekDaysWithData = wd.map(d => [d, clean(D()[d] || [])]).filter(x => x[1].length);
-    weekDaysWithData.forEach(([iso, R]) => {
+    const daysWithData = targetDates.map(d => [d, clean(D()[d] || [])]).filter(x => x[1].length);
+    daysWithData.forEach(([iso, R]) => {
       const si = sheets.length;
       const p = sheetParts(iso, R, media, si, S.title);
       media += p.count;
@@ -2925,36 +2967,74 @@ function buildSyntheseXlsx() {
     { name: "xl/styles.xml", data: U8(STYLES) }
   );
 
-  dl(zip(files), `Synthese_${slug(dashState.src === "cnd" ? "CND" : S.title)}_${ws}.xlsx`);
+  dl(zip(files), `Synthese_${slug(dashState.src === "cnd" ? "CND" : S.title)}_${fileTag}.xlsx`);
   showToast("Excel Synthèse téléchargé ✔");
 }
 
-
-function captureDashboardCharts() {
+function captureDashboardCharts(mode = "week", targetWeekStart = null) {
+  const prevAnim = (typeof Chart === "function" && Chart.defaults) ? Chart.defaults.animation : undefined;
+  const prevWeek = dashState.week;
+  if (targetWeekStart) dashState.week = targetWeekStart;
   const wasHidden = $("viewDashboard").classList.contains("hide");
-  if (wasHidden) {
-    $("viewDashboard").classList.remove("hide");
-    renderDashboard();
-  }
-  const shots = [
-    { title: "Défauts par UEP", img: canvasToWhiteJpeg($("chUepTotal")) },
-    { title: "Défauts du jour par UEP", img: canvasToWhiteJpeg($("chDayUep")) },
-    { title: "Évolution de la semaine par UEP", img: canvasToWhiteJpeg($("chWeekTrend")) },
-    { title: "TOP UEP DU JOUR (Pareto)", img: canvasToWhiteJpeg($("chParetoDay")) },
-    { title: "PARETO — TOP UEP DE LA SEMAINE", img: canvasToWhiteJpeg($("chParetoWeek")) },
-    { title: "Emplacements des défauts — Jour", img: canvasToWhiteJpeg($("chZoneDay")) },
-    { title: "Emplacements des défauts — Semaine", img: canvasToWhiteJpeg($("chZoneWeek")) }
-  ].filter(x => x.img && x.img.d);
+  if (wasHidden) $("viewDashboard").classList.remove("hide");
+  if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
+  renderDashboard();
+  const defs = mode === "day"
+    ? [
+        { title: "Défauts du jour par UEP", img: canvasToWhiteJpeg($("chDayUep")) },
+        { title: "TOP UEP DU JOUR (Pareto)", img: canvasToWhiteJpeg($("chParetoDay")) },
+        { title: "Branches / Emplacements — Jour", img: canvasToWhiteJpeg($("chZoneDay")) }
+      ]
+    : [
+        { title: "Défauts par UEP", img: canvasToWhiteJpeg($("chUepTotal")) },
+        { title: "Évolution de la semaine par UEP", img: canvasToWhiteJpeg($("chWeekTrend")) },
+        { title: "PARETO — TOP UEP DE LA SEMAINE", img: canvasToWhiteJpeg($("chParetoWeek")) },
+        { title: "Branches / Emplacements — Semaine", img: canvasToWhiteJpeg($("chZoneWeek")) },
+        { title: "Défauts du jour par UEP", img: canvasToWhiteJpeg($("chDayUep")) },
+        { title: "TOP UEP DU JOUR (Pareto)", img: canvasToWhiteJpeg($("chParetoDay")) }
+      ];
+  const shots = defs.filter(x => x.img && x.img.d);
+  if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
+  dashState.week = prevWeek;
   if (wasHidden) $("viewDashboard").classList.add("hide");
+  else renderDashboard();
   return shots;
+}
+
+function getSelectedWeekStarts() {
+  if (dashState.selectedWeeks && dashState.selectedWeeks.size > 0) {
+    return [...dashState.selectedWeeks].sort();
+  }
+  return [dashState.week || getWeekStartIso(dashState.day || today())];
+}
+
+function buildTopHotspotsSummary(recs) {
+  const byUep = groupByUep(recs);
+  const tot = byUep.reduce((a, x) => a + x[1], 0);
+  const topUep = byUep.length ? `${byUep[0][0]} (${byUep[0][1]} — ${tot ? Math.round(byUep[0][1] / tot * 100) : 0}%)` : "—";
+  const byBranch = {};
+  recs.forEach(r => {
+    const k = r.zone ? `${r.uep} · ${r.zone}` : r.uep;
+    byBranch[k] = (byBranch[k] || 0) + r.count;
+  });
+  const topB = Object.entries(byBranch).sort((a, b) => b[1] - a[1]);
+  const topBranch = topB.length ? `${topB[0][0]} (${topB[0][1]})` : "—";
+  const byDay = {};
+  recs.forEach(r => { byDay[r.date] = (byDay[r.date] || 0) + r.count; });
+  const topD = Object.entries(byDay).sort((a, b) => b[1] - a[1]);
+  const topDay = topD.length ? `${fmt(topD[0][0])} (${topD[0][1]})` : "—";
+  return { tot, topUep, topBranch, topDay, byUep };
 }
 
 function buildSynthesePdf(mode = "week") {
   const allRecords = getDashRecords(dashState.src);
-  const ws = dashState.week || getWeekStartIso(dashState.day || today());
+  const selWeeks = mode === "day" ? [getWeekStartIso(dashState.day || today())] : getSelectedWeekStarts();
+  const ws = selWeeks[selWeeks.length - 1];
   const wd = getWeekDates(ws);
   const info = getIsoWeekInfo(ws);
-  const targetDates = mode === "day" ? [dashState.day] : wd;
+  const targetDates = mode === "day"
+    ? [dashState.day || today()]
+    : [...new Set(selWeeks.flatMap(w => getWeekDates(w)))].sort();
 
   const rows = [];
   if (dashState.src === "cnd") {
@@ -2973,12 +3053,13 @@ function buildSynthesePdf(mode = "week") {
   }
   rows.sort((a, b) => (a.d || "").localeCompare(b.d || "") || (a.createdAt || 0) - (b.createdAt || 0));
 
-  const charts = captureDashboardCharts();
+  const charts = captureDashboardCharts(mode, ws);
+  const hot = buildTopHotspotsSummary(allRecords.filter(r => targetDates.includes(r.date)));
   const totCas = rows.reduce((a, r) => a + (+r.nb || 1), 0);
   const tra = rows.filter(r => r.status === "Traité").length;
   const pct = rows.length ? Math.round((tra / rows.length) * 100) : 0;
   const titleTxt = (dashState.src === "cnd" ? "DÉFAUTS CND" : S.title).toUpperCase();
-  const periodTxt = mode === "day" ? `Journée du ${fmt(dashState.day)}` : `Semaine ${info.label} (${fmt(wd[0])} → ${fmt(wd[6])})`;
+  const periodTxt = mode === "day" ? `Journée du ${fmt(dashState.day)}` : selWeeks.map(w => getIsoWeekInfo(w).label).join(" + ") + ` (${fmt(targetDates[0])} → ${fmt(targetDates[targetDates.length - 1])})`;
 
   const chartsHtml = charts.length ? `<div class="charts-grid">${charts.map(c =>
     `<div class="ch-card${c.title.includes("semaine par UEP") ? " full" : ""}"><h3>${esc(c.title)}</h3><img src="${c.img.d}" alt="${esc(c.title)}"></div>`
@@ -3031,6 +3112,7 @@ function buildSynthesePdf(mode = "week") {
       <div><b>${pct}%</b>Traités</div>
       <div><b>${charts.length}</b>Graphiques</div>
     </div>
+    <div style="background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:12.5px"><b>🎯 أين تم رصد أكبر عدد من العيوب :</b> UEP الأولى : <b>${esc(hot.topUep)}</b> &nbsp;|&nbsp; الفرع/المكان : <b>${esc(hot.topBranch)}</b> &nbsp;|&nbsp; ذروة الأيام : <b>${esc(hot.topDay)}</b></div>
     ${chartsHtml}
     ${daysHtml || '<p style="color:#64748b">Aucune entrée enregistrée pour cette période.</p>'}
     <script>setTimeout(()=>window.print(),450)<\/script>
@@ -3046,11 +3128,188 @@ function buildSynthesePdf(mode = "week") {
   }
 }
 
+$("dashXlsxDayBtn").onclick = () => buildSyntheseXlsx("day");
+$("dashPdfDayBtn").onclick = () => buildSynthesePdf("day");
 $("dashPdfBtn").onclick = () => buildSynthesePdf("week");
-
-$("dashXlsxBtn").onclick = () => buildSyntheseXlsx();
-$("xSynth").onclick = () => buildSyntheseXlsx();
+$("dashXlsxBtn").onclick = () => buildSyntheseXlsx("week");
+$("xSynth").onclick = () => buildSyntheseXlsx("week");
 $("rpBtn").onclick = () => buildSynthesePdf("week");
+if ($("dashChkAll")) $("dashChkAll").onchange = e => {
+  const on = e.target.checked;
+  document.querySelectorAll(".dash-wk-chk").forEach(cb => {
+    cb.checked = on;
+    if (on) dashState.selectedWeeks.add(cb.dataset.ws);
+    else dashState.selectedWeeks.delete(cb.dataset.ws);
+  });
+};
+
+
+/* ===== Ultra-HD PNG Chart Exporter (3x Crisp Resolution) ===== */
+function renderChartHiResDataUrl(canvasId, title, subtitle) {
+  const src = $(canvasId);
+  if (!src || !src.width || !src.height) return null;
+  const scale = 3;
+  const pad = 28 * scale;
+  const hdrH = 66 * scale;
+  const w = Math.max(src.width * 2, 1600);
+  const ratio = src.height / src.width;
+  const chW = w - pad * 2;
+  const chH = Math.round(chW * ratio);
+  const h = hdrH + chH + pad;
+
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+
+  // Clean header bar
+  ctx.fillStyle = "#0b1f3a";
+  ctx.fillRect(0, 0, w, hdrH);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `bold ${22 * scale}px Arial, sans-serif`;
+  ctx.textBaseline = "middle";
+  ctx.fillText(title, pad, hdrH * 0.40);
+  if (subtitle) {
+    ctx.fillStyle = "#d3e2f1";
+    ctx.font = `600 ${13 * scale}px Arial, sans-serif`;
+    ctx.fillText(subtitle, pad, hdrH * 0.76);
+  }
+  ctx.drawImage(src, pad, hdrH + pad * 0.35, chW, chH);
+  return out;
+}
+
+function downloadAllChartsHD() {
+  const prevAnim = (typeof Chart === "function" && Chart.defaults) ? Chart.defaults.animation : undefined;
+  const prevTheme = document.documentElement.getAttribute("data-theme");
+  // Force crisp light background for printable ultra-HD export
+  document.documentElement.setAttribute("data-theme", "light");
+  if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
+  renderDashboard();
+
+  const selWs = dashState.week || getWeekStartIso(dashState.day || today());
+  const wkInfo = getIsoWeekInfo(selWs);
+  const uepTxt = dashState.uep || "Toutes UEP";
+  const periodSub = `${wkInfo.label}  |  Jour : ${fmt(dashState.day)}  |  ${uepTxt}`;
+
+  const items = [
+    { id: "chUepTotal", title: "Défauts par UEP" },
+    { id: "chDayUep", title: "Défauts du jour par UEP" },
+    { id: "chWeekTrend", title: "Évolution de la semaine par UEP", full: true },
+    { id: "chParetoDay", title: "TOP UEP DU JOUR (Pareto)" },
+    { id: "chParetoWeek", title: "PARETO — TOP UEP DE LA SEMAINE" },
+    { id: "chZoneDay", title: "Branches / Emplacements — Jour" },
+    { id: "chZoneWeek", title: "Branches / Emplacements — Semaine" }
+  ];
+
+  // Create ultra-HD 2-column poster canvas (2400px wide)
+  const W = 2400, GAP = 36, PAD = 48, HDR = 128, CARD_H = 620, FULL_H = 680;
+  const colW = (W - PAD * 2 - GAP) / 2;
+  const rows = [
+    [items[0], items[1]],
+    [items[2]],
+    [items[3], items[4]],
+    [items[5], items[6]]
+  ];
+  const totalH = HDR + PAD + rows.reduce((a, r) => a + (r.length === 1 ? FULL_H : CARD_H) + GAP, 0) + PAD;
+  const board = document.createElement("canvas");
+  board.width = W; board.height = totalH;
+  const ctx = board.getContext("2d");
+  ctx.fillStyle = "#f1f5f9";
+  ctx.fillRect(0, 0, W, totalH);
+
+  // Poster top banner
+  ctx.fillStyle = "#0b1f3a";
+  ctx.fillRect(0, 0, W, HDR);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 46px Arial, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.fillText(("SYNTHÈSE — " + (dashState.src === "cnd" ? "DÉFAUTS CND" : S.title)).toUpperCase(), PAD, 48);
+  ctx.fillStyle = "#d3e2f1";
+  ctx.font = "bold 26px Arial, sans-serif";
+  ctx.fillText(periodSub, PAD, 94);
+
+  let y = HDR + PAD;
+  rows.forEach(row => {
+    const h = row.length === 1 ? FULL_H : CARD_H;
+    row.forEach((it, ci) => {
+      const cw = row.length === 1 ? (W - PAD * 2) : colW;
+      const x = PAD + ci * (colW + GAP);
+      // White rounded card
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, cw, h);
+      ctx.strokeRect(x, y, cw, h);
+      // Card title
+      ctx.fillStyle = "#0b1f3a";
+      ctx.font = "bold 28px Arial, sans-serif";
+      ctx.fillText(it.title, x + 26, y + 36);
+      // Chart image
+      const src = $(it.id);
+      if (src && src.width && src.height) {
+        const innerW = cw - 40, innerH = h - 76;
+        const scale = Math.min(innerW / src.width, innerH / src.height);
+        const dw = src.width * scale, dh = src.height * scale;
+        ctx.drawImage(src, x + 20 + (innerW - dw) / 2, y + 60 + (innerH - dh) / 2, dw, dh);
+      }
+    });
+    y += h + GAP;
+  });
+
+  // Restore theme & animation
+  if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
+  else document.documentElement.removeAttribute("data-theme");
+  if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
+  renderDashboard();
+
+  board.toBlob(blob => {
+    if (blob) {
+      dl(blob, `Graphiques_HD_${slug(dashState.src === "cnd" ? "CND" : S.title)}_${wkInfo.label.replace(/[^A-Za-z0-9]/g, "")}.png`);
+      showToast("Images HD téléchargées ✔");
+    }
+  }, "image/png");
+}
+
+// Add individual "⬇ HD" button inside each chart card header
+function attachChartHdButtons() {
+  const map = [
+    ["chUepTotal", "Défauts par UEP"],
+    ["chDayUep", "Défauts du jour par UEP"],
+    ["chWeekTrend", "Évolution de la semaine par UEP"],
+    ["chParetoDay", "TOP UEP DU JOUR"],
+    ["chParetoWeek", "PARETO — TOP UEP DE LA SEMAINE"],
+    ["chZoneDay", "Branches / Emplacements — Jour"],
+    ["chZoneWeek", "Branches / Emplacements — Semaine"]
+  ];
+  map.forEach(([cid, ttl]) => {
+    const cv = $(cid);
+    if (!cv) return;
+    const card = cv.closest(".card");
+    const hd = card && card.querySelector(".dash-chart-hd");
+    if (!hd || hd.querySelector(`[data-hd="${cid}"]`)) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dash-btn";
+    b.dataset.hd = cid;
+    b.textContent = "⬇ HD";
+    b.title = "Télécharger PNG HD";
+    b.style.cssText = "padding:4px 9px;font-size:11px;flex:none";
+    b.onclick = () => {
+      const selWs = dashState.week || getWeekStartIso(dashState.day || today());
+      const sub = `${getIsoWeekInfo(selWs).label} · ${fmt(dashState.day)}`;
+      const c = renderChartHiResDataUrl(cid, ttl, sub);
+      if (!c) { showToast("Aucun graphique disponible."); return; }
+      c.toBlob(blob => {
+        if (blob) { dl(blob, `${cid}_HD_${today()}.png`); showToast("Image HD téléchargée ✔"); }
+      }, "image/png");
+    };
+    hd.appendChild(b);
+  });
+}
+$("dashHdBtn").onclick = downloadAllChartsHD;
+attachChartHdButtons();
 
 paintTheme();
 </script>
