@@ -331,6 +331,15 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
 .dash-scope button{border:0;background:transparent;color:var(--mut);padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer}
 .dash-scope button.active{background:var(--ac2);color:#fff}
 
+
+/* ===== PWA Install button & guide ===== */
+#installBtn{width:38px;height:38px;border-radius:12px;border:1px solid var(--bd);background:var(--surface);color:var(--tx);font-size:17px;cursor:pointer;flex:none;margin-inline-end:8px;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s}
+#installBtn.ready{background:var(--ac-grad);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+#installBtn:active{transform:scale(.94)}
+.inst-step{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:13px}
+.inst-ico{font-size:20px;line-height:1.2;flex:none}
+.inst-step b{display:block;font-size:13.5px;margin-bottom:2px}
+
 </style>
 </head>
 <body>
@@ -1636,6 +1645,7 @@ $("afFile").onchange = async () => {
 /* ===== Réglages : à propos + langue ===== */
 const APP_VERSION = "1.0.0", APP_DATE = "07/12/2026";
 const AR = {
+"Installer l'application":"تثبيت التطبيق","Installer sur votre appareil":"تثبيت التطبيق على جهازك","Application installée":"التطبيق مثبّت","Android (Chrome / Edge)":"أندرويد (Chrome / Edge)","iPhone / iPad (Safari)":"آيفون / آيباد (Safari)","PC (Chrome / Edge)":"الكمبيوتر (Chrome / Edge)","Appuyez sur ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».":"اضغط على ⋮ ثم « تثبيت التطبيق » أو « الإضافة إلى الشاشة الرئيسية ».","Appuyez sur le bouton Partager ⬆️ puis « Sur l'écran d'accueil ».":"اضغط على زر المشاركة ⬆️ ثم « إضافة إلى الشاشة الرئيسية ».","Cliquez sur l'icône d'installation dans la barre d'adresse du navigateur.":"انقر على أيقونة التثبيت في شريط عنوان المتصفح.","Application prête à être installée en un clic.":"التطبيق جاهز للتثبيت بنقرة واحدة.","Installation lancée ✔":"تم بدء التثبيت ✔","Déjà installé sur cet appareil ✔":"مثبّت بالفعل على هذا الجهاز ✔",
 "Dashboard":"لوحة القيادة","Tableau de bord":"لوحة القيادة","Défauts par UEP":"العيوب حسب UEP","Défauts du jour par UEP":"العيوب اليومية حسب UEP","Évolution de la semaine par UEP":"تطور الأسبوع حسب UEP","Archive hebdomadaire":"الأرشيف الأسبوعي","Archiver la semaine":"أرشفة الأسبوع","Semaine (Archive)":"الأسبوع (الأرشيف)","Jour sélectionné":"اليوم المختار","Filtrer par UEP":"تصفية حسب UEP","Toutes les UEP":"جميع UEP","Semaine":"الأسبوع","Tout":"الكل","Défauts du jour":"عيوب اليوم","Défauts de la semaine":"عيوب الأسبوع","UEP la plus touchée":"UEP الأكثر تسجيلاً","Taux traité":"نسبة المعالجة","Défauts par UEP · Suivi hebdomadaire & journalier":"العيوب حسب UEP · متابعة أسبوعية ويومية","Total détecté pour la semaine":"المجموع المرصود خلال الأسبوع","Total détecté sur toute la période":"المجموع المرصود في كل الفترات","Historique automatique & instantanés sauvegardés":"أرشيف تلقائي ونسخ محفوظة","Aucun défaut enregistré pour cette période.":"لا توجد عيوب مسجلة في هذه الفترة.","Aucun défaut enregistré pour ce jour.":"لا توجد عيوب مسجلة في هذا اليوم.","Aucun défaut enregistré pour cette semaine.":"لا توجد عيوب مسجلة في هذا الأسبوع.","Aucune semaine archivée pour le moment.":"لا يوجد أرشيف أسبوعي حالياً.","Semaine archivée ✔":"تمت أرشفة الأسبوع ✔","Période":"الفترة","Total":"المجموع","UEP principale":"أعلى UEP","Détail par UEP":"التفاصيل حسب UEP","Statut":"الحالة","Archivé":"مؤرشف","Auto":"تلقائي","Lundi à Dimanche":"من الإثنين إلى الأحد","Actions ✅":"إجراءات ✅","Lun":"إثن","Mar":"ثلث","Mer":"أرب","Jeu":"خم","Ven":"جم","Sam":"سبت","Dim":"أحد",
 "Passer en mode jour":"التبديل إلى الوضع النهاري","Passer en mode nuit":"التبديل إلى الوضع الليلي",
 "Suivi Qualité":"متابعة الجودة","Temps Réel · Cloud Sync":"وقت حقيقي · مزامنة سحابية","Écarts":"الأعمدة","Défauts CND":"عيوب CND","Export":"تصدير",
@@ -2191,6 +2201,82 @@ renderCnd = function () { _renderCndDashHook.apply(this, arguments); if (current
 
 const _oldThemeClick = themeBtn.onclick;
 themeBtn.onclick = () => { _oldThemeClick(); if (currentTab === "dashboard") renderDashboard(); };
+
+
+/* ===== PWA Install icon & prompt ===== */
+const installBtn = document.createElement("button");
+installBtn.id = "installBtn";
+installBtn.type = "button";
+installBtn.textContent = "📲";
+installBtn.setAttribute("aria-label", "Installer l'application");
+installBtn.title = "Installer l'application";
+themeBtn.parentNode.insertBefore(installBtn, themeBtn);
+
+let deferredInstallPrompt = null;
+const isStandalone = () => {
+  try {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  } catch (e) { return false; }
+};
+function updateInstallBtn() {
+  if (isStandalone()) {
+    installBtn.hidden = true;
+    return;
+  }
+  installBtn.hidden = false;
+  installBtn.classList.toggle("ready", !!deferredInstallPrompt);
+}
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  updateInstallBtn();
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  updateInstallBtn();
+  showToast("Application installée");
+});
+
+function showInstallGuide() {
+  const old = $("installModal");
+  if (old) old.remove();
+  const ov = document.createElement("div");
+  ov.id = "installModal";
+  ov.className = "modal-bg";
+  ov.innerHTML = `<div class="modal">
+    <h2>📲 Installer l'application</h2>
+    <p>Installer sur votre appareil</p>
+    <div class="inst-step"><span class="inst-ico">🤖</span><div><b>Android (Chrome / Edge)</b><span>Appuyez sur ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</span></div></div>
+    <div class="inst-step"><span class="inst-ico">🍎</span><div><b>iPhone / iPad (Safari)</b><span>Appuyez sur le bouton Partager ⬆️ puis « Sur l'écran d'accueil ».</span></div></div>
+    <div class="inst-step"><span class="inst-ico">💻</span><div><b>PC (Chrome / Edge)</b><span>Cliquez sur l'icône d'installation dans la barre d'adresse du navigateur.</span></div></div>
+    <div class="modal-actions">
+      <button id="instClose" type="button" class="primary">Fermer</button>
+    </div>
+  </div>`;
+  document.body.appendChild(ov);
+  if (typeof applyLang === "function") applyLang(ov);
+  const close = () => ov.remove();
+  $("instClose").onclick = close;
+  ov.onclick = e => { if (e.target === ov) close(); };
+}
+
+installBtn.onclick = async () => {
+  if (isStandalone()) { showToast("Déjà installé sur cet appareil ✔"); return; }
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        showToast("Installation lancée ✔");
+      }
+      deferredInstallPrompt = null;
+      updateInstallBtn();
+      return;
+    } catch (e) {}
+  }
+  showInstallGuide();
+};
+updateInstallBtn();
 
 paintTheme();
 </script>
