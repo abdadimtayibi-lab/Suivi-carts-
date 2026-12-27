@@ -717,6 +717,56 @@ table.dash-tbl tr.dash-row.sel{background:rgba(37,99,235,.10)}
     <div class="card">
       <div class="dash-chart-hd">
         <div>
+          <h3 id="dashParetoNatTitle">📊 DIAGRAMME DE PARETO — TOP DÉFAUTS DE LA SEMAINE</h3>
+          <span id="dashParetoNatSub">Nombre de cas &amp; % cumulé</span>
+        </div>
+      </div>
+      <div class="dash-chart-box tall"><canvas id="chParetoNatWeek"></canvas></div>
+      <div id="chParetoNatEmpty" class="dash-note" hidden>Aucun défaut enregistré pour cette semaine.</div>
+      <div id="chParetoNatInsight" class="dash-insight" hidden></div>
+    </div>
+
+    <div class="card">
+      <div class="dash-chart-hd">
+        <div>
+          <h3 id="dashMultiWkTitle">📅 SUIVI PAR SEMAINE DES DÉFAUTS — par unité</h3>
+          <span id="dashMultiWkSub">Évolution hebdomadaire par UEP + courbe TOTAL</span>
+        </div>
+      </div>
+      <div class="dash-chart-box tall"><canvas id="chMultiWeekUep"></canvas></div>
+      <div id="chMultiWkEmpty" class="dash-note" hidden>Aucune donnée hebdomadaire disponible.</div>
+      <div id="chMultiWkInsight" class="dash-insight" hidden></div>
+    </div>
+
+    <div class="dash-grid2">
+      <div class="card">
+        <div class="dash-chart-hd">
+          <div>
+            <h3 id="dashDayUepNatTitle">📌 Suivi des défauts du jour — par UEP</h3>
+            <span id="dashDayUepNatSub">Répartition par nature de défaut + TOTAL</span>
+          </div>
+        </div>
+        <div class="dash-chart-box tall"><canvas id="chDayByUepNat"></canvas></div>
+        <div id="chDayUepNatEmpty" class="dash-note" hidden>Aucun défaut enregistré pour ce jour.</div>
+        <div id="chDayUepNatInsight" class="dash-insight" hidden></div>
+      </div>
+
+      <div class="card">
+        <div class="dash-chart-hd">
+          <div>
+            <h3 id="dashWkUepNatTitle">📊 Suivi hebdomadaire par UEP &amp; nature</h3>
+            <span id="dashWkUepNatSub">Cumul de la semaine par unité + TOTAL</span>
+          </div>
+        </div>
+        <div class="dash-chart-box tall"><canvas id="chWeekByUepNat"></canvas></div>
+        <div id="chWkUepNatEmpty" class="dash-note" hidden>Aucun défaut enregistré pour cette semaine.</div>
+        <div id="chWkUepNatInsight" class="dash-insight" hidden></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="dash-chart-hd">
+        <div>
           <h3>📝 Détail par entrée — Nature &amp; quantité PSE</h3>
           <span id="dashPseTblSub">Ex : 5 PSE MANQUE, 4 PSE COLLÉ, 3 PSE PERCÉ</span>
         </div>
@@ -2738,11 +2788,11 @@ function renderDashboard() {
           type: "line",
           label: "Total",
           data: totalsLine,
-          borderColor: "#FF7F0E",
-          backgroundColor: "#FF7F0E",
+          borderColor: (isDark() && !EXPORT_CRISP_MODE ? "#38bdf8" : "#0b4f6c"),
+          backgroundColor: (isDark() && !EXPORT_CRISP_MODE ? "#38bdf8" : "#0b4f6c"),
           borderWidth: 2.5,
           pointRadius: 4,
-          tension: 0.25,
+          tension: 0.12,
           stack: "total_line",
           order: 0
         });
@@ -3504,7 +3554,11 @@ function captureDashboardCharts(mode = "week", targetWeekStart = null, usePng = 
     { title: "Défauts par UEP", img: snap($("chUepTotal")) },
     { title: "Détail par entrée — Nature & quantité PSE", img: snap($("chPseDetail")) },
     { title: "Nature des défauts — Semaine", img: snap($("chNatureWeek")) },
-    { title: "Évolution de la semaine par UEP", img: snap($("chWeekTrend")) }
+    { title: "Évolution de la semaine par UEP", img: snap($("chWeekTrend")) },
+    { title: "DIAGRAMME DE PARETO — TOP DÉFAUTS", img: snap($("chParetoNatWeek")) },
+    { title: "SUIVI PAR SEMAINE DES DÉFAUTS — par unité", img: snap($("chMultiWeekUep")) },
+    { title: "Suivi des défauts du jour — par UEP", img: snap($("chDayByUepNat")) },
+    { title: "Suivi hebdomadaire — par UEP & nature", img: snap($("chWeekByUepNat")) }
   ];
   const shots = defs.filter(x => x.img && x.img.d);
   EXPORT_CRISP_MODE = prevCrisp;
@@ -4247,6 +4301,438 @@ render = function () {
 };
 renderExportWeekNav();
 
+
+
+/* ===== Executive Suite Charts (Pareto, Multi-Week, Day/Week by UEP & Nature) ===== */
+let chParetoNatWeekInst = null, chMultiWeekUepInst = null, chDayByUepNatInst = null, chWeekByUepNatInst = null;
+
+function getRecordCategoryCounts(r) {
+  const out = {};
+  const pc = getRecordPseCounts(r);
+  let sum = 0;
+  NATURE_LIST.forEach(n => {
+    const v = Number(pc[n]) || 0;
+    if (v > 0) { out[n] = v; sum += v; }
+  });
+  if (sum === 0) {
+    const k = normalizeNatureKey(r && r.nature);
+    out[k] = Math.max(1, Number(r && r.count) || 1);
+  }
+  return out;
+}
+
+function getAllCategoriesForRecords(recs) {
+  const set = new Set();
+  recs.forEach(r => {
+    const cc = getRecordCategoryCounts(r);
+    Object.keys(cc).forEach(k => { if (cc[k] > 0) set.add(k); });
+  });
+  const ordered = NATURE_LIST.filter(n => set.has(n));
+  const extras = [...set].filter(k => !NATURE_LIST.includes(k)).sort();
+  return [...ordered, ...extras];
+}
+
+function getCatColor(cat) {
+  if (NATURE_COLOR_MAP[cat]) return NATURE_COLOR_MAP[cat];
+  const fallback = ["#0891B2", "#65A30D", "#BE123C", "#4F46E5", "#CA8A04", "#DB2777", "#64748B", "#0D9488"];
+  let h = 0;
+  for (let i = 0; i < cat.length; i++) h = (h * 31 + cat.charCodeAt(i)) >>> 0;
+  return fallback[h % fallback.length];
+}
+
+function makeExecStackedLabelsPlugin(pal) {
+  return {
+    id: "execStackedLbl",
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
+      chart.data.datasets.forEach((ds, di) => {
+        if (ds.type === "line") return;
+        const meta = chart.getDatasetMeta(di);
+        if (meta.hidden) return;
+        meta.data.forEach((bar, i) => {
+          const v = Number(ds.data[i]) || 0;
+          if (!v) return;
+          const h = Math.abs(bar.base - bar.y);
+          if (h >= 15) {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(String(v), bar.x, (bar.base + bar.y) / 2);
+          }
+        });
+      });
+      // Total label above each stacked bar
+      const n = (chart.data.labels || []).length;
+      ctx.fillStyle = pal.tx;
+      ctx.textBaseline = "bottom";
+      ctx.font = EXPORT_CRISP_MODE ? "bold 12.5px Arial, sans-serif" : "bold 11.5px Inter, Arial, sans-serif";
+      for (let i = 0; i < n; i++) {
+        let sum = 0, topY = chart.chartArea.bottom, xPos = null;
+        chart.data.datasets.forEach((ds, di) => {
+          if (ds.type === "line") return;
+          const meta = chart.getDatasetMeta(di);
+          if (!meta.hidden && meta.data[i]) {
+            const v = Number(ds.data[i]) || 0;
+            sum += v;
+            if (v > 0 && meta.data[i].y < topY) topY = meta.data[i].y;
+            xPos = meta.data[i].x;
+          }
+        });
+        if (sum > 0 && xPos !== null) {
+          ctx.fillText(String(sum), xPos, Math.max(topY - 6, chart.chartArea.top + 12));
+        }
+      }
+      ctx.restore();
+    }
+  };
+}
+
+function makeExecParetoLabelsPlugin(counts, cumPct, pal) {
+  return {
+    id: "execParetoLbl",
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      ctx.save();
+      ctx.textAlign = "center";
+      const bMeta = chart.getDatasetMeta(0);
+      ctx.font = EXPORT_CRISP_MODE ? "bold 12px Arial, sans-serif" : "bold 11px Inter, Arial, sans-serif";
+      bMeta.data.forEach((bar, i) => {
+        const v = Number(counts[i]) || 0;
+        ctx.fillStyle = pal.tx;
+        ctx.textBaseline = "bottom";
+        ctx.fillText(String(v), bar.x, Math.max(bar.y - 4, chart.chartArea.top + 12));
+      });
+      const lMeta = chart.getDatasetMeta(1);
+      ctx.fillStyle = pal.pctTx || "#c2410c";
+      ctx.textBaseline = "bottom";
+      ctx.font = EXPORT_CRISP_MODE ? "bold 11.5px Arial, sans-serif" : "bold 10.5px Inter, Arial, sans-serif";
+      lMeta.data.forEach((pt, i) => {
+        const txt = (cumPct[i] || 0) + "%";
+        const ty = Math.max(pt.y - 8, chart.chartArea.top + 12);
+        if (EXPORT_CRISP_MODE) {
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.strokeText(txt, pt.x, ty);
+        }
+        ctx.fillText(txt, pt.x, ty);
+      });
+      ctx.restore();
+    }
+  };
+}
+
+function destroyExecCharts() {
+  [chParetoNatWeekInst, chMultiWeekUepInst, chDayByUepNatInst, chWeekByUepNatInst].forEach(c => {
+    if (c && c.destroy) { try { c.destroy(); } catch (e) {} }
+  });
+  chParetoNatWeekInst = chMultiWeekUepInst = chDayByUepNatInst = chWeekByUepNatInst = null;
+}
+
+function renderExecutiveCharts() {
+  destroyExecCharts();
+  if (typeof Chart !== "function") return;
+  const pal = dashChartColors();
+  const dk = isDark() && !EXPORT_CRISP_MODE;
+  const totalLineColor = dk ? "#38bdf8" : "#0b4f6c";
+
+  const allRecords = getDashRecords(dashState.src);
+  const filterFn = r => !dashState.uep || r.uep === dashState.uep;
+  const dayIso = dashState.day || S.cur || today();
+  const ws = dashState.week || getWeekStartIso(dayIso);
+  const wd = getWeekDates(ws);
+  const wkInfo = getIsoWeekInfo(ws);
+  const wkTag = "S" + String(wkInfo.week).padStart(2, "0");
+
+  const dayRecs = allRecords.filter(r => r.date === dayIso && filterFn(r));
+  const weekRecs = allRecords.filter(r => r.date >= wd[0] && r.date <= wd[6] && filterFn(r));
+  const scopeLabel = dashState.uep || "Toutes les UEP";
+
+  // Helper to set insight text
+  const setIns = (id, htmlTxt) => {
+    const el = $(id);
+    if (!el) return;
+    if (!htmlTxt) { el.hidden = true; el.innerHTML = ""; }
+    else { el.hidden = false; el.innerHTML = htmlTxt; }
+  };
+
+  // --- 1. DIAGRAMME DE PARETO — TOP DÉFAUTS DE LA SEMAINE ---
+  const pTitle = $("dashParetoNatTitle");
+  if (pTitle) pTitle.textContent = `📊 DIAGRAMME DE PARETO — TOP DÉFAUTS DE LA SEMAINE — ${wkTag}`;
+  const pSub = $("dashParetoNatSub");
+  if (pSub) pSub.textContent = `${fmtShort(wd[0])} → ${fmtShort(wd[6])} · ${scopeLabel}`;
+  const natMap = {};
+  NATURE_LIST.forEach(n => { natMap[n] = 0; });
+  weekRecs.forEach(r => {
+    const cc = getRecordCategoryCounts(r);
+    Object.entries(cc).forEach(([k, v]) => { natMap[k] = (natMap[k] || 0) + v; });
+  });
+  const pArr = Object.entries(natMap).sort((a, b) => b[1] - a[1]);
+  const pTot = pArr.reduce((a, x) => a + x[1], 0);
+  if ($("chParetoNatEmpty")) $("chParetoNatEmpty").hidden = pTot > 0;
+  if ($("chParetoNatWeek")) {
+    const pLabels = pArr.map(x => x[0].length > 18 ? x[0].slice(0, 16) + "…" : x[0]);
+    const pCounts = pArr.map(x => x[1]);
+    let run = 0;
+    const pCum = pCounts.map(v => { run += v; return pTot > 0 ? Math.round((run / pTot) * 100) : 0; });
+    chParetoNatWeekInst = new Chart($("chParetoNatWeek").getContext("2d"), {
+      type: "bar",
+      data: {
+        labels: pLabels,
+        datasets: [
+          {
+            type: "bar",
+            label: "Nombre de cas",
+            data: pCounts,
+            backgroundColor: pArr.map(x => getCatColor(x[0])),
+            borderRadius: 5,
+            maxBarThickness: 48,
+            yAxisID: "y",
+            order: 2
+          },
+          {
+            type: "line",
+            label: "% cumulé",
+            data: pCum,
+            borderColor: "#FF7F0E",
+            backgroundColor: "#FF7F0E",
+            borderWidth: 2.5,
+            pointRadius: 4,
+            pointBackgroundColor: "#FF7F0E",
+            tension: 0.2,
+            yAxisID: "y1",
+            order: 1
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { top: 24 } },
+        plugins: {
+          legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, font: { weight: "bold", size: 11 } } },
+          tooltip: { mode: "index", intersect: false }
+        },
+        scales: {
+          x: { ticks: { color: pal.tx, font: { weight: "bold", size: 10.5 }, autoSkip: false, maxRotation: 30, minRotation: 0 }, grid: { display: false } },
+          y: { beginAtZero: true, grace: "20%", position: "left", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid }, title: { display: true, text: "Nombre de cas", color: pal.mut, font: { weight: "bold", size: 11 } } },
+          y1: { beginAtZero: true, max: 100, position: "right", ticks: { color: pal.pctTx || "#c2410c", font: { weight: "bold" }, callback: v => v + "%" }, grid: { display: false } }
+        }
+      },
+      plugins: [makeExecParetoLabelsPlugin(pCounts, pCum, pal)]
+    });
+    if (pTot > 0) {
+      const idx80 = pCum.findIndex(v => v >= 80);
+      const k80 = idx80 >= 0 ? idx80 + 1 : pArr.length;
+      setIns("chParetoNatInsight", `💡 <span>Principal : <b>${esc(pArr[0][0])}</b> (<b>${pArr[0][1]}</b> cas). Les <b>${k80}</b> premiers défauts représentent <b>${pCum[Math.min(k80 - 1, pCum.length - 1)]}%</b> du total (${pTot}).</span>`);
+    } else setIns("chParetoNatInsight", "");
+  }
+
+  // --- 2. SUIVI PAR SEMAINE DES DÉFAUTS — par unité (Multi-week stacked by UEP) ---
+  const mSub = $("dashMultiWkSub");
+  if (mSub) mSub.textContent = `Historique par semaine · ${scopeLabel}`;
+  const wkSet = new Set();
+  allRecords.filter(filterFn).forEach(r => wkSet.add(getWeekStartIso(r.date)));
+  wkSet.add(ws);
+  // Ensure at least 6 consecutive weeks ending at the latest week for clean trend line
+  const sortedWs = [...wkSet].sort();
+  let lastWs = sortedWs[sortedWs.length - 1] || ws;
+  const firstWs = sortedWs[0] || ws;
+  const weekStarts = [];
+  let cursor = firstWs;
+  while (cursor <= lastWs && weekStarts.length < 16) {
+    weekStarts.push(cursor);
+    cursor = wkShiftIso(cursor, 7);
+  }
+  // Keep latest 10 weeks if too many
+  const showWeeks = weekStarts.slice(-10);
+  const mwLabels = showWeeks.map(w => "S" + String(getIsoWeekInfo(w).week).padStart(2, "0"));
+  const mwUeps = dashState.uep ? [dashState.uep] : UEP_LIST.slice();
+  const mwTotals = showWeeks.map(w => {
+    const dts = getWeekDates(w);
+    return allRecords.filter(r => filterFn(r) && r.date >= dts[0] && r.date <= dts[6]).reduce((s, r) => s + r.count, 0);
+  });
+  const mwSumAll = mwTotals.reduce((a, b) => a + b, 0);
+  if ($("chMultiWkEmpty")) $("chMultiWkEmpty").hidden = mwSumAll > 0;
+  if ($("chMultiWeekUep")) {
+    const mwDatasets = mwUeps.map(u => ({
+      label: u,
+      data: showWeeks.map(w => {
+        const dts = getWeekDates(w);
+        return allRecords.filter(r => r.uep === u && r.date >= dts[0] && r.date <= dts[6]).reduce((s, r) => s + r.count, 0);
+      }),
+      backgroundColor: getUepColor(u),
+      borderRadius: 3,
+      maxBarThickness: 54
+    }));
+    mwDatasets.push({
+      type: "line",
+      label: "TOTAL",
+      data: mwTotals,
+      borderColor: totalLineColor,
+      backgroundColor: totalLineColor,
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointBackgroundColor: totalLineColor,
+      tension: 0.12,
+      stack: "mw_total_line",
+      order: 0
+    });
+    chMultiWeekUepInst = new Chart($("chMultiWeekUep").getContext("2d"), {
+      type: "bar",
+      data: { labels: mwLabels, datasets: mwDatasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { top: 22 } },
+        plugins: {
+          legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 10, font: { weight: "bold", size: 10.5 } } },
+          tooltip: { mode: "index", intersect: false }
+        },
+        scales: {
+          x: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold" } }, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, grace: "20%", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } }
+        }
+      },
+      plugins: [makeExecStackedLabelsPlugin(pal)]
+    });
+    if (mwSumAll > 0) {
+      const mx = Math.max(...mwTotals);
+      const mi = mwTotals.indexOf(mx);
+      setIns("chMultiWkInsight", `💡 <span>Semaine pic : <b>${mwLabels[mi]}</b> avec <b>${mx}</b> défauts · Cumul affiché : <b>${mwSumAll}</b> sur ${showWeeks.length} semaine(s).</span>`);
+    } else setIns("chMultiWkInsight", "");
+  }
+
+  // Helper to build UEP x Defect Nature stacked chart (used for BOTH Day and Week!)
+  const renderUepByNatureChart = (canvasId, emptyId, insId, recs, scopeTxt) => {
+    const cv = $(canvasId);
+    if (!cv) return null;
+    const ueps = dashState.uep ? [dashState.uep] : UEP_LIST.slice();
+    const cats = getAllCategoriesForRecords(recs);
+    const totalPerUep = ueps.map(u => recs.filter(r => r.uep === u).reduce((s, r) => s + r.count, 0));
+    const grandTot = totalPerUep.reduce((a, b) => a + b, 0);
+    if ($(emptyId)) $(emptyId).hidden = grandTot > 0;
+    const datasets = cats.map(cat => ({
+      label: cat,
+      data: ueps.map(u => {
+        let s = 0;
+        recs.filter(r => r.uep === u).forEach(r => {
+          const cc = getRecordCategoryCounts(r);
+          s += (cc[cat] || 0);
+        });
+        return s;
+      }),
+      backgroundColor: getCatColor(cat),
+      borderRadius: 3,
+      maxBarThickness: 50
+    }));
+    datasets.push({
+      type: "line",
+      label: "TOTAL",
+      data: ueps.map((u, i) => {
+        let s = 0;
+        datasets.forEach(ds => { if (ds.type !== "line") s += (Number(ds.data[i]) || 0); });
+        return s;
+      }),
+      borderColor: totalLineColor,
+      backgroundColor: totalLineColor,
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointBackgroundColor: totalLineColor,
+      tension: 0.1,
+      stack: "un_total_line",
+      order: 0
+    });
+    if (grandTot > 0) {
+      const mx = Math.max(...totalPerUep);
+      const mi = totalPerUep.indexOf(mx);
+      setIns(insId, `💡 <span>UEP principale (${esc(scopeTxt)}) : <b>${esc(ueps[mi])}</b> avec <b>${mx}</b> défauts (sur <b>${grandTot}</b> au total).</span>`);
+    } else setIns(insId, "");
+    return new Chart(cv.getContext("2d"), {
+      type: "bar",
+      data: { labels: ueps, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: { padding: { top: 22 } },
+        plugins: {
+          legend: { position: "bottom", labels: { color: pal.tx, boxWidth: 12, padding: 10, font: { weight: "bold", size: 10.5 } } },
+          tooltip: { mode: "index", intersect: false, filter: item => item.dataset.type === "line" || (item.parsed.y || 0) > 0 }
+        },
+        scales: {
+          x: { stacked: true, ticks: { color: pal.tx, font: { weight: "bold", size: 11 } }, grid: { display: false } },
+          y: { stacked: true, beginAtZero: true, grace: "22%", ticks: { color: pal.mut, precision: 0 }, grid: { color: pal.grid } }
+        }
+      },
+      plugins: [makeExecStackedLabelsPlugin(pal)]
+    });
+  };
+
+  // --- 3. Suivi des défauts du jour — par UEP & nature ---
+  if ($("dashDayUepNatTitle")) $("dashDayUepNatTitle").textContent = `📌 Suivi des défauts — ${fmt(dayIso)} (par UEP)`;
+  if ($("dashDayUepNatSub")) $("dashDayUepNatSub").textContent = `${scopeLabel} · Répartition par nature de défaut + TOTAL`;
+  chDayByUepNatInst = renderUepByNatureChart("chDayByUepNat", "chDayUepNatEmpty", "chDayUepNatInsight", dayRecs, fmt(dayIso));
+
+  // --- 4. Suivi hebdomadaire des défauts — Semaine XX — par UEP & nature ---
+  if ($("dashWkUepNatTitle")) $("dashWkUepNatTitle").textContent = `📊 Suivi hebdomadaire — ${wkTag} (par UEP)`;
+  if ($("dashWkUepNatSub")) $("dashWkUepNatSub").textContent = `${fmtShort(wd[0])} → ${fmtShort(wd[6])} · ${scopeLabel}`;
+  chWeekByUepNatInst = renderUepByNatureChart("chWeekByUepNat", "chWkUepNatEmpty", "chWkUepNatInsight", weekRecs, wkTag);
+}
+
+// Attach crisp HD PNG download buttons for all 4 new charts
+function attachExecHdButtons() {
+  const map = [
+    ["chParetoNatWeek", "DIAGRAMME DE PARETO — TOP DÉFAUTS DE LA SEMAINE", () => chParetoNatWeekInst],
+    ["chMultiWeekUep", "SUIVI PAR SEMAINE DES DÉFAUTS — par unité", () => chMultiWeekUepInst],
+    ["chDayByUepNat", "Suivi des défauts du jour — par UEP", () => chDayByUepNatInst],
+    ["chWeekByUepNat", "Suivi hebdomadaire des défauts — par UEP", () => chWeekByUepNatInst]
+  ];
+  map.forEach(([cid, ttl, getInst]) => {
+    const cv = $(cid);
+    if (!cv) return;
+    const card = cv.closest(".card");
+    const hd = card && card.querySelector(".dash-chart-hd");
+    if (!hd || hd.querySelector(`[data-hd="${cid}"]`)) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dash-btn";
+    b.dataset.hd = cid;
+    b.textContent = "⬇ HD";
+    b.title = "Télécharger PNG HD";
+    b.style.cssText = "padding:4px 9px;font-size:11px;flex:none";
+    b.onclick = () => {
+      const prevTheme = document.documentElement.getAttribute("data-theme");
+      const prevAnim = (typeof Chart === "function" && Chart.defaults) ? Chart.defaults.animation : undefined;
+      document.documentElement.setAttribute("data-theme", "light");
+      EXPORT_CRISP_MODE = true;
+      if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = false;
+      renderDashboard();
+      const selWs = dashState.week || getWeekStartIso(dashState.day || today());
+      const sub = `${getIsoWeekInfo(selWs).label} · ${fmt(dashState.day || today())}`;
+      const c = getInst() ? renderChartHiResDataUrl(cid, ttl, sub) : null;
+      EXPORT_CRISP_MODE = false;
+      if (prevTheme) document.documentElement.setAttribute("data-theme", prevTheme);
+      else document.documentElement.removeAttribute("data-theme");
+      if (typeof Chart === "function" && Chart.defaults) Chart.defaults.animation = prevAnim;
+      renderDashboard();
+      if (!c) { showToast("Aucune donnée à exporter pour ce graphique."); return; }
+      c.toBlob(blob => {
+        if (blob) { dl(blob, `${cid}_HD_${today()}.png`); showToast("Image HD téléchargée ✔"); }
+      }, "image/png");
+    };
+    hd.appendChild(b);
+  });
+}
+
+// Hook renderExecutiveCharts into renderDashboard cleanly
+const _renderDashBeforeExec = renderDashboard;
+renderDashboard = function () {
+  _renderDashBeforeExec.apply(this, arguments);
+  renderExecutiveCharts();
+  attachExecHdButtons();
+};
+attachExecHdButtons();
 
 paintTheme();
 </script>
