@@ -1162,6 +1162,16 @@ input:focus, textarea:focus, select:focus{
 }
 .chip:active{transform:scale(.94)}
 
+
+#installBtn{
+  border-radius:999px !important;
+  width:38px;height:38px;
+  padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+#installBtn svg{display:block;transition:transform .16s ease}
+#installBtn:hover svg{transform:translateY(1px)}
+
 </style>
 </head>
 <body>
@@ -3989,9 +3999,9 @@ themeBtn.onclick = () => { _oldThemeClick(); if (currentTab === "dashboard") ren
 const installBtn = document.createElement("button");
 installBtn.id = "installBtn";
 installBtn.type = "button";
-installBtn.textContent = "📲";
-installBtn.setAttribute("aria-label", "Installer l'application");
+installBtn.setAttribute("aria-label", "Télécharger / Installer l'application");
 installBtn.title = "Installer l'application";
+installBtn.innerHTML = `<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v7"/><path d="m8.8 11.7 3.2 3.2 3.2-3.2"/><path d="M8.5 17h7"/></svg>`;
 themeBtn.parentNode.insertBefore(installBtn, themeBtn);
 
 let deferredInstallPrompt = null;
@@ -4012,22 +4022,31 @@ window.addEventListener("beforeinstallprompt", e => {
 window.addEventListener("appinstalled", () => {
   deferredInstallPrompt = null;
   updateInstallBtn();
-  showToast("Application installée");
+  showToast("Application installée ✔");
 });
 
 function showInstallGuide() {
   const old = $("installModal");
   if (old) old.remove();
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const isInApp = /WhatsApp|FBAN|FBAV|Instagram|Telegram|Line|Snapchat/i.test(ua);
   const ov = document.createElement("div");
   ov.id = "installModal";
   ov.className = "modal-bg";
   ov.innerHTML = `<div class="modal">
-    <h2>📲 Installer l'application</h2>
-    <p>Installer sur votre appareil</p>
-    <div class="inst-step"><span class="inst-ico">🤖</span><div><b>Android (Chrome / Edge)</b><span>Appuyez sur ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</span></div></div>
-    <div class="inst-step"><span class="inst-ico">🍎</span><div><b>iPhone / iPad (Safari)</b><span>Appuyez sur le bouton Partager ⬆️ puis « Sur l'écran d'accueil ».</span></div></div>
-    <div class="inst-step"><span class="inst-ico">💻</span><div><b>PC (Chrome / Edge)</b><span>Cliquez sur l'icône d'installation dans la barre d'adresse du navigateur.</span></div></div>
+    <h2>⬇️ Installer l'application</h2>
+    <p>${isStandalone()
+      ? "L'application est déjà installée sur cet appareil."
+      : isInApp
+        ? "Vous êtes dans un navigateur intégré. Copiez le lien et ouvrez-le dans Chrome ou Safari pour installer l'application."
+        : "Votre navigateur ne permet pas le lancement direct du bouton ici. Suivez l'étape ci-dessous :"}</p>
+    ${isStandalone() ? "" : isIOS
+      ? `<div class="inst-step"><span class="inst-ico">🍎</span><div><b>iPhone / iPad (Safari)</b><span>Appuyez sur Partager ⬆️ puis « Sur l'écran d'accueil ».</span></div></div>`
+      : `<div class="inst-step"><span class="inst-ico">🤖</span><div><b>Android (Chrome / Edge)</b><span>Appuyez sur ⋮ en haut à droite puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».</span></div></div>
+         <div class="inst-step"><span class="inst-ico">💻</span><div><b>PC (Chrome / Edge)</b><span>Cliquez sur l'icône d'installation dans la barre d'adresse.</span></div></div>`}
     <div class="modal-actions">
+      <button id="instCopyUrl" type="button">📋 Copier le lien</button>
       <button id="instClose" type="button" class="primary">Fermer</button>
     </div>
   </div>`;
@@ -4035,16 +4054,25 @@ function showInstallGuide() {
   if (typeof applyLang === "function") applyLang(ov);
   const close = () => ov.remove();
   $("instClose").onclick = close;
+  $("instCopyUrl").onclick = async () => {
+    const url = location.href.split("#")[0];
+    try { await navigator.clipboard.writeText(url); showToast("Lien copié ✔"); }
+    catch (e) { showToast("Copiez l'URL depuis la barre d'adresse."); }
+  };
   ov.onclick = e => { if (e.target === ov) close(); };
 }
 
 installBtn.onclick = async () => {
+  if (isStandalone()) {
+    showToast("Application déjà installée ✔");
+    return;
+  }
   if (deferredInstallPrompt) {
     try {
-      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.prompt();
       const choice = await deferredInstallPrompt.userChoice;
       if (choice && choice.outcome === "accepted") {
-        showToast("Installation lancée ✔");
+        showToast("Installation en cours ✔");
       }
       deferredInstallPrompt = null;
       updateInstallBtn();
